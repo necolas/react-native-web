@@ -3,6 +3,8 @@ import { join } from 'node:path';
 
 import { defineConfig } from 'tsdown';
 
+const minify = process.env.MINIFY === 'true';
+
 function getReferencePathRegExp(fileName: string): RegExp {
   const escaped = fileName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   return new RegExp(`^/// <reference path="(?:[^"]*/)?${escaped}" />$`, 'gm');
@@ -10,31 +12,35 @@ function getReferencePathRegExp(fileName: string): RegExp {
 
 export default defineConfig({
   entry: ['./src/**/*.{ts,tsx}', '!./src/**/__tests__'],
+  tsconfig: '../../tsconfig.lib.json',
   platform: 'neutral',
   target: ['chrome96', 'firefox94', 'safari15.1', 'ios15.1'],
-  tsconfig: '../../tsconfig.lib.json',
+
+  treeshake: false,
+  dts: true,
+  checks: { moduleLevelDirective: false },
 
   deps: {
     neverBundle: true,
     dts: { alwaysBundle: ['react-native', '@react-native/virtualized-lists'] }
   },
 
-  checks: { moduleLevelDirective: false },
-  treeshake: false,
-
   outDir: './dist',
   format: 'module',
   unbundle: true,
-  dts: true,
   sourcemap: false,
 
-  ...(process.env.MINIFY === 'true'
-    ? {
-        define: { 'process.env.NODE_ENV': '"production"' },
-        minify: true,
-        outputOptions: { comments: false }
-      }
-    : { minify: false }),
+  outputOptions: {
+    comments: !minify,
+    // Bundled dependency types go to dist/external instead of their absolute path
+    entryFileNames: (chunk) =>
+      `${chunk.name.replace(/^(?:.*\/)?node_modules\//, 'external/')}.js`
+  },
+
+  minify,
+  ...(minify && {
+    define: { 'process.env.NODE_ENV': '"production"' }
+  }),
 
   logLevel: 'warn',
 
