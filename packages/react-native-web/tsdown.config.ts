@@ -29,7 +29,11 @@ export default defineConfig({
   sourcemap: false,
 
   ...(process.env.MINIFY === 'true'
-    ? { minify: true, define: { 'process.env.NODE_ENV': '"production"' } }
+    ? {
+        define: { 'process.env.NODE_ENV': '"production"' },
+        minify: true,
+        outputOptions: { comments: false }
+      }
     : { minify: false }),
 
   logLevel: 'warn',
