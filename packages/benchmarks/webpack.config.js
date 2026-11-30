@@ -35,11 +35,12 @@ export default {
       {
         test: /\.js$/,
         include: [path.resolve(appDirectory, 'src')],
+        resolve: { fullySpecified: false },
         use: {
           loader: 'babel-loader',
           options: {
             cacheDirectory: false,
-            extends: path.resolve(appDirectory, '../../babel.config.js')
+            presets: [['@babel/preset-react', { runtime: 'automatic' }]]
           }
         }
       }

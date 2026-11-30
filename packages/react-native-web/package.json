@@ -41,9 +41,9 @@
   },
   "scripts": {
     "clean": "del-cli ./dist",
-    "build": "npm run clean && babel src --root-mode upward --extensions .ts,.tsx --out-dir dist --ignore \"**/__tests__\" && npm run minify",
-    "dev": "npm run clean && babel src --root-mode upward --extensions .ts,.tsx --out-dir dist --ignore \"**/__tests__\" --watch",
-    "minify": "node ../../scripts/minifyDist.js dist"
+    "watch": "tsdown --no-clean --watch",
+    "dev": "npm run clean && npm run watch",
+    "build": "tsdown"
   },
   "dependencies": {
     "@react-native/normalize-colors": "^0.88.1",
@@ -54,7 +54,9 @@
     "styleq": "^0.2.1"
   },
   "devDependencies": {
-    "del-cli": "^8.0.1"
+    "del-cli": "^8.0.1",
+    "react-native": "0.88.1",
+    "tsdown": "^0.23.7"
   },
   "peerDependencies": {
     "@types/react": "^19.0.0",

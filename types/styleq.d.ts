@@ -26,4 +26,5 @@ declare module 'styleq' {
   };
 
   export const styleq: IStyleq;
+  export {};
 }

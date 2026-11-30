@@ -5,7 +5,18 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-// A value that also accepts 'null' and 'undefined'
+// Copy of the `styleq` types, which live only in types/styleq.d.ts
+export type CompiledStyle = {
+  $$css: boolean | string;
+  [key: string]: string | boolean;
+};
+
+type StylesArray<T> = T | ReadonlyArray<StylesArray<T>>;
+
+export type Styles = StylesArray<
+  CompiledStyle | Record<string, unknown> | false | '' | null | undefined
+>;
+
 export type Nullable<T> = T | null | undefined;
 
 export type ColorValue = null | string;

@@ -20,7 +20,7 @@ export default function LinkingPage(props) {
   });
 
   function handlePress() {
-    Linking.canOpenURL(url).then((supported) => {
+    void Linking.canOpenURL(url).then((supported) => {
       setCount((x) => x + 1);
       const v = Linking.openURL(url);
       return v;

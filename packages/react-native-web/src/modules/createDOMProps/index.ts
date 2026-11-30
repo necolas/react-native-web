@@ -6,11 +6,10 @@
  */
 
 import type { ComponentType } from 'react';
-import type { Styles } from 'styleq';
 
 import StyleSheet, { type StyleSheetOptions } from '../../exports/StyleSheet';
 import type { AccessibilityProps } from '../../exports/View/types';
-import type { Nullable } from '../../types';
+import type { Nullable, Styles } from '../../types';
 import AccessibilityUtil from '../AccessibilityUtil';
 
 export type ElementProps = {
