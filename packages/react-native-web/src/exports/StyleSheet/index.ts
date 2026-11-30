@@ -12,13 +12,13 @@ import type { GenericStyleProp } from '../../types';
 import { atomic, classic, inline, type Style } from './compiler';
 import { createSheet } from './dom';
 import { localizeStyle, type LocalizedStyle } from './localizeStyle';
-import { preprocess, type PreprocessOptions } from './preprocess';
+import { preprocess } from './preprocess';
 import { validate } from './validate';
 
 const staticStyleMap: WeakMap<object, LocalizedStyle> = new WeakMap();
 const sheet = createSheet();
 
-function createStyleq(isRTL: boolean, preprocessOptions?: PreprocessOptions) {
+function createStyleq(isRTL: boolean) {
   return styleq.factory({
     transform(style) {
       // Don't preprocess compiled objects: it rewrites keys and breaks styleq's cache
@@ -28,25 +28,13 @@ function createStyleq(isRTL: boolean, preprocessOptions?: PreprocessOptions) {
 
       return compiledStyle != null
         ? localizeStyle(compiledStyle, isRTL)
-        : preprocess(style, preprocessOptions);
+        : preprocess(style);
     }
   });
 }
 
 const styleqLTR = createStyleq(false);
 const styleqRTL = createStyleq(true);
-
-function customStyleq(styles: Styles, options: StyleSheetOptions = {}) {
-  if (!('shadow' in options) && !('textShadow' in options)) {
-    return options.writingDirection === 'rtl'
-      ? styleqRTL(styles)
-      : styleqLTR(styles);
-  }
-
-  const { writingDirection, ...preprocessOptions } = options;
-
-  return createStyleq(writingDirection === 'rtl', preprocessOptions)(styles);
-}
 
 function insertRules(compiledOrderedRules: Array<[Array<string>, number]>) {
   compiledOrderedRules.forEach(([rules, order]) => {
@@ -173,17 +161,17 @@ function getSheet(): { id: string; textContent: string } {
 type StyleProps = [string, Record<string, unknown> | null, string];
 
 export type StyleSheetOptions = {
-  shadow?: boolean;
-  textShadow?: boolean;
   writingDirection?: 'auto' | 'ltr' | 'rtl';
 };
 
 function resolve(styles?: Styles, options: StyleSheetOptions = {}): StyleProps {
   const isRTL = options.writingDirection === 'rtl';
-  const styleProps: StyleProps = customStyleq(styles, options);
+  const styleProps = isRTL ? styleqRTL(styles) : styleqLTR(styles);
+
   if (Array.isArray(styleProps) && styleProps[1] != null) {
     styleProps[1] = inline(styleProps[1], isRTL);
   }
+
   return styleProps;
 }
 
