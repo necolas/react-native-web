@@ -94,12 +94,18 @@ export const AppRegistry: Pick<
   };
 };
 
+type NonEmptyReadonlyArray<T> = readonly [T, ...T[]];
+type FallbackItem = string | number | object;
+
 // See src/exports/StyleSheet/index.ts
 export const StyleSheet: Omit<
   typeof StyleSheetRN,
   'setStyleAttributePreprocessor'
 > & {
   getSheet(): { id: string; textContent: string };
+  firstThatWorks<const T extends NonEmptyReadonlyArray<FallbackItem>>(
+    ...values: T
+  ): T[number];
 };
 
 export function render(element: ReactNode, root: Element): Root;

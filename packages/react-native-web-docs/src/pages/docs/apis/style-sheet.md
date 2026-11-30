@@ -43,6 +43,22 @@ Equal to 1px. This is not implemented using screen density as browsers may round
 Define style objects. Each key of the object passed to `create` must define a style object. These values should not be introspected at runtime.
 {% endcall %}
 
+{% call macro.prop('firstThatWorks', '(...values) => value') %}
+Define fallback values for a style property in `StyleSheet.create`. The browser uses the first value that it supports.
+
+```js
+const styles = StyleSheet.create({
+  fullHeight: {
+    height: StyleSheet.firstThatWorks('100dvh', '100vh')
+  }
+});
+```
+
+A `var()` value is merged with the next value: `firstThatWorks('var(--accent)', 'red')` gives `var(--accent, red)`.
+
+Only the first value is used in inline styles, animated styles, `StyleSheet.flatten`, and for `animationKeyframes`, `fontFeatureSettings`, `fontVariant`, `pointerEvents`, `shadow*`, `textShadow*` and `transitionProperty`.
+{% endcall %}
+
 {% call macro.prop('flatten', '(styles: Style) => Object') %}
 Flatten an array of styles into a single style object. **This is not recommended as it is not compatible with static extraction of styles to CSS.**
 {% endcall %}

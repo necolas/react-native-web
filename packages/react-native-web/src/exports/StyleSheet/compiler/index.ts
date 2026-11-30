@@ -6,8 +6,17 @@
  */
 
 import type { Nullable } from '../../../types';
-import { PROPERTIES_STANDARD, preprocess } from '../preprocess';
+import {
+  PROPERTIES_STANDARD,
+  preprocess,
+  type PreprocessOptions
+} from '../preprocess';
 import createReactDOMStyle from './createReactDOMStyle';
+import {
+  getDeclarationValues,
+  getFirstValue,
+  isFallbackValue
+} from './fallbackValue';
 import hash from './hash';
 import hyphenateStyleName from './hyphenateStyleName';
 import { normalizeValueWithProperty, type StyleValue } from './normalizeValue';
@@ -342,8 +351,15 @@ function stringifyValueWithProperty(
   value: StyleValue,
   property: string
 ): string {
+  if (isFallbackValue(value)) {
+    return value.$$fallbacks
+      .map((item) => stringifyValueWithProperty(item as StyleValue, property))
+      .join(';');
+  }
+
   // e.g., 0 => '0px', 'black' => 'rgba(0,0,0,1)'
   const normalizedValue = normalizeValueWithProperty(value, property);
+
   return typeof normalizedValue !== 'string'
     ? JSON.stringify(normalizedValue || '')
     : normalizedValue;
@@ -410,7 +426,7 @@ function createAtomicRules(
     // Polyfill for draft spec
     // https://drafts.csswg.org/css-scrollbars-1/
     case 'scrollbarWidth': {
-      if (value === 'none') {
+      if (getFirstValue(value) === 'none') {
         rules.push(`${selector}::-webkit-scrollbar{display:none}`);
       }
       const block = createDeclarationBlock({ scrollbarWidth: value });
@@ -437,12 +453,12 @@ function createDeclarationBlock(style: Style): string {
     .map((property) => {
       const value = domStyle[property];
       const prop = hyphenateStyleName(property);
-      // The prefixing function may return an array of values:
-      // { width: [ '-webkit-fill-available', 'fill-available' ] }
-      // to represent "fallback" declarations
-      // { width: -webkit-fill-available; width: fill-available; }
-      if (Array.isArray(value)) {
-        return value.map((v) => `${prop}:${v}`).join(';');
+      // { width: firstThatWorks('stretch', '-webkit-fill-available') }
+      // => width:-webkit-fill-available;width:stretch
+      if (isFallbackValue(value)) {
+        return getDeclarationValues(value.$$fallbacks)
+          .map((v) => `${prop}:${v}`)
+          .join(';');
       } else {
         return `${prop}:${value}`;
       }
@@ -465,6 +481,10 @@ function createIdentifier(prefix: string, name: string, key: string): string {
     : `${prefix}-${hashedString}`;
 }
 
+const keyframesPreprocessOptions: PreprocessOptions = {
+  fallbacks: true
+};
+
 /**
  * Create individual CSS keyframes rules.
  */
@@ -479,7 +499,11 @@ function createKeyframes(keyframes: Keyframes): [string, Rules] {
     '{' +
     Object.keys(keyframes)
       .map((stepName) => {
-        const rule = preprocess(keyframes[stepName]);
+        const rule = preprocess(
+          keyframes[stepName],
+          keyframesPreprocessOptions
+        );
+
         const block = createDeclarationBlock(rule);
         return `${stepName}${block}`;
       })

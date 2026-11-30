@@ -10,9 +10,10 @@ import { styleq } from 'styleq';
 import canUseDOM from '../../modules/canUseDom';
 import type { CompiledStyle, GenericStyleProp, Styles } from '../../types';
 import { atomic, classic, inline, type Style } from './compiler';
+import { firstThatWorks, getFirstValue } from './compiler/fallbackValue';
 import { createSheet } from './dom';
 import { localizeStyle, type LocalizedStyle } from './localizeStyle';
-import { preprocess } from './preprocess';
+import { preprocess, type PreprocessOptions } from './preprocess';
 import { validate } from './validate';
 
 const staticStyleMap: WeakMap<object, LocalizedStyle> = new WeakMap();
@@ -46,8 +47,15 @@ function insertRules(compiledOrderedRules: Array<[Array<string>, number]>) {
   });
 }
 
+const atomicPreprocessOptions: PreprocessOptions = {
+  fallbacks: true
+};
+
 function compileAndInsertAtomic(style: Style) {
-  const [compiledStyle, compiledOrderedRules] = atomic(preprocess(style));
+  const [compiledStyle, compiledOrderedRules] = atomic(
+    preprocess(style, atomicPreprocessOptions)
+  );
+
   insertRules(compiledOrderedRules);
   return compiledStyle;
 }
@@ -142,6 +150,12 @@ function flatten(
       Object.assign(result, style);
     }
   }
+
+  // firstThatWorks values resolve to their first value
+  for (const key in result) {
+    result[key] = getFirstValue(result[key]);
+  }
+
   return result;
 }
 
@@ -183,6 +197,7 @@ function StyleSheet(styles?: Styles, options?: StyleSheetOptions): StyleProps {
 StyleSheet.absoluteFill = absoluteFill;
 StyleSheet.create = create;
 StyleSheet.compose = compose;
+StyleSheet.firstThatWorks = firstThatWorks;
 StyleSheet.flatten = flatten;
 StyleSheet.getSheet = getSheet;
 StyleSheet.resolve = resolve;
@@ -207,6 +222,7 @@ export type IStyleSheet = {
   absoluteFill: AbsoluteFillStyle;
   create: typeof create;
   compose: typeof compose;
+  firstThatWorks: typeof firstThatWorks;
   flatten: typeof flatten;
   getSheet: typeof getSheet;
   hairlineWidth: number;

@@ -7,6 +7,8 @@
 
 import valueParser from 'postcss-value-parser';
 
+import { isFallbackValue } from './compiler/fallbackValue';
+
 const invalidShortforms = new Set([
   'background',
   'borderBottom',
@@ -52,7 +54,13 @@ export function validate(obj: Record<string, unknown>) {
       continue;
     }
 
-    if (typeof value === 'string' && value.indexOf('!important') > -1) {
+    if (isFallbackValue(value)) {
+      isInvalid = value.$$fallbacks.some((item) => {
+        const itemStyle = { [prop]: item };
+        validate(itemStyle);
+        return !(prop in itemStyle);
+      });
+    } else if (typeof value === 'string' && value.indexOf('!important') > -1) {
       console.error(
         `Invalid style declaration "${prop}:${value}". Values cannot include "!important"`
       );

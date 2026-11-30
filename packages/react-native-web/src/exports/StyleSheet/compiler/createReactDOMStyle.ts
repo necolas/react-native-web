@@ -5,6 +5,11 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import {
+  firstThatWorks,
+  isFallbackValue,
+  resolveFallbacks
+} from './fallbackValue';
 import hyphenateStyleName from './hyphenateStyleName';
 import { normalizeValueWithProperty } from './normalizeValue';
 
@@ -181,10 +186,7 @@ const prefixTransitionValue = (value: string): string => {
     .join(',');
 };
 
-const prefixValue = <T>(
-  prop: string,
-  value: T
-): T | string | [string, string] => {
+const prefixValue = <T>(prop: string, value: T): T | string => {
   if (typeof value !== 'string' || value.indexOf('-webkit-') > -1) {
     return value;
   }
@@ -195,11 +197,11 @@ const prefixValue = <T>(
   );
 
   if (prefixedValue !== value) {
-    return [prefixedValue, value];
+    return firstThatWorks(value, prefixedValue);
   }
 
   if (SIZING_PROPERTIES.has(prop) && PREFIXED_SIZING_VALUES.has(value)) {
-    return ['-webkit-' + value, value];
+    return firstThatWorks(value, '-webkit-' + value);
   }
   if (prop === 'transition' || prop === 'transitionProperty') {
     return prefixTransitionValue(value);
@@ -229,6 +231,14 @@ const createReactDOMStyle = (
       // Ignore everything with a null value
       value == null
     ) {
+      continue;
+    }
+
+    if (isFallbackValue(value)) {
+      Object.assign(
+        resolvedStyle,
+        resolveFallbacks(style, prop, createReactDOMStyle)
+      );
       continue;
     }
 

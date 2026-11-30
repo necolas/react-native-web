@@ -5,6 +5,8 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import AnimatedStyle from '../../../vendor/react-native/Animated/nodes/AnimatedStyle';
+import AnimatedValue from '../../../vendor/react-native/Animated/nodes/AnimatedValue';
 import StyleSheet from '../index';
 
 describe('StyleSheet', () => {
@@ -465,6 +467,65 @@ describe('StyleSheet', () => {
          "",
        ]
       `);
+    });
+  });
+
+  describe('firstThatWorks', () => {
+    test('static styles', () => {
+      const style = StyleSheet.create({
+        x: { position: StyleSheet.firstThatWorks('sticky', 'fixed') }
+      }).x;
+      const [className] = StyleSheet.resolve(style);
+      const rule = StyleSheet.getSheet()
+        .textContent.split('\n')
+        .find((line) => line.includes(`.${className}{`));
+      expect(rule).toBe(`.${className}{position:fixed;position:sticky;}`);
+    });
+
+    test('inline styles use the first value', () => {
+      expect(
+        StyleSheet.resolve({
+          position: StyleSheet.firstThatWorks('sticky', 'fixed'),
+          width: StyleSheet.firstThatWorks(10, '50%'),
+          color: StyleSheet.firstThatWorks('var(--a)', 'red'),
+          flex: StyleSheet.firstThatWorks(-1, 1)
+        })
+      ).toEqual([
+        '',
+        {
+          position: 'sticky',
+          width: '10px',
+          color: 'var(--a)',
+          flexGrow: 0,
+          flexShrink: 1,
+          flexBasis: 'auto'
+        },
+        ''
+      ]);
+    });
+
+    test('flatten uses the first value', () => {
+      const styles = StyleSheet.create({
+        x: { position: StyleSheet.firstThatWorks('sticky', 'fixed') }
+      });
+      expect(
+        StyleSheet.flatten([
+          styles.x,
+          { height: StyleSheet.firstThatWorks('100dvh', '100vh') }
+        ])
+      ).toEqual({ position: 'sticky', height: '100dvh' });
+    });
+
+    test('Animated styles use the first value', () => {
+      const node = new AnimatedStyle({
+        height: StyleSheet.firstThatWorks('100dvh', '100vh'),
+        opacity: new AnimatedValue(1)
+      });
+      expect(StyleSheet.resolve(node.__getValue() as never)).toEqual([
+        '',
+        { height: '100dvh', opacity: 1 },
+        ''
+      ]);
     });
   });
 });

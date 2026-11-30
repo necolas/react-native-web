@@ -5,6 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import { firstThatWorks } from '../compiler/fallbackValue';
 import { preprocess } from '../preprocess';
 
 describe('StyleSheet/preprocess', () => {
@@ -184,6 +185,34 @@ describe('StyleSheet/preprocess', () => {
       });
     });
 
+    test('single value properties use the first firstThatWorks value', () => {
+      expect(
+        preprocess(
+          {
+            fontFeatureSettings: firstThatWorks("'tnum'", "'lnum'"),
+            fontVariant: firstThatWorks(
+              ['small-caps', 'stylistic-one'],
+              ['stylistic-two']
+            ),
+            pointerEvents: firstThatWorks('box-none', 'auto'),
+            shadowColor: firstThatWorks('red', 'blue'),
+            shadowRadius: firstThatWorks(4, 8),
+            textShadowColor: firstThatWorks('red', 'blue'),
+            textShadowRadius: firstThatWorks(2, 4),
+            transitionProperty: firstThatWorks('marginStart', 'opacity')
+          },
+          { fallbacks: true }
+        )
+      ).toEqual({
+        boxShadow: '0px 0px 4px rgba(255,0,0,1.00)',
+        fontFeatureSettings: "'tnum', 'ss01'",
+        fontVariant: 'small-caps',
+        pointerEvents: 'box-none',
+        textShadow: '0px 0px 2px rgba(255,0,0,1.00)',
+        transitionProperty: 'marginStart'
+      });
+    });
+
     test('fontVariant with fontFeatureSettings', () => {
       expect(
         preprocess({
@@ -297,6 +326,24 @@ describe('StyleSheet/preprocess', () => {
         expect(preprocess(style)).toEqual({
           transform:
             'perspective(50px) scaleX(20) translateX(20px) rotate(20deg) matrix(1,2,3,4,5,6) matrix3d(1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4)'
+        });
+      });
+
+      test('firstThatWorks', () => {
+        const style = {
+          transform: firstThatWorks('translate3d(10px, 0, 0)', [
+            { translateX: 10 },
+            { scale: 2 }
+          ])
+        };
+        expect(preprocess(style, { fallbacks: true })).toEqual({
+          transform: firstThatWorks(
+            'translate3d(10px, 0, 0)',
+            'translateX(10px) scale(2)'
+          )
+        });
+        expect(preprocess(style)).toEqual({
+          transform: 'translate3d(10px, 0, 0)'
         });
       });
     });

@@ -6,6 +6,7 @@
  */
 
 import createReactDOMStyle from '../compiler/createReactDOMStyle';
+import { firstThatWorks } from '../compiler/fallbackValue';
 
 const reactNativeStyle = {
   boxShadow: '1px 1px 1px 1px #000',
@@ -216,10 +217,10 @@ describe('compiler/createReactDOMStyle', () => {
     test('image-set', () => {
       const backgroundImage = 'image-set("a.png" 1x, "b.png" 2x)';
       expect(createReactDOMStyle({ backgroundImage })).toEqual({
-        backgroundImage: [
-          '-webkit-image-set("a.png" 1x, "b.png" 2x)',
-          backgroundImage
-        ]
+        backgroundImage: firstThatWorks(
+          backgroundImage,
+          '-webkit-image-set("a.png" 1x, "b.png" 2x)'
+        )
       });
       expect(createReactDOMStyle({ backgroundImage }, true)).toEqual({
         backgroundImage
@@ -235,16 +236,16 @@ describe('compiler/createReactDOMStyle', () => {
       const backgroundImage =
         'image-set("a.png" 1x), cross-fade(url(a.png), url(b.png), 50%)';
       expect(createReactDOMStyle({ backgroundImage })).toEqual({
-        backgroundImage: [
-          '-webkit-image-set("a.png" 1x), -webkit-cross-fade(url(a.png), url(b.png), 50%)',
-          backgroundImage
-        ]
+        backgroundImage: firstThatWorks(
+          backgroundImage,
+          '-webkit-image-set("a.png" 1x), -webkit-cross-fade(url(a.png), url(b.png), 50%)'
+        )
       });
     });
 
     test('sizing', () => {
       expect(createReactDOMStyle({ width: 'fill-available' })).toEqual({
-        width: ['-webkit-fill-available', 'fill-available']
+        width: firstThatWorks('fill-available', '-webkit-fill-available')
       });
     });
 
@@ -282,6 +283,28 @@ describe('compiler/createReactDOMStyle', () => {
       ).toEqual({
         transition: 'opacity 1s, -webkit-transform 1s, backdrop-filter 1s'
       });
+    });
+  });
+
+  test('firstThatWorks', () => {
+    expect(
+      createReactDOMStyle({
+        width: firstThatWorks('stretch', 'fill-available', 100),
+        paddingTop: 5,
+        paddingBlock: firstThatWorks('1lh', 10),
+        userSelect: firstThatWorks('none', 'text')
+      })
+    ).toEqual({
+      width: firstThatWorks(
+        'stretch',
+        'fill-available',
+        '-webkit-fill-available',
+        '100px'
+      ),
+      paddingTop: '5px',
+      paddingBottom: firstThatWorks('1lh', '10px'),
+      userSelect: firstThatWorks('none', 'text'),
+      WebkitUserSelect: firstThatWorks('none', 'text')
     });
   });
 });

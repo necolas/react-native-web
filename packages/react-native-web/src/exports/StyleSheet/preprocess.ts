@@ -14,6 +14,11 @@ import type {
   FilterFunction,
   GradientColorStop
 } from '../View/types';
+import {
+  getFirstValue,
+  isFallbackValue,
+  resolveFallbacks
+} from './compiler/fallbackValue';
 import normalizeColor from './compiler/normalizeColor';
 import normalizeValue, {
   normalizeValueWithProperty
@@ -61,7 +66,11 @@ type TransformStyle = Readonly<
 export const createBoxShadowValue = (
   style: ShadowStyle
 ): string | undefined => {
-  const { shadowColor, shadowOffset, shadowOpacity, shadowRadius } = style;
+  const shadowColor = getFirstValue(style.shadowColor);
+  const shadowOffset = getFirstValue(style.shadowOffset);
+  const shadowOpacity = getFirstValue(style.shadowOpacity);
+  const shadowRadius = getFirstValue(style.shadowRadius);
+
   const { height, width } = shadowOffset || defaultOffset;
   const offsetX = normalizeValue(width);
   const offsetY = normalizeValue(height);
@@ -78,7 +87,10 @@ export const createBoxShadowValue = (
 };
 
 const createTextShadowValue = (style: TextShadowStyle): string | undefined => {
-  const { textShadowColor, textShadowOffset, textShadowRadius } = style;
+  const textShadowColor = getFirstValue(style.textShadowColor);
+  const textShadowOffset = getFirstValue(style.textShadowOffset);
+  const textShadowRadius = getFirstValue(style.textShadowRadius);
+
   const { height, width } = textShadowOffset || defaultOffset;
   const radius = textShadowRadius || 0;
   const offsetX = normalizeValue(width);
@@ -290,6 +302,15 @@ export const PROPERTIES_STANDARD: Record<string, string> = {
   start: 'insetInlineStart'
 };
 
+// Properties that always use the first fallback value
+const singleValueProps = new Set([
+  'animationKeyframes',
+  'fontFeatureSettings',
+  'fontVariant',
+  'pointerEvents',
+  'transitionProperty'
+]);
+
 const ignoredProps = new Set([
   'elevation',
   'overlayColor',
@@ -304,11 +325,16 @@ const ignoredProps = new Set([
   'tintColor'
 ]);
 
+export type PreprocessOptions = {
+  readonly fallbacks?: boolean;
+};
+
 /**
  * Preprocess styles
  */
 export const preprocess = <T extends Readonly<Record<string, unknown>>>(
-  originalStyle: T
+  originalStyle: T,
+  options?: PreprocessOptions
 ): T => {
   const style = originalStyle || emptyObject;
   const nextStyle: Record<string, unknown> = {};
@@ -348,12 +374,24 @@ export const preprocess = <T extends Readonly<Record<string, unknown>>>(
 
     const originalValue = style[originalProp];
     const prop = PROPERTIES_STANDARD[originalProp] || originalProp;
-    let value: unknown = originalValue;
+    let value: unknown = getFirstValue(originalValue);
 
     if (
       !Object.prototype.hasOwnProperty.call(style, originalProp) ||
       (prop !== originalProp && style[prop] != null)
     ) {
+      continue;
+    }
+
+    if (
+      options?.fallbacks === true &&
+      isFallbackValue(originalValue) &&
+      !singleValueProps.has(prop)
+    ) {
+      Object.assign(
+        nextStyle,
+        resolveFallbacks(style, originalProp, preprocess)
+      );
       continue;
     }
 
