@@ -10,23 +10,23 @@ function getReferencePathRegExp(fileName: string): RegExp {
 
 export default defineConfig({
   entry: ['./src/**/*.{ts,tsx}', '!./src/**/__tests__'],
-  tsconfig: '../../tsconfig.lib.json',
   platform: 'neutral',
   target: ['chrome96', 'firefox94', 'safari15.1', 'ios15.1'],
+  tsconfig: '../../tsconfig.lib.json',
 
   deps: {
     neverBundle: true,
     dts: { alwaysBundle: ['react-native', '@react-native/virtualized-lists'] }
   },
 
-  treeshake: false,
   checks: { moduleLevelDirective: false },
+  treeshake: false,
 
   outDir: './dist',
   format: 'module',
   unbundle: true,
-  sourcemap: false,
   dts: true,
+  sourcemap: false,
 
   ...(process.env.MINIFY === 'true'
     ? { minify: true, define: { 'process.env.NODE_ENV': '"production"' } }
