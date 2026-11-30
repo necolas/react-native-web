@@ -164,11 +164,11 @@ export type StyleSheetOptions = {
   writingDirection?: 'auto' | 'ltr' | 'rtl';
 };
 
-function resolve(styles?: Styles, options: StyleSheetOptions = {}): StyleProps {
-  const isRTL = options.writingDirection === 'rtl';
+function resolve(styles?: Styles, options?: StyleSheetOptions): StyleProps {
+  const isRTL = options?.writingDirection === 'rtl';
   const styleProps = isRTL ? styleqRTL(styles) : styleqLTR(styles);
 
-  if (Array.isArray(styleProps) && styleProps[1] != null) {
+  if (styleProps[1] != null) {
     styleProps[1] = inline(styleProps[1], isRTL);
   }
 

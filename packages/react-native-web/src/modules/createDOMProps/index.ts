@@ -65,8 +65,8 @@ const pointerEventsStyles: Readonly<
 
 const createDOMProps = (
   elementType: ComponentType | string | null,
-  props: Nullable<ElementProps>,
-  options?: Nullable<StyleSheetOptions>
+  props?: ElementProps | null,
+  options?: StyleSheetOptions
 ): DOMProps => {
   if (!props) {
     props = emptyObject;
@@ -248,15 +248,9 @@ const createDOMProps = (
     }
   }
 
-  // Resolve styles
-  const styleSheetOptions: StyleSheetOptions = {
-    writingDirection: 'ltr',
-    ...options
-  };
-
   let [className, inlineStyle] = StyleSheet.resolve(
     [style, pointerEvents && pointerEventsStyles[pointerEvents]],
-    styleSheetOptions
+    options
   );
 
   // Inline "pointerEvents" can't style children (needed by "box-none" and
@@ -269,7 +263,7 @@ const createDOMProps = (
   ) {
     [className, inlineStyle] = StyleSheet.resolve(
       [style, pointerEventsStyles[inlinePointerEvents]],
-      styleSheetOptions
+      options
     );
   }
 
