@@ -23,6 +23,7 @@
     "jsx": "react-jsx",
     "lib": ["DOM", "ESNext"],
     "target": "esnext",
+    "useDefineForClassFields": false,
 
     // Completeness
     "skipLibCheck": true,
@@ -30,16 +31,13 @@
     // Type Checking
     "strict": true,
     "allowUnreachableCode": false,
-    "allowUnusedLabels": false,
+    "allowUnusedLabels": false
     // "exactOptionalPropertyTypes": true,
     // "noImplicitOverride": true,
     // "noImplicitReturns": true,
     // "noUncheckedIndexedAccess": true,
     // "noUnusedLocals": true
     // "noUnusedParameters": true,
-
-    // Babel removes type-only class fields
-    "useDefineForClassFields": false
   },
   "files": [],
   "references": [

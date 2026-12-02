@@ -5,10 +5,10 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { styleq, type CompiledStyle, type Styles } from 'styleq';
+import { styleq } from 'styleq';
 
 import canUseDOM from '../../modules/canUseDom';
-import type { GenericStyleProp } from '../../types';
+import type { CompiledStyle, GenericStyleProp, Styles } from '../../types';
 import { atomic, classic, inline, type Style } from './compiler';
 import { createSheet } from './dom';
 import { localizeStyle, type LocalizedStyle } from './localizeStyle';

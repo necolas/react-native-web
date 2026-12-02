@@ -6,8 +6,9 @@
   },
   "include": [
     "*.ts",
+    "packages/react-native-web/tsdown.config.ts",
     "packages/*/src/**/__tests__",
-    "packages/dom-event-testing-library",
+    "packages/dom-event-testing-library/src",
     "types"
   ],
   "references": [{ "path": "./tsconfig.lib.json" }]

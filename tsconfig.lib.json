@@ -8,6 +8,6 @@
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.lib.tsbuildinfo",
     "types": []
   },
-  "include": ["packages/react-native-web", "types"],
+  "include": ["packages/react-native-web/src", "types"],
   "exclude": ["**/__tests__"]
 }
