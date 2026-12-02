@@ -18,6 +18,12 @@ How to add TypeScript support to your project.
 
 ## Setup
 
+The types import from `react-native` (0.88 or later). In a web-only app, install it as a dev dependency.
+
+```shell
+npm install --save-dev react-native
+```
+
 Add `react-native-web/types` to the `types` compiler option in the `tsconfig.json` file.
 
 ```json
@@ -40,7 +46,7 @@ You can also add a reference to `react-native-web/types` in a `.d.ts` file of yo
 
 Now you can use `react-native` components in your project with TS support to `react-native-web` props and styles :tada:
 
-```jsx
+```tsx
 import { View, type ViewStyle } from 'react-native';
 
 const style: ViewStyle = {
@@ -52,4 +58,10 @@ const style: ViewStyle = {
   href="https://necolas.github.io/react-native-web/" // RNW prop
   style={style}
 />;
+```
+
+Web-only APIs (`unstable_createElement`, `useLocaleContext`, `StyleSheet.firstThatWorks`…) exist only on web, so their `react-native` types include `undefined`. Import them from `react-native-web` to get their full types.
+
+```jsx
+import { unstable_createElement } from 'react-native-web';
 ```

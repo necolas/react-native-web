@@ -12,7 +12,7 @@ eleventyNavigation:
 How to integrate React Native for Web with various development tools.
 :::
 
-Find out about package aliasing, package optimization, using types, and customizing the app's HTML shell.
+Find out about package aliasing, package optimization, and customizing the app's HTML shell.
 
 ---
 
@@ -20,40 +20,24 @@ Find out about package aliasing, package optimization, using types, and customiz
 
 ### Bundler
 
-Configure your module bundler to alias the package to `react-native`. For example, modify your [webpack](https://github.com/webpack/webpack) configuration as follows:
+Configure your module bundler to alias the package to `react-native`. For example, modify your [Vite](https://vite.dev) configuration as follows (see [Compiling and Bundling]({{ '/docs/multi-platform' | url }}#compiling-and-bundling) for a complete configuration):
 
 ```js
-// webpack.config.js
-module.exports = {
+// vite.config.js
+import { defineConfig } from 'vite';
+
+export default defineConfig({
   // ...the rest of your config
 
   resolve: {
-    alias: {
-      'react-native$': 'react-native-web'
-    }
+    alias: [{ find: /^react-native$/, replacement: 'react-native-web' }]
   }
-};
-```
-
-### Compiler
-
-[Babel](https://babeljs.io/) supports module aliasing using [babel-plugin-module-resolver](https://www.npmjs.com/package/babel-plugin-module-resolver)
-
-```js
-{
-  "plugins": [
-    ["module-resolver", {
-      "alias": {
-        "^react-native$": "react-native-web"
-      }
-    }]
-  ]
-}
+});
 ```
 
 ### Jest
 
-[Jest](https://facebook.github.io/jest/) can be configured to understand the aliased module. The package is only published as ES modules, so Jest must also transform it.
+[Jest](https://jestjs.io) can be configured to understand the aliased module. The package is only published as ES modules, so Jest must also transform it.
 
 ```js
 {
@@ -68,29 +52,36 @@ module.exports = {
 
 ### Node.js
 
-Node.js can alias `react-native` to `react-native-web` using [`module-alias`](https://www.npmjs.com/package/module-alias). This is useful if you want to pre-render the app (e.g., server-side rendering or build-time rendering).
+Node.js (22.15 or later) can alias `react-native` to `react-native-web` with a [module customization hook](https://nodejs.org/api/module.html#moduleregisterhooksoptions). This is useful if you want to pre-render the app (e.g., server-side rendering or build-time rendering).
 
 ```js
-// Install the `module-alias` package as a dependency first
-const moduleAlias = require('module-alias');
+// alias.mjs
+import { registerHooks } from 'node:module';
 
-moduleAlias.addAliases({
-  'react-native': require.resolve('react-native-web')
+registerHooks({
+  resolve(specifier, context, nextResolve) {
+    if (specifier === 'react-native') {
+      return nextResolve('react-native-web', context);
+    }
+    return nextResolve(specifier, context);
+  }
 });
+```
 
-moduleAlias();
+Load the hook before your app:
+
+```shell
+node --import ./alias.mjs server.js
 ```
 
 ---
 
 ## Package optimization
 
-The project's Babel plugin (see [Installation]({{ '/docs/installation' | url }})) is recommended for build-time optimizations and to prune modules not used by your application.
+The project's Babel plugin rewrites imports from `react-native` so that only the modules used by your app are loaded. With Vite, add it with `@rolldown/plugin-babel` (see [Compiling and Bundling]({{ '/docs/multi-platform' | url }}#compiling-and-bundling)).
 
 ```js
-{
-  "plugins": ['react-native-web']
-}
+babel({ plugins: ['react-native-web'] });
 ```
 
 ---

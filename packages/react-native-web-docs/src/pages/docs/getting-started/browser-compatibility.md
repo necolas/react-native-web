@@ -29,15 +29,15 @@ If specific exports have a different browser support expectation, it will be doc
 Most CSS properties and values are supported. Vendor prefixes are automatically provided where necessary. For example, if you use the following style:
 
 ```js
-const style = {
-  userSelect: 'none'
-};
+const styles = StyleSheet.create({
+  text: { userSelect: 'none' }
+});
 ```
 
 The resulting CSS is:
 
 ```css
-.r-userSelect-24jds {
+.r-userSelect-lrvibr {
   -webkit-user-select: none;
   user-select: none;
 }

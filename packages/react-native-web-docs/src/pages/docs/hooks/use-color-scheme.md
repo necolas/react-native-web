@@ -29,5 +29,5 @@ const colorScheme = useColorScheme();
 `useColorScheme` returns the color scheme value.
 
 {% call macro.prop('colorScheme', '"dark" | "light"') %}
-A string representing the color scheme.
+A string representing the color scheme. During server rendering and hydration, the value is always `"light"`.
 {% endcall %}

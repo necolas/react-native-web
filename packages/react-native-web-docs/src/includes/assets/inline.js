@@ -55,13 +55,18 @@ function setupNavigationScroll() {
     return;
   }
 
-  window.addEventListener('unload', function () {
-    const navScrollPosition = scroller.scrollTop;
-    localStorage.setItem(navScrollPositionKey, navScrollPosition);
+  window.addEventListener('pagehide', function () {
+    try {
+      sessionStorage.setItem(navScrollPositionKey, scroller.scrollTop);
+    } catch {}
   });
-  const previousScrollPosition = localStorage.getItem(navScrollPositionKey);
+
+  let previousScrollPosition = null;
+  try {
+    previousScrollPosition = sessionStorage.getItem(navScrollPositionKey);
+  } catch {}
   if (previousScrollPosition != null) {
-    scroller.scrollTop = previousScrollPosition;
+    scroller.scrollTop = Number(previousScrollPosition);
   }
 }
 

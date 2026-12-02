@@ -13,6 +13,8 @@ eleventyNavigation:
 Respond to locale and writing direction changes from ancestors.
 :::
 
+`useLocaleContext` is web-only. Import it from `react-native-web`.
+
 The return value matches the current locale and writing direction of the ancestral tree. The value will be updated for descendants when setting the `dir` or `lang` prop on an element.
 
 ```js

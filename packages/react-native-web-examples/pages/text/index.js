@@ -431,7 +431,7 @@ export default function TextPage() {
           and an inline image{' '}
           <Image
             resizeMode="cover"
-            source={{ uri: 'http://lorempixel.com/30/11' }}
+            source={{ uri: process.env.basePath + '/image/hawk.png' }}
             style={{ width: 30, height: 11 }}
           />
           .

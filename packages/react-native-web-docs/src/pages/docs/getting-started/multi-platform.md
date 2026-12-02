@@ -23,21 +23,21 @@ If you are interested in making a multi-platform app it is _strongly recommended
 Minor platform differences can use the `Platform` module.
 
 ```js
-import { Platform } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  height: Platform.OS === 'web' ? 200 : 100
+  box: { height: Platform.OS === 'web' ? 200 : 100 }
 });
 ```
 
-More significant platform differences should use platform-specific files (see the webpack configuration below for resolving `*.web.js` files):
+More significant platform differences should use platform-specific files (see the Vite configuration below for resolving `*.web.jsx` files):
 
 For example, with the following files in your project:
 
 ```shell
-MyComponent.android.js
-MyComponent.ios.js
-MyComponent.web.js
+MyComponent.android.jsx
+MyComponent.ios.jsx
+MyComponent.web.jsx
 ```
 
 And the following import:
@@ -52,111 +52,70 @@ React Native will automatically import the correct variant for each specific tar
 
 ## Compiling and Bundling
 
-What follows is only an _example_ of a basic way to package a Web app using [webpack](https://webpack.js.org) and [Babel](https://babeljs.io/). ([Metro](https://github.com/facebook/metro) is the React Native bundler with [undocumented web support](https://github.com/necolas/react-native-web/issues/1257#issuecomment-541443684).)
+What follows is only an _example_ of a basic way to package a Web app using [Vite](https://vite.dev). ([Metro](https://metrobundler.dev) is the React Native bundler. Expo uses Metro to [bundle web apps](https://docs.expo.dev/guides/customizing-metro/#web-support).)
 
-Install webpack-related dependencies, for example:
-
-```shell
-npm install --save-dev babel-loader url-loader webpack webpack-cli webpack-dev-server
-```
-
-React Native's Babel preset rewrites ES modules to CommonJS modules, preventing bundlers from automatically performing "tree-shaking" to remove unused modules from your web app build. To help with this, you can install the following Babel plugin:
+Install Vite-related dependencies:
 
 ```shell
-npm install --save-dev babel-plugin-react-native-web
+npm install --save-dev vite @vitejs/plugin-react @rolldown/plugin-babel @babel/core babel-plugin-react-native-web
 ```
 
-Create a `web/webpack.config.js` file:
+The `babel-plugin-react-native-web` plugin rewrites imports from `react-native` so that only the modules used by your app are loaded.
+
+Create a `vite.config.js` file at the root of your application:
 
 ```js
-// web/webpack.config.js
+// vite.config.js
 
-import path from 'node:path';
+import babel from '@rolldown/plugin-babel';
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
 
-import webpack from 'webpack';
+const extensions = ['.tsx', '.ts', '.jsx', '.js'];
 
-const appDirectory = path.resolve(import.meta.dirname, '../');
-
-// This is needed for webpack to compile JavaScript.
-// Many OSS React Native packages are not compiled to ES5 before being
-// published. If you depend on uncompiled packages they may cause webpack build
-// errors. To fix this webpack can be configured to compile to the necessary
-// `node_module`.
-const babelLoaderConfiguration = {
-  test: /\.js$/,
-  // Add every directory that needs to be compiled by Babel during the build.
-  include: [
-    path.resolve(appDirectory, 'index.web.js'),
-    path.resolve(appDirectory, 'src'),
-    path.resolve(appDirectory, 'node_modules/react-native-uncompiled')
+export default defineConfig({
+  plugins: [
+    react(),
+    // Re-write paths to import only the modules needed by the app
+    babel({ plugins: ['react-native-web'] })
   ],
-  use: {
-    loader: 'babel-loader',
-    options: {
-      cacheDirectory: true,
-      // The '@react-native/babel-preset' preset is recommended to match React Native's packager
-      presets: ['module:@react-native/babel-preset'],
-      // Re-write paths to import only the modules needed by the app
-      plugins: ['react-native-web']
-    }
-  }
-};
-
-// This is needed for webpack to import static images in JavaScript files.
-const imageLoaderConfiguration = {
-  test: /\.(gif|jpe?g|png|svg)$/,
-  use: {
-    loader: 'url-loader',
-    options: {
-      name: '[name].[ext]',
-      esModule: false
-    }
-  }
-};
-
-export default {
-  entry: [
-    // load any web API polyfills
-    // path.resolve(appDirectory, 'polyfills-web.js'),
-    // your web-specific entry file
-    path.resolve(appDirectory, 'index.web.js')
-  ],
-
-  // configures where the build ends up
-  output: {
-    filename: 'bundle.web.js',
-    path: path.resolve(appDirectory, 'dist')
-  },
-
-  // ...the rest of your config
-
-  module: {
-    rules: [babelLoaderConfiguration, imageLoaderConfiguration]
-  },
-
   resolve: {
     // This will only alias the exact import "react-native"
-    alias: {
-      'react-native$': 'react-native-web'
-    },
+    alias: [{ find: /^react-native$/, replacement: 'react-native-web' }],
     // If you're working on a multi-platform React Native app, web-specific
     // module implementations should be written in files using the extension
-    // `.web.js`.
-    extensions: ['.web.js', '.js']
+    // `.web.js` (or `.web.jsx`, `.web.ts`, `.web.tsx`).
+    extensions: [
+      ...extensions.map((extension) => `.web${extension}`),
+      ...extensions,
+      '.json'
+    ]
   }
-};
+});
+```
+
+Create an `index.html` file at the root of your application, which loads your web-specific entry file:
+
+```html
+<!doctype html>
+<html>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/index.web.js"></script>
+  </body>
+</html>
 ```
 
 To run in development from the root of your application:
 
 ```shell
-./node_modules/.bin/webpack-dev-server -d --config ./web/webpack.config.js --inline --hot --colors
+npx vite
 ```
 
-To build for production:
+To build for production (the output is written to `dist`):
 
 ```shell
-./node_modules/.bin/webpack -p --config ./web/webpack.config.js
+npx vite build
 ```
 
-Please refer to the Webpack documentation for more information on configuration.
+Please refer to the Vite documentation for more information on configuration.

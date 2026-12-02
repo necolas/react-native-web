@@ -35,11 +35,11 @@ All the props supported by [View]({{ '/docs/view' | url }}).
 The children of the view. Supports computing children as a function of interaction state.
 {% endcall %}
 
-{% call macro.prop('delayLongPress?', 'number = 500') %}
+{% call macro.prop('delayLongPress?', 'number = 450') %}
 How long to delay calling `onLongPress` after `onPressIn` is called.
 {% endcall %}
 
-{% call macro.prop('delayPressIn?', 'number = 0') %}
+{% call macro.prop('delayPressIn?', 'number = 50') %}
 How long to delay calling `onPressIn` after an interaction begins.
 {% endcall %}
 
@@ -63,15 +63,15 @@ Called when the pointer stops hovering over the element. Touch interactions have
 Called when the pointer is held down for as long as the value of `delayLongPress`.
 {% endcall %}
 
-{% call macro.prop('onPress?', '(event: MouseEvent) => void') %}
+{% call macro.prop('onPress?', '(event: MouseEvent | KeyboardEvent) => void') %}
 Called when the pointer is released without first being cancelled (e.g. by a scroll that steals the responder lock). Equivalent to the `click` DOM event.
 {% endcall %}
 
-{% call macro.prop('onPressIn?', '(event: ResponderEvent) => void') %}
+{% call macro.prop('onPressIn?', '(event: GestureResponderEvent) => void') %}
 Called when the pointer starts interacting with the element after `delayPressIn` ms.
 {% endcall %}
 
-{% call macro.prop('onPressOut?', '(event: ResponderEvent) => void') %}
+{% call macro.prop('onPressOut?', '(event: GestureResponderEvent) => void') %}
 Called when the pointer stops interacting with the element after `delayPressOut` ms.
 {% endcall %}
 
@@ -80,7 +80,7 @@ The style of the view. Supports computing style as a function of interaction sta
 {% endcall %}
 
 {% call macro.prop('type?', '"button" | "reset" | "submit"') %}
-Set the `type` attribute of the element.
+Sets the `type` attribute of the `<button>` element (rendered with `role="button"`).
 {% endcall %}
 
 {% call macro.prop('testOnly_hovered?', 'boolean') %}
@@ -93,7 +93,7 @@ Used only for documentation or testing (e.g. snapshot testing).
 
 ### InteractionState
 
-The state object passed to function values of `children` and `state` reflects the current state of the user interaction with the view.
+The state object passed to function values of `children` and `style` reflects the current state of the user interaction with the view.
 
 {% call macro.prop('focused', 'boolean') %}
 Whether the view is currently focused.

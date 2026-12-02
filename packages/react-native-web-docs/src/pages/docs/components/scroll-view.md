@@ -51,6 +51,10 @@ When `true`, the scroll view's children are arranged horizontally in a row inste
 Determines whether the keyboard gets dismissed in response to a scroll drag.
 {% endcall %}
 
+{% call macro.prop('keyboardShouldPersistTaps?', '"always" | "handled" | "never" | boolean = "never"') %}
+With `"never"`, releasing a touch on the scroll view while it is scrolling blurs the focused `TextInput`. With `"always"` or `"handled"`, the `TextInput` keeps focus.
+{% endcall %}
+
 {% call macro.prop('onContentSizeChange?', '(width: number, height: number) => void') %}
 Called when scrollable content view of the ScrollView changes.
 {% endcall %}
@@ -63,16 +67,28 @@ Called during scrolling. The frequency of the events can be controlled using the
 When `true`, the scroll view snaps to individual items in the list when scrolling.
 {% endcall %}
 
+{% call macro.prop('refreshControl?', 'ReactNode') %}
+An element rendered as the first child of the scroll view, e.g., a custom refresh indicator.
+{% endcall %}
+
 {% call macro.prop('scrollEnabled?', 'boolean = true') %}
 When `false`, the content does not scroll.
 {% endcall %}
 
 {% call macro.prop('scrollEventThrottle?', 'number = 0') %}
-This controls how often the scroll event will be fired while scrolling (as a time interval in ms). A lower number yields better accuracy for code that is tracking the scroll position, but can lead to scroll performance problems. The default value is `0`, which means the scroll event will be sent only once each time the view is scrolled.
+This controls how often the scroll event will be fired while scrolling (as a time interval in ms). A lower number yields better accuracy for code that is tracking the scroll position, but can lead to scroll performance problems. With the default value of `0`, the scroll event is sent once when scrolling starts and once when it ends.
+{% endcall %}
+
+{% call macro.prop('showsHorizontalScrollIndicator?', 'boolean = true') %}
+If `false`, the scroll bars are hidden. On web this hides the scroll bars on both axes.
+{% endcall %}
+
+{% call macro.prop('showsVerticalScrollIndicator?', 'boolean = true') %}
+If `false`, the scroll bars are hidden. On web this hides the scroll bars on both axes.
 {% endcall %}
 
 {% call macro.prop('stickyHeaderIndices?', 'readonly number[]') %}
-An array of child indices determining which children get docked to the top of the screen when scrolling. For example, passing `stickyHeaderIndices={0}` will cause the first child to be fixed to the top of the scroll view. This property is not supported in conjunction with the `horizontal` prop.
+An array of child indices determining which children get docked to the top of the screen when scrolling. For example, passing `stickyHeaderIndices={[0]}` will cause the first child to be fixed to the top of the scroll view. Works with vertical scroll views.
 {% endcall %}
 
 ### ScrollEvent
@@ -91,10 +107,14 @@ The size of the scrollable content area.
 The `border-box` height and width of the scroll view.
 {% endcall %}
 
-### Instant methods
+### Instance methods
 
 {% call macro.prop('getInnerViewNode', '() => HTMLElement | null') %}
 Returns a reference to the underlying content container DOM node within the `ScrollView`.
+{% endcall %}
+
+{% call macro.prop('getNativeScrollRef', '() => HTMLElement | null') %}
+Returns the scrollable DOM node.
 {% endcall %}
 
 {% call macro.prop('getScrollableNode', '() => HTMLElement | null') %}
@@ -106,7 +126,7 @@ Returns a reference to the underlying scroll responder, which supports operation
 {% endcall %}
 
 {% call macro.prop('scrollTo', '(options?: { x?: number; y?: number; animated?: boolean }) => void') %}
-Scrolls to a given `x`, `y` offset (animation depends on browser support for scroll-behavior).
+Scrolls to a given `x`, `y` offset. The scroll is smooth unless `animated` is `false`.
 {% endcall %}
 
 {% call macro.prop('scrollToEnd', '(options?: { animated?: boolean }) => void') %}

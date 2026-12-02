@@ -52,5 +52,5 @@ This value is always `"0.0.0"` on web.
 ### Static methods
 
 {% call macro.prop('select', '<T>(spec: Record<string, T>) => T') %}
-Takes an object containing `Platform.OS` values as keys and returns the value for the platform you are currently running on.
+Takes an object containing `Platform.OS` values as keys and returns the value for the platform you are currently running on. If there is no `web` key, the value of the `default` key is returned.
 {% endcall %}

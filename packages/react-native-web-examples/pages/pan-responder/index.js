@@ -1,127 +1,83 @@
-import { Component, PureComponent } from 'react';
+import { useRef, useState } from 'react';
 import { PanResponder, StyleSheet, View } from 'react-native';
 
 import Example from '../../shared/example';
 
 const CIRCLE_SIZE = 80;
 
-class DraggableCircle extends PureComponent {
-  _panResponder = {};
-  _previousLeft = 0;
-  _previousTop = 0;
-  _circleStyles = {};
-  circle = null;
+function DraggableCircle() {
+  const [position, setPosition] = useState({ left: 20, top: 84 });
+  const [highlighted, setHighlighted] = useState(false);
+  const previousPosition = useRef(position);
 
-  constructor() {
-    super();
-    this._panResponder = PanResponder.create({
-      onStartShouldSetPanResponder: this._handleStartShouldSetPanResponder,
-      onMoveShouldSetPanResponder: this._handleMoveShouldSetPanResponder,
-      onPanResponderGrant: this._handlePanResponderGrant,
-      onPanResponderMove: this._handlePanResponderMove,
-      onPanResponderRelease: this._handlePanResponderEnd,
-      onPanResponderTerminate: this._handlePanResponderEnd
-    });
-    this._previousLeft = 20;
-    this._previousTop = 84;
-    this._circleStyles = {
-      left: this._previousLeft,
-      top: this._previousTop,
-      backgroundColor: 'green'
+  const [panResponder] = useState(() =>
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: () => true,
+      onPanResponderGrant: () => {
+        setHighlighted(true);
+      },
+      onPanResponderMove: (e, gestureState) => {
+        setPosition({
+          left: previousPosition.current.left + gestureState.dx,
+          top: previousPosition.current.top + gestureState.dy
+        });
+      },
+      onPanResponderRelease: (e, gestureState) => {
+        handlePanResponderEnd(gestureState);
+      },
+      onPanResponderTerminate: (e, gestureState) => {
+        handlePanResponderEnd(gestureState);
+      }
+    })
+  );
+
+  function handlePanResponderEnd(gestureState) {
+    setHighlighted(false);
+    previousPosition.current = {
+      left: previousPosition.current.left + gestureState.dx,
+      top: previousPosition.current.top + gestureState.dy
     };
   }
 
-  componentDidMount() {
-    this._updateNativeStyles();
-  }
-
-  render() {
-    return (
-      <View style={styles.container}>
-        <View
-          ref={this._setCircleRef}
-          style={[styles.circle, this._circleStyles]}
-          {...this._panResponder.panHandlers}
-        />
-      </View>
-    );
-  }
-
-  _setCircleRef = (circle) => {
-    this.circle = circle;
-  };
-
-  _highlight() {
-    this._circleStyles.backgroundColor = 'blue';
-    this._updateNativeStyles();
-  }
-
-  _unHighlight() {
-    this._circleStyles.backgroundColor = 'green';
-    this._updateNativeStyles();
-  }
-
-  _updateNativeStyles() {
-    this.forceUpdate();
-  }
-
-  _handleStartShouldSetPanResponder = (e, gestureState) => {
-    // Should we become active when the user presses down on the circle?
-    return true;
-  };
-
-  _handleMoveShouldSetPanResponder = (e, gestureState) => {
-    // Should we become active when the user moves a touch over the circle?
-    return true;
-  };
-
-  _handlePanResponderGrant = (e, gestureState) => {
-    this._highlight();
-  };
-
-  _handlePanResponderMove = (e, gestureState) => {
-    this._circleStyles.left = this._previousLeft + gestureState.dx;
-    this._circleStyles.top = this._previousTop + gestureState.dy;
-    this._updateNativeStyles();
-  };
-
-  _handlePanResponderEnd = (e, gestureState) => {
-    this._unHighlight();
-    this._previousLeft += gestureState.dx;
-    this._previousTop += gestureState.dy;
-  };
+  return (
+    <View style={styles.container}>
+      <View
+        style={[
+          styles.circle,
+          position,
+          { backgroundColor: highlighted ? 'blue' : 'green' }
+        ]}
+        {...panResponder.panHandlers}
+      />
+    </View>
+  );
 }
 
-class LocationXY extends Component {
-  constructor() {
-    super();
-    this.state = { translateX: 0 };
-    this.panResponder = PanResponder.create({
+function LocationXY() {
+  const [translateX, setTranslateX] = useState(0);
+
+  const [panResponder] = useState(() =>
+    PanResponder.create({
       onStartShouldSetPanResponder: () => true,
       onStartShouldSetPanResponderCapture: () => true,
-      onPanResponderMove: this._handlePanResponderMove,
+      onPanResponderMove: (e, gestureState) => {
+        console.log(e.nativeEvent.locationX, e.nativeEvent.locationY);
+        setTranslateX(gestureState.dx);
+      },
       onPanResponderTerminationRequest: () => true
-    });
-  }
+    })
+  );
 
-  _handlePanResponderMove = (e, gestureState) => {
-    console.log(e.nativeEvent.locationX, e.nativeEvent.locationY);
-    this.setState((state) => ({
-      ...state,
-      translateX: gestureState.dx
-    }));
-  };
-
-  render() {
-    const transform = { transform: `translateX(${this.state.translateX}px)` };
-    return (
-      <View style={styles.box}>
-        <View style={styles.outer} {...this.panResponder.panHandlers}>
-          <View style={[styles.inner, transform]} />
-        </View>
+  return (
+    <View style={styles.box}>
+      <View style={styles.outer} {...panResponder.panHandlers}>
+        <View
+          style={[styles.inner, { transform: `translateX(${translateX}px)` }]}
+        />
       </View>
-    );
-  }
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({

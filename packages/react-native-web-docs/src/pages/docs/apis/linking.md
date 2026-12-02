@@ -23,8 +23,12 @@ import { Linking } from 'react-native';
 
 ### Static methods
 
+{% call macro.prop('addEventListener', '(type: string, listener: (...args: unknown[]) => void) => { remove: () => void }') %}
+Adds a listener for an event. On web, the `"onOpen"` event is emitted with the URL after `openURL` opens it.
+{% endcall %}
+
 {% call macro.prop('canOpenURL', '(url: string) => Promise<boolean>') %}
-Returns a `Promise` that resolves to a boolean indicating whether the app can open the URL.
+Returns a `Promise` that always resolves to `true` on web.
 {% endcall %}
 
 {% call macro.prop('getInitialURL', '() => Promise<string>') %}

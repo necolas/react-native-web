@@ -28,7 +28,7 @@ Returns the device pixel density as a number.
 {% endcall %}
 
 {% call macro.prop('getFontScale', '() => number') %}
-On web this returns the device pixel ratio as a number.
+Always returns `1` on web.
 {% endcall %}
 
 {% call macro.prop('getPixelSizeForLayoutSize', '(layoutSize: number) => number') %}

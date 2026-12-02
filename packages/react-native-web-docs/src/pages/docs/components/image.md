@@ -36,7 +36,7 @@ The radius of the blur filter added to the image
 {% endcall %}
 
 {% call macro.prop('defaultSource?', 'Source') %}
-A static image to display while loading the image source.
+A static image to display while loading the image source, or when loading fails.
 {% endcall %}
 
 {% call macro.prop('draggable?', 'boolean = false') %}
@@ -47,7 +47,7 @@ Set whether the image can be dragged with native browser behavior. (Web-only)
 Called when the image fails to load.
 {% endcall %}
 
-{% call macro.prop('onLoad?', '(event: ImageLoadEvent) => void') %}
+{% call macro.prop('onLoad?', '(event: { nativeEvent: Event }) => void') %}
 Called when the image successfully loads.
 {% endcall %}
 
@@ -63,30 +63,38 @@ Called when the image loading starts.
 Determines how the image source is resized to fit the layout of the image element.
 {% endcall %}
 
-{% call macro.prop('source?', 'string | Source') %}
-The image source. The string can be a path to an external resource or a base64 encoded resource.
+{% call macro.prop('source?', 'number | string | Source') %}
+The image source. The string can be a path to an external resource or a base64 encoded resource. The number is an asset ID, e.g., from `require()` with a bundler that uses the `AssetRegistry`.
+{% endcall %}
+
+{% call macro.prop('src?', 'string') %}
+The URL of the image. Takes precedence over `source`.
+{% endcall %}
+
+{% call macro.prop('tintColor?', 'ColorValue') %}
+Changes the color of all the non-transparent pixels of the image. Also available as a style.
 {% endcall %}
 
 #### Source
 
 {% call macro.prop('height?', 'number') %}
-Set the styles of the view.
+The height of the image, in pixels.
 {% endcall %}
 
 {% call macro.prop('uri', 'string') %}
-Set the styles of the view.
+The URL or data URI of the image.
 {% endcall %}
 
 {% call macro.prop('width?', 'number') %}
-Set the styles of the view.
+The width of the image, in pixels.
 {% endcall %}
 
 ### Statics
 
-{% call macro.prop('getSize', '(uri: string) => Promise<{ width: number; height: number }>') %}
-Retrieve the width and height (in pixels) of an image prior to displaying it. This method can fail if the image cannot be found, or fails to download.
+{% call macro.prop('getSize', '(uri: string, success?: (width: number, height: number) => void, failure?: (error: unknown) => void) => Promise<{ width: number; height: number }> | undefined') %}
+Retrieve the width and height (in pixels) of an image prior to displaying it. This method can fail if the image cannot be found, or fails to download. If `success` is passed, it is called with the size (or `failure` with the error) and the method returns `undefined`. Otherwise it returns a `Promise`.
 
-In order to retrieve the image dimensions, the image may first need to be loaded or downloaded, after which it will be cached. This means that in principle you could use this method to preload images, however it is not optimized for that purpose, and may in future be implemented in a way that does not fully load/download the image data. A proper, supported way to preload images will be provided as a separate API.
+To get the size, the image is loaded and then cached. To preload images, use `prefetch`.
 {% endcall %}
 
 {% call macro.prop('prefetch', '(url: string) => Promise<void>') %}
@@ -94,7 +102,7 @@ Prefetches a remote image for later use by downloading it. Once an image has bee
 {% endcall %}
 
 {% call macro.prop('queryCache', '(urls: readonly string[]) => Promise<Record<string, "disk/memory">>') %}
-Performs cache interrogation. Returns a mapping from URL to cache status: "disk", "memory", "disk/memory". If a requested URL is not in the mapping, it means it's not in the cache.
+Performs cache interrogation. Returns a mapping from each cached URL to `"disk/memory"`.
 {% endcall %}
 
 {% call macro.prop('resolveAssetSource', '(source: Source | null | undefined) => { uri: string; width: number | null; height: number | null; scale: number } | null | undefined') %}

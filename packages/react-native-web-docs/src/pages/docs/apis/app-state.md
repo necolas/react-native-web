@@ -13,7 +13,7 @@ eleventyNavigation:
 AppState can tell you if the app is in the foreground or background, and notify you when the state changes.
 :::
 
-States: active (the app is running in the foreground), background (the app is running in the background, i.e., the user has not focused the app's tab).
+States: active (the app is running in the foreground), background (the page is hidden, i.e., another tab is selected or the window is minimized).
 
 ```js
 import { AppState } from 'react-native';

@@ -1,6 +1,5 @@
-import { PureComponent } from 'react';
-import { StyleSheet } from 'react-native';
-import { FlatList, Pressable, Text, View } from 'react-native-web';
+import { memo, useCallback, useState } from 'react';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import Example from '../../shared/example';
 
@@ -11,59 +10,48 @@ const multiSelectData = ['First', 'Second', 'Third'].map((title, id) => ({
 const minimalData = ['a', 'b', 'c', 'd', 'e'].map((key) => ({ key }));
 const pageExamplesData = ['minimal', 'multiSelect'].map((type) => ({ type }));
 
-class MyListItem extends PureComponent {
-  _onPress = () => {
-    this.props.onPressItem(this.props.id);
-  };
+const MyListItem = memo(function MyListItem({
+  id,
+  onPressItem,
+  selected,
+  title
+}) {
+  const textColor = selected ? 'red' : 'black';
+  return (
+    <Pressable onPress={() => onPressItem(id)}>
+      <View>
+        <Text style={[styles.listItemText, { color: textColor }]}>{title}</Text>
+      </View>
+    </Pressable>
+  );
+});
 
-  render() {
-    const textColor = this.props.selected ? 'red' : 'black';
-    return (
-      <Pressable onPress={this._onPress}>
-        <View>
-          <Text style={[styles.listItemText, { color: textColor }]}>
-            {this.props.title}
-          </Text>
-        </View>
-      </Pressable>
-    );
-  }
-}
+function MultiSelectList() {
+  const [selected, setSelected] = useState(() => new Map());
 
-class MultiSelectList extends PureComponent {
-  state = { selected: new Map() };
-
-  _keyExtractor = (item, index) => item.id;
-
-  _onPressItem = (id) => {
-    // updater functions are preferred for transactional updates
-    this.setState((state) => {
-      // copy the map rather than modifying state.
-      const selected = new Map(state.selected);
-      selected.set(id, !selected.get(id)); // toggle
-      return { selected };
+  const onPressItem = useCallback((id) => {
+    setSelected((selected) => {
+      const next = new Map(selected);
+      next.set(id, !next.get(id));
+      return next;
     });
-  };
+  }, []);
 
-  _renderItem = ({ item }) => (
-    <MyListItem
-      id={item.id}
-      onPressItem={this._onPressItem}
-      selected={!!this.state.selected.get(item.id)}
-      title={item.title}
+  return (
+    <FlatList
+      data={multiSelectData}
+      extraData={selected}
+      keyExtractor={(item) => item.id}
+      renderItem={({ item }) => (
+        <MyListItem
+          id={item.id}
+          onPressItem={onPressItem}
+          selected={!!selected.get(item.id)}
+          title={item.title}
+        />
+      )}
     />
   );
-
-  render() {
-    return (
-      <FlatList
-        data={multiSelectData}
-        extraData={this.state}
-        keyExtractor={this._keyExtractor}
-        renderItem={this._renderItem}
-      />
-    );
-  }
 }
 
 function renderExampleItem({ item }) {

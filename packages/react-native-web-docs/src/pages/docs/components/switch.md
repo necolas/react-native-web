@@ -52,7 +52,7 @@ The color of the thumb grip when the switch is turned off.
 {% endcall %}
 
 {% call macro.prop('trackColor?', 'ColorValue | { false: ColorValue; true: ColorValue } = "#939393"') %}
-The color of the track when the switch is turned off.
+The color of the track when the switch is turned off. In the object form, `false` sets the color when the switch is turned off and `true` sets the color when it is turned on (instead of `activeTrackColor`).
 {% endcall %}
 
 {% call macro.prop('value?', 'boolean = false') %}

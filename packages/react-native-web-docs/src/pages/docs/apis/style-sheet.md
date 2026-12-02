@@ -39,12 +39,16 @@ Equal to 1px. This is not implemented using screen density as browsers may round
 
 ### Static methods
 
+{% call macro.prop('compose', '<T, U>(style1: T, style2: U) => [T, U]') %}
+Combines two styles into an array. `style2` overrides `style1`.
+{% endcall %}
+
 {% call macro.prop('create', '<T>(styles: T) => T') %}
 Define style objects. Each key of the object passed to `create` must define a style object. These values should not be introspected at runtime.
 {% endcall %}
 
 {% call macro.prop('firstThatWorks', '<T>(...values: T[]) => T') %}
-Define fallback values for a style property in `StyleSheet.create`. The browser uses the first value that it supports.
+Define fallback values for a style property in `StyleSheet.create`. The browser uses the first value that it supports. (Web-only)
 
 ```js
 const styles = StyleSheet.create({
@@ -61,4 +65,8 @@ Only the first value is used in inline styles, animated styles, `StyleSheet.flat
 
 {% call macro.prop('flatten', '<T>(style: StyleProp<T>) => T') %}
 Flatten an array of styles into a single style object. **This is not recommended as it is not compatible with static extraction of styles to CSS.**
+{% endcall %}
+
+{% call macro.prop('getSheet', '() => { id: string; textContent: string }') %}
+Returns the ID and the CSS text of the style sheet that {{ site.name }} generates. Use it to render the styles in your own server rendering setup. (Web-only)
 {% endcall %}

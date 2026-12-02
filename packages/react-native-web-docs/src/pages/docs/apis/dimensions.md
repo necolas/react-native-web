@@ -13,7 +13,7 @@ eleventyNavigation:
 Respond to changes in the viewport dimensions.
 :::
 
-Dimensions may change (e.g., due to device rotation) so any rendering logic or styles that depend on these constants should try to call this function on every render, rather than caching the value.
+Dimensions can change (e.g., when the device rotates). In components, use [`useWindowDimensions`]({{ '/docs/use-window-dimensions' | url }}), which updates on change.
 
 ```js
 import { Dimensions } from 'react-native';
@@ -34,17 +34,21 @@ This should only be called server-side with an estimate for initial dimensions t
 {% endcall %}
 
 {% call macro.prop('addEventListener', '(type: "change", listener: (dimensions: { window: Dimension; screen: Dimension }) => void) => EventSubscription') %}
-Add a listener to `Dimensions` changes. Listen to the `"change"` event type. The handler is called with the dimensions state.
-{% endcall %}
-
-{% call macro.prop('removeEventListener', '(type: "change", listener: (dimensions: { window: Dimension; screen: Dimension }) => void) => void') %}
-Remove a listener from `Dimensions` changes.
+Add a listener to `Dimensions` changes. Listen to the `"change"` event type. The handler is called with the dimensions state. Call the `remove` method of the returned subscription to remove the listener.
 {% endcall %}
 
 ### Dimension
 
+{% call macro.prop('fontScale', 'number') %}
+Always `1` on web.
+{% endcall %}
+
 {% call macro.prop('height', 'number') %}
 The height of the dimension.
+{% endcall %}
+
+{% call macro.prop('scale', 'number') %}
+The device pixel ratio.
 {% endcall %}
 
 {% call macro.prop('width', 'number') %}

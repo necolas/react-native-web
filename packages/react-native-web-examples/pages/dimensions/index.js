@@ -21,10 +21,10 @@ export default function DimensionsPage() {
 
   return (
     <Example title="Dimensions">
-      <Text style={{ marginVertical: '1em' }} suppressHydrationWarnings={true}>
+      <Text style={{ marginVertical: '1em' }} suppressHydrationWarning={true}>
         window: {JSON.stringify(windowDims, null, 2)}
       </Text>
-      <Text suppressHydrationWarnings={true}>
+      <Text suppressHydrationWarning={true}>
         screen: {JSON.stringify(screenDims, null, 2)}
       </Text>
     </Example>

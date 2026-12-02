@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { PureComponent } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import {
   Animated,
   FlatList,
@@ -66,102 +66,95 @@ function genItemData(count, start = 0) {
   return dataBlob;
 }
 
-class ItemComponent extends PureComponent {
-  _onPress = () => {
-    this.props.onPress(this.props.item.key);
-  };
-  render() {
-    const { fixedHeight, horizontal, item } = this.props;
-    const itemHash = Math.abs(hashCode(item.title));
-    const imgSource = THUMB_URLS[itemHash % THUMB_URLS.length];
-    return (
-      <Pressable
-        onPress={this._onPress}
-        onPressIn={this.props.onShowUnderlay}
-        onPressOut={this.props.onHideUnderlay}
-        style={horizontal ? styles.horizItem : styles.item}
-      >
-        <View
-          style={[
-            styles.row,
-            horizontal && { width: HORIZ_WIDTH },
-            fixedHeight && { height: ITEM_HEIGHT }
-          ]}
-        >
-          {!item.noImage && <Image source={imgSource} style={styles.thumb} />}
-          <Text
-            numberOfLines={horizontal || fixedHeight ? 3 : undefined}
-            style={styles.text}
-          >
-            {item.title} - {item.text}
-          </Text>
-        </View>
-      </Pressable>
-    );
-  }
-}
+const ItemComponent = memo(function ItemComponent(props) {
+  const {
+    fixedHeight,
+    horizontal,
+    item,
+    onHideUnderlay,
+    onPress,
+    onShowUnderlay
+  } = props;
+  const itemHash = Math.abs(hashCode(item.title));
+  const imgSource = THUMB_URLS[itemHash % THUMB_URLS.length];
 
-class FooterComponent extends PureComponent {
-  render() {
-    return (
-      <View style={styles.headerFooterContainer}>
-        <SeparatorComponent />
-        <View style={styles.headerFooter}>
-          <Text>LIST FOOTER</Text>
-        </View>
-      </View>
-    );
-  }
-}
-
-class HeaderComponent extends PureComponent {
-  render() {
-    return (
-      <View style={styles.headerFooterContainer}>
-        <View style={styles.headerFooter}>
-          <Text>LIST HEADER</Text>
-        </View>
-        <SeparatorComponent />
-      </View>
-    );
-  }
-}
-
-class SeparatorComponent extends PureComponent {
-  render() {
-    return <View style={styles.separator} />;
-  }
-}
-
-class ItemSeparatorComponent extends PureComponent {
-  render() {
-    const style = this.props.highlighted
-      ? [
-          styles.itemSeparator,
-          { marginLeft: 0, backgroundColor: 'rgb(217, 217, 217)' }
-        ]
-      : styles.itemSeparator;
-    return <View style={style} />;
-  }
-}
-
-class Spindicator extends PureComponent {
-  render() {
-    return (
-      <Animated.View
+  return (
+    <Pressable
+      onPress={() => onPress(item.key)}
+      onPressIn={onShowUnderlay}
+      onPressOut={onHideUnderlay}
+      style={horizontal ? styles.horizItem : styles.item}
+    >
+      <View
         style={[
-          styles.spindicator,
-          {
-            rotate: this.props.value.interpolate({
-              inputRange: [0, 5000],
-              outputRange: ['0deg', '360deg'],
-              extrapolate: 'extend'
-            })
-          }
+          styles.row,
+          horizontal && { width: HORIZ_WIDTH },
+          fixedHeight && { height: ITEM_HEIGHT }
         ]}
-      />
-    );
-  }
+      >
+        {!item.noImage && <Image source={imgSource} style={styles.thumb} />}
+        <Text
+          numberOfLines={horizontal || fixedHeight ? 3 : undefined}
+          style={styles.text}
+        >
+          {item.title} - {item.text}
+        </Text>
+      </View>
+    </Pressable>
+  );
+});
+
+function FooterComponent() {
+  return (
+    <View style={styles.headerFooterContainer}>
+      <SeparatorComponent />
+      <View style={styles.headerFooter}>
+        <Text>LIST FOOTER</Text>
+      </View>
+    </View>
+  );
+}
+
+function HeaderComponent() {
+  return (
+    <View style={styles.headerFooterContainer}>
+      <View style={styles.headerFooter}>
+        <Text>LIST HEADER</Text>
+      </View>
+      <SeparatorComponent />
+    </View>
+  );
+}
+
+function SeparatorComponent() {
+  return <View style={styles.separator} />;
+}
+
+function ItemSeparatorComponent({ highlighted }) {
+  const style = highlighted
+    ? [
+        styles.itemSeparator,
+        { marginLeft: 0, backgroundColor: 'rgb(217, 217, 217)' }
+      ]
+    : styles.itemSeparator;
+  return <View style={style} />;
+}
+
+function Spindicator({ value }) {
+  return (
+    <Animated.View
+      style={[
+        styles.spindicator,
+        {
+          rotate: value.interpolate({
+            inputRange: [0, 5000],
+            outputRange: ['0deg', '360deg'],
+            extrapolate: 'extend'
+          })
+        }
+      ]}
+    />
+  );
 }
 
 function hashCode(str) {
@@ -179,28 +172,14 @@ function getItemLayout(data, index, horizontal) {
   return { length, offset: (length + separator) * index + header, index };
 }
 
-function pressItem(context, key) {
-  const index = Number(key);
-  const pressed = !context.state.data[index].pressed;
-  context.setState((state) => {
-    const newData = [...state.data];
-    newData[index] = {
-      ...state.data[index],
-      pressed,
-      title: 'Item ' + key + (pressed ? ' (pressed)' : '')
-    };
-    return { data: newData };
-  });
-}
-
-function renderSmallSwitchOption(context, key) {
+function SmallSwitchOption({ label, onValueChange, value }) {
   return (
     <View style={styles.option}>
-      <Text>{key}:</Text>
+      <Text>{label}:</Text>
       <Switch
-        onValueChange={(value) => context.setState({ [key]: value })}
+        onValueChange={onValueChange}
         style={styles.smallSwitch}
-        value={context.state[key]}
+        value={value}
       />
     </View>
   );
@@ -211,162 +190,157 @@ function PlainInput(props) {
     <TextInput
       autoCapitalize="none"
       autoCorrect={false}
-      clearButtonMode="always"
       style={styles.searchTextInput}
-      underlineColorAndroid="transparent"
       {...props}
     />
   );
 }
 
-class SingleColumnExample extends PureComponent {
-  static title = '<FlatList>';
-  static description = 'Performant, scrollable list of data.';
-
-  state = {
-    data: genItemData(100),
-    debug: false,
+function SingleColumnExample() {
+  const [data, setData] = useState(() => genItemData(100));
+  const [filterText, setFilterText] = useState('');
+  const [options, setOptions] = useState({
+    virtualized: true,
     horizontal: false,
-    inverted: false,
-    filterText: '',
     fixedHeight: true,
     logViewable: false,
-    virtualized: true
-  };
+    inverted: false,
+    debug: false
+  });
 
-  _onChangeFilterText = (filterText) => {
-    this.setState({ filterText });
-  };
+  const listRef = useRef(null);
+  const logViewableRef = useRef(options.logViewable);
+  logViewableRef.current = options.logViewable;
 
-  _onChangeScrollToIndex = (text) => {
-    this._listRef.scrollToIndex({ viewPosition: 0.5, index: Number(text) });
-  };
-
-  _scrollPos = new Animated.Value(0);
-  _scrollSinkX = Animated.event(
-    [{ nativeEvent: { contentOffset: { x: this._scrollPos } } }],
-    {
-      useNativeDriver: true
-    }
+  const [scrollPos] = useState(() => new Animated.Value(0));
+  const [scrollSinkX] = useState(() =>
+    Animated.event([{ nativeEvent: { contentOffset: { x: scrollPos } } }], {
+      useNativeDriver: false
+    })
   );
-  _scrollSinkY = Animated.event(
-    [{ nativeEvent: { contentOffset: { y: this._scrollPos } } }],
-    {
-      useNativeDriver: true
-    }
+  const [scrollSinkY] = useState(() =>
+    Animated.event([{ nativeEvent: { contentOffset: { y: scrollPos } } }], {
+      useNativeDriver: false
+    })
   );
 
-  componentDidUpdate() {
-    this._listRef.recordInteraction(); // e.g. flipping logViewable switch
-  }
-
-  render() {
-    const filterRegex = new RegExp(this.state.filterText, 'i');
-    const filter = (item) =>
-      filterRegex.test(item.text) || filterRegex.test(item.title);
-    const filteredData = this.state.data.filter(filter);
-    return (
-      <View style={styles.container}>
-        <View style={styles.searchRow}>
-          <View style={styles.options}>
-            <PlainInput
-              onChangeText={this._onChangeFilterText}
-              placeholder="Search..."
-              value={this.state.filterText}
-            />
-            <PlainInput
-              onChangeText={this._onChangeScrollToIndex}
-              placeholder="scrollToIndex..."
-            />
-          </View>
-          <View style={styles.options}>
-            {renderSmallSwitchOption(this, 'virtualized')}
-            {renderSmallSwitchOption(this, 'horizontal')}
-            {renderSmallSwitchOption(this, 'fixedHeight')}
-            {renderSmallSwitchOption(this, 'logViewable')}
-            {renderSmallSwitchOption(this, 'inverted')}
-            {renderSmallSwitchOption(this, 'debug')}
-            <Spindicator value={this._scrollPos} />
-          </View>
-        </View>
-        <SeparatorComponent />
-        <AnimatedFlatList
-          ItemSeparatorComponent={ItemSeparatorComponent}
-          ListFooterComponent={FooterComponent}
-          ListHeaderComponent={<HeaderComponent />}
-          contentContainerStyle={styles.list}
-          data={filteredData}
-          debug={this.state.debug}
-          disableVirtualization={!this.state.virtualized}
-          getItemLayout={
-            this.state.fixedHeight ? this._getItemLayout : undefined
-          }
-          horizontal={this.state.horizontal}
-          inverted={this.state.inverted}
-          key={
-            (this.state.horizontal ? 'h' : 'v') +
-            (this.state.fixedHeight ? 'f' : 'd')
-          }
-          keyboardDismissMode="on-drag"
-          keyboardShouldPersistTaps="always"
-          legacyImplementation={false}
-          numColumns={1}
-          onEndReached={this._onEndReached}
-          onRefresh={this._onRefresh}
-          onScroll={
-            this.state.horizontal ? this._scrollSinkX : this._scrollSinkY
-          }
-          onViewableItemsChanged={this._onViewableItemsChanged}
-          ref={this._captureRef}
-          refreshing={false}
-          renderItem={this._renderItemComponent}
-          viewabilityConfig={VIEWABILITY_CONFIG}
-        />
-      </View>
-    );
-  }
-  _captureRef = (ref) => {
-    this._listRef = ref;
-  };
-  _getItemLayout = (data, index) => {
-    return getItemLayout(data, index, this.state.horizontal);
-  };
-  _onEndReached = () => {
-    if (this.state.data.length >= 1000) {
-      return;
-    }
-    this.setState((state) => ({
-      data: state.data.concat(genItemData(100, state.data.length))
-    }));
-  };
-  _onRefresh = () => console.log('onRefresh: nothing to refresh :P');
-  _renderItemComponent = ({ item, separators }) => {
-    return (
-      <ItemComponent
-        fixedHeight={this.state.fixedHeight}
-        horizontal={this.state.horizontal}
-        item={item}
-        onHideUnderlay={separators.unhighlight}
-        onPress={this._pressItem}
-        onShowUnderlay={separators.highlight}
-      />
-    );
-  };
-  // This is called when items change viewability by scrolling into or out of
-  // the viewable area.
-  _onViewableItemsChanged = (info) => {
-    // Impressions can be logged here
-    if (this.state.logViewable) {
+  // FlatList requires a stable onViewableItemsChanged callback
+  const [onViewableItemsChanged] = useState(() => (info) => {
+    if (logViewableRef.current) {
       console.log(
         'onViewableItemsChanged: ',
         info.changed.map((v) => ({ ...v, item: '...' }))
       );
     }
-  };
-  _pressItem = (key) => {
-    this._listRef.recordInteraction();
-    pressItem(this, key);
-  };
+  });
+
+  useEffect(() => {
+    listRef.current?.recordInteraction(); // e.g. flipping logViewable switch
+  });
+
+  const pressItem = useCallback((key) => {
+    listRef.current?.recordInteraction();
+    const index = Number(key);
+    setData((data) => {
+      const pressed = !data[index].pressed;
+      const newData = [...data];
+      newData[index] = {
+        ...data[index],
+        pressed,
+        title: 'Item ' + key + (pressed ? ' (pressed)' : '')
+      };
+      return newData;
+    });
+  }, []);
+
+  const onEndReached = useCallback(() => {
+    setData((data) =>
+      data.length >= 1000 ? data : data.concat(genItemData(100, data.length))
+    );
+  }, []);
+
+  const renderItem = ({ item, separators }) => (
+    <ItemComponent
+      fixedHeight={options.fixedHeight}
+      horizontal={options.horizontal}
+      item={item}
+      onHideUnderlay={separators.unhighlight}
+      onPress={pressItem}
+      onShowUnderlay={separators.highlight}
+    />
+  );
+
+  const filterRegex = new RegExp(filterText, 'i');
+  const filteredData = data.filter(
+    (item) => filterRegex.test(item.text) || filterRegex.test(item.title)
+  );
+
+  return (
+    <View style={styles.container}>
+      <View style={styles.searchRow}>
+        <View style={styles.options}>
+          <PlainInput
+            onChangeText={setFilterText}
+            placeholder="Search..."
+            value={filterText}
+          />
+          <PlainInput
+            onChangeText={(text) => {
+              listRef.current?.scrollToIndex({
+                viewPosition: 0.5,
+                index: Number(text)
+              });
+            }}
+            placeholder="scrollToIndex..."
+          />
+        </View>
+        <View style={styles.options}>
+          {Object.keys(options).map((key) => (
+            <SmallSwitchOption
+              key={key}
+              label={key}
+              onValueChange={(value) => {
+                setOptions((options) => ({ ...options, [key]: value }));
+              }}
+              value={options[key]}
+            />
+          ))}
+          <Spindicator value={scrollPos} />
+        </View>
+      </View>
+      <SeparatorComponent />
+      <AnimatedFlatList
+        ItemSeparatorComponent={ItemSeparatorComponent}
+        ListFooterComponent={FooterComponent}
+        ListHeaderComponent={<HeaderComponent />}
+        contentContainerStyle={styles.list}
+        data={filteredData}
+        debug={options.debug}
+        disableVirtualization={!options.virtualized}
+        getItemLayout={
+          options.fixedHeight
+            ? (data, index) => getItemLayout(data, index, options.horizontal)
+            : undefined
+        }
+        horizontal={options.horizontal}
+        inverted={options.inverted}
+        key={
+          (options.horizontal ? 'h' : 'v') + (options.fixedHeight ? 'f' : 'd')
+        }
+        keyboardDismissMode="on-drag"
+        keyboardShouldPersistTaps="always"
+        numColumns={1}
+        onEndReached={onEndReached}
+        onRefresh={() => console.log('onRefresh: nothing to refresh :P')}
+        onScroll={options.horizontal ? scrollSinkX : scrollSinkY}
+        onViewableItemsChanged={onViewableItemsChanged}
+        ref={listRef}
+        refreshing={false}
+        renderItem={renderItem}
+        viewabilityConfig={VIEWABILITY_CONFIG}
+      />
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({

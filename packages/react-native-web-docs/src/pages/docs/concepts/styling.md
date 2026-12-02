@@ -5,7 +5,6 @@ permalink: /docs/styling/index.html
 eleventyNavigation:
   key: Styling
   parent: Concepts
-  label: 'Change'
 ---
 
 {% import "fragments/macros.html" as macro with context %}
@@ -14,14 +13,14 @@ eleventyNavigation:
 {{ site.name }} relies on authoring styles in JavaScript and produces optimized CSS.
 :::
 
-Style declarations are authored in JavaScript and applied to elements using the `style` prop. {{ site.name }} includes a very small CSS reset that only removes unwanted User Agent styles beyond the reach of React components. All other styles are scoped to components and implemented as "utility" CSS that deduplicates styles and provides reliable rendering.
+Style declarations are authored in JavaScript and applied to elements using the `style` prop. {{ site.name }} includes a very small CSS reset that only removes unwanted User Agent styles beyond the reach of React components. Plain style objects render as inline styles.
 
 ```jsx
 const style = { flex: 1, opacity: 0 };
 const Component = () => <View style={style} />;
 ```
 
-Style performance is improved when styles are defined outside of components using the `StyleSheet` API. This creates opaque references to the styles that cannot be directly accessed unless first passed to `StyleSheet.flatten`.
+Style performance is improved when styles are defined outside of components using the `StyleSheet` API. Styles from `StyleSheet.create` compile to atomic CSS class names that deduplicate styles and provide reliable rendering.
 
 ```jsx
 const styles = StyleSheet.create({ root: { flex: 1, opacity: 0 } });
@@ -82,19 +81,19 @@ Accepts only a single value that is applied to all sides.
 
 {% call macro.prop('flex?', 'number') %}
 Accepts only positive integers, `0`, or `-1`.
-The value of `-1` is non-standard and equivalent to setting `flowGrow:0` and `flexShrink:1`.
+The value of `-1` is non-standard and equivalent to setting `flexGrow:0`, `flexShrink:1` and `flexBasis:"auto"`.
 {% endcall %}
 
 {% call macro.prop('inset?', 'DimensionValue') %}
-Equivalent to [inset](https://developer.mozilla.org/en-US/docs/Web/CSS/inset).
+Equivalent to [inset](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/inset).
 {% endcall %}
 
 {% call macro.prop('insetBlock?', 'DimensionValue') %}
-Equivalent to [inset-block](https://developer.mozilla.org/en-US/docs/Web/CSS/inset-block).
+Equivalent to [inset-block](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/inset-block).
 {% endcall %}
 
 {% call macro.prop('insetInline?', 'DimensionValue') %}
-Equivalent to [inset-inline](https://developer.mozilla.org/en-US/docs/Web/CSS/inset-inline).
+Equivalent to [inset-inline](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/inset-inline).
 {% endcall %}
 
 {% call macro.prop('margin?', 'DimensionValue') %}
@@ -102,11 +101,11 @@ Accepts only a single value that is applied to all sides.
 {% endcall %}
 
 {% call macro.prop('marginBlock?', 'DimensionValue') %}
-Equivalent to [margin-block](https://developer.mozilla.org/en-US/docs/Web/CSS/margin-block).
+Equivalent to [margin-block](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/margin-block).
 {% endcall %}
 
 {% call macro.prop('marginInline?', 'DimensionValue') %}
-Equivalent to [margin-inline](https://developer.mozilla.org/en-US/docs/Web/CSS/margin-inline). Accepts only a single value.
+Equivalent to [margin-inline](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/margin-inline). Accepts only a single value.
 {% endcall %}
 
 {% call macro.prop('overflow?', '"auto" | "hidden" | "scroll" | "visible"') %}
@@ -122,11 +121,11 @@ Accepts only a single value that is applied to all sides.
 {% endcall %}
 
 {% call macro.prop('paddingBlock?', 'DimensionValue') %}
-Equivalent to [padding-block](https://developer.mozilla.org/en-US/docs/Web/CSS/padding-block).
+Equivalent to [padding-block](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/padding-block).
 {% endcall %}
 
 {% call macro.prop('paddingInline?', 'DimensionValue') %}
-Equivalent to [padding-inline](https://developer.mozilla.org/en-US/docs/Web/CSS/padding-inline). Accepts only a single value.
+Equivalent to [padding-inline](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/padding-inline). Accepts only a single value.
 {% endcall %}
 
 ### Non-standard properties
@@ -134,16 +133,49 @@ Equivalent to [padding-inline](https://developer.mozilla.org/en-US/docs/Web/CSS/
 {{ site.name }} includes compatibility with the following non-standard React Native properties and values.
 
 {% call macro.prop('animationKeyframes?', 'string | Record<string, unknown> | readonly (string | Record<string, unknown>)[]') %}
-A web-only CSS extension for defining keyframes. The value is an object representing a [CSS keyframes definition](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_Animations/Using_CSS_animations). For example: `{ '0%': { opacity: 1 } }`.
+A web-only CSS extension for defining keyframes. The value is an object representing a [CSS keyframes definition](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Animations/Using). For example: `{ '0%': { opacity: 1 } }`.
 {% endcall %}
 
 {% call macro.prop('pointerEvents?', '"auto" | "box-none" | "box-only" | "none"') %}
-Equivalent to [CSS pointer-events](https://developer.mozilla.org/en-US/docs/Web/CSS/pointer-events) with 2 additional values. A value of `"box-none"` preserves pointer events on the element's children; `"box-only"` disables pointer events on the element's children.
+Equivalent to [CSS pointer-events](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/pointer-events) with 2 additional values. A value of `"box-none"` preserves pointer events on the element's children; `"box-only"` disables pointer events on the element's children.
 {% endcall %}
 
 {% call macro.prop('writingDirection?', '"auto" | "ltr" | "rtl"') %}
-Equivalent to [direction](https://developer.mozilla.org/en-US/docs/Web/CSS/direction).
+Equivalent to [direction](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/direction).
 {% endcall %}
+
+#### Direction-independent properties
+
+The React Native direction-independent properties are mapped to CSS logical properties.
+
+| React Native              | CSS                         |
+| :------------------------ | :-------------------------- |
+| `borderBottomEndRadius`   | `border-end-end-radius`     |
+| `borderBottomStartRadius` | `border-end-start-radius`   |
+| `borderEndColor`          | `border-inline-end-color`   |
+| `borderEndWidth`          | `border-inline-end-width`   |
+| `borderStartColor`        | `border-inline-start-color` |
+| `borderStartWidth`        | `border-inline-start-width` |
+| `borderTopEndRadius`      | `border-start-end-radius`   |
+| `borderTopStartRadius`    | `border-start-start-radius` |
+| `end`                     | `inset-inline-end`          |
+| `marginEnd`               | `margin-inline-end`         |
+| `marginHorizontal`        | `margin-inline`             |
+| `marginStart`             | `margin-inline-start`       |
+| `marginVertical`          | `margin-block`              |
+| `paddingEnd`              | `padding-inline-end`        |
+| `paddingHorizontal`       | `padding-inline`            |
+| `paddingStart`            | `padding-inline-start`      |
+| `paddingVertical`         | `padding-block`             |
+| `start`                   | `inset-inline-start`        |
+
+#### Array values
+
+These properties also accept an array of values: `backgroundImage`, `backgroundPosition`, `backgroundRepeat`, `backgroundSize`, `boxShadow`, `filter`, `transform`, `transformOrigin` and `transitionProperty`.
+
+#### Fallback values
+
+Use [`StyleSheet.firstThatWorks`]({{ '/docs/style-sheet' | url }}) to define fallback values for a property. The browser uses the first value that it supports.
 
 ---
 
@@ -195,11 +227,11 @@ This approach means that components are designed with isolation in mind. You sho
 
 ## Styling patterns
 
-The styling system in React Native is a way of defining the styles your application requires; it does not concern itself with _where_ or _when_ those styles are applied to elements. As a result, there is no dedicted Media Query or pseudo-class API built into the styling system. Instead, the state of the application should be derived from the equivalent JavaScript APIs that have the benefit of not being limited to modifying only styles.
+The styling system in React Native is a way of defining the styles your application requires; it does not concern itself with _where_ or _when_ those styles are applied to elements. As a result, there is no dedicated Media Query or pseudo-class API built into the styling system. Instead, the state of the application should be derived from the equivalent JavaScript APIs that have the benefit of not being limited to modifying only styles.
 
 ### Responsive layouts
 
-Media Queries may not be most appropriate for component-based designs, as adapting to the dimensions of a container is often preferred. This can be done with the `onLayout` prop found on all the core components. If you do choose to use Media Queries, using them in JavaScript via the `matchMedia` DOM API has the benefit of allowing you to swap out entire components, not just styles.
+To adapt to the viewport, use [`useWindowDimensions`]({{ '/docs/use-window-dimensions' | url }}). To adapt to the dimensions of a container, use the `onLayout` prop found on all the core components. Both let you swap out entire components, not just styles.
 
 ### Interaction states
 
@@ -207,7 +239,7 @@ Interactions such as hover, focus, and press should be implemented using events 
 
 ### Debugging
 
-React Dev Tools supports inspecting and editing of React Native styles. It's recommended that you rely more on React Dev Tools and live/hot-reloading rather than inspecting and editing the DOM directly.
+Use React DevTools to inspect components and their styles, and Fast Refresh to see your edits. In development, class names include the property name (e.g., `r-margin-crgep1`), which helps when you inspect the DOM.
 
 ---
 
@@ -231,15 +263,21 @@ Style resolution is deterministic and slightly different from CSS. In the follow
 <div class="marginTop marginBottom margin"></div>
 ```
 
-But in {{ site.name }} the most _precise_ style property takes precedence, resulting in margins of `10,0,20,0`.
+But with `StyleSheet.create`, the most _precise_ style property takes precedence, resulting in margins of `10,0,20,0`.
 
 ```jsx
-const style = [{ marginTop: 10 }, { marginBottom: 20 }, { margin: 0 }];
+const styles = StyleSheet.create({
+  marginTop: { marginTop: 10 },
+  marginBottom: { marginBottom: 20 },
+  margin: { margin: 0 }
+});
 
-const Box = () => <View style={style} />;
+const Box = () => (
+  <View style={[styles.marginTop, styles.marginBottom, styles.margin]} />
+);
 ```
 
-{{ site.name }} transforms styles objects into CSS and inline styles. Any styles defined using `StyleSheet.create` will ultimately be rendered using CSS class names. Each rule is broken down into declarations, properties are expanded to their long-form, and the resulting key-value pairs are mapped to unique "atomic CSS" class names.
+{{ site.name }} transforms styles objects into CSS and inline styles. Any styles defined using `StyleSheet.create` will ultimately be rendered using CSS class names. Each rule is broken down into declarations, and the resulting key-value pairs are mapped to unique "atomic CSS" class names. Long-form properties (e.g., `marginTop`) are inserted with a higher precedence than short-form properties (e.g., `margin`).
 
 Input:
 
@@ -257,25 +295,16 @@ Output:
 
 ```html
 <style>
-  .r-156q2ks {
-    margin-top: 0px;
-  }
-  .r-61z16t {
-    margin-right: 0px;
-  }
-  .r-p1pxzi {
-    margin-bottom: 0px;
-  }
-  .r-11wrixw {
-    margin-left: 0px;
+  .r-crgep1 {
+    margin: 0px;
   }
 </style>
 
-<div class="r-156q2ks r-61z16t r-p1pxzi r-11wrixw"></div>
+<div class="r-crgep1"></div>
 ```
 
 This ensures that CSS order doesn't impact rendering and CSS rules are efficiently deduplicated. Rather than the total CSS growing in proportion to the number of _rules_, it grows in proportion to the number of _unique declarations_. As a result, the DOM style sheet is only written to when new unique declarations are defined and it is usually small enough to be pre-rendered and inlined.
 
 Class names are deterministic, which means that the resulting CSS and HTML is consistent across builds – important for large apps using code-splitting and deploying incremental updates.
 
-At runtime registered styles are resolved to DOM style props and memoized. Any dynamic styles that contain declarations previously registered as static styles can also be converted to CSS class names. Otherwise, they render as inline styles.
+At runtime, styles from `StyleSheet.create` resolve to class names, and plain style objects resolve to inline styles. The results are memoized.

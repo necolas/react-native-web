@@ -17,7 +17,7 @@ A guide to producing localized layout for different locales.
 
 ## Localization styles
 
-The non-standard [direction-independent style properties and values]({{ '/docs/styling/#non-standard-properties' | url }}) (e.g., `marginStart`) should be used as much as possible. {{ site.name }} will automatically flip the direction of these properties within subtrees based on the writing direction of the ancestor tree.
+Use direction-independent style properties as much as possible: CSS logical properties (e.g., `marginInlineStart`) or their [React Native names]({{ '/docs/styling/#non-standard-properties' | url }}) (e.g., `marginStart`). {{ site.name }} flips them based on the writing direction of the ancestor tree.
 
 ```jsx
 // "start" is "left" for LTR and "right" for RTL
@@ -37,17 +37,21 @@ To automatically flip the layout of a component and its subtree, you can either:
 <Text lang="ar">...</Text>
 ```
 
+To set the direction of the whole app, set `dir` or `lang` on the root view. `I18nManager` is a mock.
+
 By default, the native writing direction of `Text` and `TextInput` components is set to `"auto"`. This uses the browser's built-in writing direction algorithm to detect whether the text should be displayed left-to-right or right-to-left.
 
 ## Localization hook
 
-The `useLocaleContext` API can be used for fine-grained control of layout, e.g., flipping images or transforms.
+The [`useLocaleContext`]({{ '/docs/use-locale-context' | url }}) hook can be used for fine-grained control of layout, e.g., flipping images or transforms.
 
 ```jsx
+import { useLocaleContext } from 'react-native-web';
+
 const { direction, locale } = useLocaleContext();
 
 const isRTL = direction === 'rtl';
-const style = { scaleX: isRTL ? -1 : 1 };
+const style = { transform: [{ scaleX: isRTL ? -1 : 1 }] };
 
 <Image source="forward.svg" style={style} />
 <Image source={isRTL ? 'back.svg' : 'forward.svg'} />

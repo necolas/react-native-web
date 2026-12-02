@@ -10,7 +10,7 @@ section: page
     <div class="view w-full">
       <div class="view flex-1">
         <h1 class="view flex-row items-center font-bold">
-          <span aria-hidden="true" rclass="block mr-2" style="width:50px;height:50px;margin-left:-6px;color:var(--docs-theme-color)">
+          <span aria-hidden="true" class="block mr-2" style="width:50px;height:50px;margin-left:-6px;color:var(--docs-theme-color)">
             {{ '/src/includes/assets/svg/logo.svg' | svgContents("w-full") | safe }}
           </span>
           <span class="text" style="color:var(--docs-theme-color); font-size:1.75rem;">{{ site.name }}</span>
@@ -47,12 +47,6 @@ section: page
         title="React Native for Web examples"
         loading="lazy"
       ></iframe>
-
-      <div class="callout">
-        <p><strong>Did you know?</strong> React Native for Web powers web support in multi-platform React tools like <a href="https://expo.dev">Expo</a>, <a href="https://reactnativeelements.com/">React Native Elements</a>, <a href="https://callstack.github.io/react-native-paper/using-on-the-web.html">React Native Paper</a>, and <a href="https://docs.nativebase.io/getting-started">NativeBase</a>.
-      </div>
-
-      <div style="height:2rem"><!-- spacer --></div>
     </div>
     {% include "fragments/footer.html" %}
   </div>

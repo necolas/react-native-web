@@ -6,7 +6,7 @@
  * of patent rights can be found in the PATENTS file in the same directory.
  */
 
-import { Component } from 'react';
+import { useState } from 'react';
 import {
   Image,
   PixelRatio,
@@ -68,19 +68,9 @@ function TextAlignmentExample(props) {
 }
 
 function withRTLState(WrappedComponent) {
-  return class extends Component {
-    constructor(...args) {
-      super(...args);
-      this.state = {
-        isRTL: false
-      };
-    }
-
-    render() {
-      const isRTL = this.state.isRTL;
-      const setRTL = (isRTL) => this.setState({ isRTL: isRTL });
-      return <WrappedComponent isRTL={isRTL} setRTL={setRTL} />;
-    }
+  return function WithRTLState() {
+    const [isRTL, setRTL] = useState(false);
+    return <WrappedComponent isRTL={isRTL} setRTL={setRTL} />;
   };
 }
 
@@ -366,106 +356,78 @@ const blockStyles = StyleSheet.create({
   }
 });
 
-class LayoutRTLExample extends Component {
-  constructor(props) {
-    super(props);
+function LayoutRTLExample() {
+  const [isRTL, setRTL] = useState(false);
 
-    this.state = {
-      toggleStatus: {},
-      isRTL: false,
-      containerWidth: 0
-    };
+  return (
+    <ScrollView dir={isRTL ? 'rtl' : 'ltr'} style={[styles.container]}>
+      <Block title="Current layout direction">
+        <View dir="ltr" style={styles.directionBox}>
+          <Text style={styles.directionText}>
+            {isRTL ? 'Right-to-Left' : 'Left-to-Right'}
+          </Text>
+          <Switch onValueChange={setRTL} value={isRTL} />
+        </View>
+      </Block>
 
-    this._onDirectionChange = this._onDirectionChange.bind(this);
-  }
+      <TextAlignmentExample
+        description="Depends on the text content."
+        style={styles.fontSizeSmall}
+        title="Default text alignment"
+      />
+      <TextAlignmentExample
+        style={[styles.fontSizeSmall, styles.textAlignLeft]}
+        title={'textAlign: "left"'}
+      />
+      <TextAlignmentExample
+        style={[styles.fontSizeSmall, styles.textAlignRight]}
+        title={'textAlign: "right"'}
+      />
+      <TextAlignmentExample
+        style={[styles.fontSizeSmall, styles.textAlignStart]}
+        title={'textAlign: "start"'}
+      />
+      <TextAlignmentExample
+        style={[styles.fontSizeSmall, styles.textAlignEnd]}
+        title={'textAlign: "end"'}
+      />
+      <PaddingExample />
+      <MarginExample />
+      <PositionExample />
+      <BorderColorExample />
+      <BorderWidthExample />
+      <BorderRadiiExample />
 
-  render() {
-    return (
-      <ScrollView
-        dir={this.state.isRTL ? 'rtl' : 'ltr'}
-        style={[styles.container]}
-      >
-        <Block title="Current layout direction">
-          <View dir="ltr" style={styles.directionBox}>
-            <Text style={styles.directionText}>
-              {this.state.isRTL ? 'Right-to-Left' : 'Left-to-Right'}
-            </Text>
-            <Switch
-              onValueChange={this._onDirectionChange}
-              value={this.state.isRTL}
-            />
+      <Block title="A simple list-item layout">
+        <View style={styles.list}>
+          <ListItem
+            imageSource={{ uri: 'https://picsum.photos/130/130?image=222' }}
+          />
+          <ListItem
+            imageSource={{ uri: 'https://picsum.photos/130/130?image=250' }}
+          />
+        </View>
+      </Block>
+
+      <Block title="Working with icons">
+        <View
+          style={[styles.flexDirectionRow, { justifyContent: 'space-around' }]}
+        >
+          <View style={{ alignItems: 'center' }}>
+            <Image source={iconSource} style={styles.image} />
+            <Text style={styles.fontSizeSmall}>No RTL flip</Text>
           </View>
-        </Block>
-
-        <TextAlignmentExample
-          description="Depends on the text content."
-          style={styles.fontSizeSmall}
-          title="Default text alignment"
-        />
-        <TextAlignmentExample
-          style={[styles.fontSizeSmall, styles.textAlignLeft]}
-          title={'textAlign: "left"'}
-        />
-        <TextAlignmentExample
-          style={[styles.fontSizeSmall, styles.textAlignRight]}
-          title={'textAlign: "right"'}
-        />
-        <TextAlignmentExample
-          style={[styles.fontSizeSmall, styles.textAlignStart]}
-          title={'textAlign: "start"'}
-        />
-        <TextAlignmentExample
-          style={[styles.fontSizeSmall, styles.textAlignEnd]}
-          title={'textAlign: "end"'}
-        />
-        <PaddingExample />
-        <MarginExample />
-        <PositionExample />
-        <BorderColorExample />
-        <BorderWidthExample />
-        <BorderRadiiExample />
-
-        <Block title="A simple list-item layout">
-          <View style={styles.list}>
-            <ListItem
-              imageSource={{ uri: 'https://picsum.photos/130/130?image=222' }}
+          <View style={{ alignItems: 'center' }}>
+            <Image
+              source={iconSource}
+              style={[styles.image, { transform: `scaleX(${isRTL ? -1 : 1})` }]}
             />
-            <ListItem
-              imageSource={{ uri: 'https://picsum.photos/130/130?image=250' }}
-            />
+            <Text style={styles.fontSizeSmall}>RTL flip</Text>
           </View>
-        </Block>
-
-        <Block title="Working with icons">
-          <View
-            style={[
-              styles.flexDirectionRow,
-              { justifyContent: 'space-around' }
-            ]}
-          >
-            <View style={{ alignItems: 'center' }}>
-              <Image source={iconSource} style={styles.image} />
-              <Text style={styles.fontSizeSmall}>No RTL flip</Text>
-            </View>
-            <View style={{ alignItems: 'center' }}>
-              <Image
-                source={iconSource}
-                style={[
-                  styles.image,
-                  { transform: `scaleX(${this.state.isRTL ? -1 : 1})` }
-                ]}
-              />
-              <Text style={styles.fontSizeSmall}>RTL flip</Text>
-            </View>
-          </View>
-        </Block>
-      </ScrollView>
-    );
-  }
-
-  _onDirectionChange() {
-    this.setState({ isRTL: !this.state.isRTL });
-  }
+        </View>
+      </Block>
+    </ScrollView>
+  );
 }
 
 const styles = StyleSheet.create({

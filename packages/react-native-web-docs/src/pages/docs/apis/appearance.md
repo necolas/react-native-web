@@ -28,9 +28,9 @@ Add an event handler that is called with `{colorScheme: "dark" | "light"}` when 
 {% endcall %}
 
 {% call macro.prop('getColorScheme', '() => "dark" | "light"') %}
-You can use the Appearance module to determine if the user prefers a dark color scheme. Although the color scheme is available immediately, this may change (e.g. scheduled color scheme change at sunrise or sunset). Any rendering logic or styles that depend on the user preferred color scheme should try to call this function on every render, rather than caching the value.
+You can use the Appearance module to determine if the user prefers a dark color scheme. The color scheme can change (e.g., on a sunset schedule). In components, use [`useColorScheme`]({{ '/docs/use-color-scheme' | url }}), which updates on change.
 {% endcall %}
 
 {% call macro.prop('setColorScheme', '(colorScheme: "dark" | "light" | "auto" | "unspecified") => void') %}
-Override the color scheme. Pass `"auto"` or `"unspecified"` to follow the user's preference again. CSS `prefers-color-scheme` media queries are not affected.
+Override the color scheme. Pass `"auto"` or `"unspecified"` to follow the user's preference again. The override is also set on the `color-scheme` style of the root element, so form controls, scroll bars and `light-dark()` follow it.
 {% endcall %}

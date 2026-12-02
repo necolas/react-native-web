@@ -5,7 +5,6 @@ permalink: /docs/accessibility/index.html
 eleventyNavigation:
   key: Accessibility
   parent: Concepts
-  label: 'Change'
 ---
 
 {% import "fragments/macros.html" as macro with context %}
@@ -76,6 +75,10 @@ Equivalent to [aria-current](https://www.w3.org/TR/wai-aria-1.2/#aria-current).
 Equivalent to [aria-describedby](https://www.w3.org/TR/wai-aria-1.2/#aria-describedby).
 {% endcall %}
 
+{% call macro.prop('aria-description?', 'string') %}
+Equivalent to [aria-description](https://w3c.github.io/aria/#aria-description).
+{% endcall %}
+
 {% call macro.prop('aria-details?', 'string') %}
 Equivalent to [aria-details](https://www.w3.org/TR/wai-aria-1.2/#aria-details).
 {% endcall %}
@@ -102,6 +105,10 @@ Equivalent to [aria-haspopup](https://www.w3.org/TR/wai-aria-1.2/#aria-haspopup)
 
 {% call macro.prop('aria-hidden?', 'boolean') %}
 Equivalent to [aria-hidden](https://www.w3.org/TR/wai-aria-1.2/#aria-hidden).
+{% endcall %}
+
+{% call macro.prop('inert?', 'boolean') %}
+Equivalent to [HTMLElement.inert](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/inert).
 {% endcall %}
 
 {% call macro.prop('aria-invalid?', 'boolean') %}
@@ -240,23 +247,23 @@ const hrefAttrs = { download: true, rel: 'nofollow', target: 'blank' };
 
 ### Keyboard focus
 
-The `tabIndex` prop determines whether a component is user-focusable and appears in the keyboard tab flow. This prop should be used instead of the `accessible` (or `focusable` prop) found in React Native for Android/iOS, which is not implemented by React Native for Web/Windows/macOS.
+The `tabIndex` prop determines whether a component is user-focusable and appears in the keyboard tab flow. The React Native `focusable` prop is also supported: `focusable={true}` sets `tabIndex` to `0` and `focusable={false}` sets it to `-1`.
 
 ```jsx
-<View tabindex={0} />
+<View tabIndex={0} />
 // <div tabindex="0"></div>
 
-<Text tabindex={-1} href="/" />
+<Text tabIndex={-1} href="/" />
 // <a href="/" tabindex="-1"></a>
 ```
 
 :::callout
-**Did you know?** Any element (including elements not in the keyboard tab flow) can be programmatically focused via `UIManager.focus(viewRef.current)`.
+**Did you know?** An element with `tabIndex={-1}` can be focused programmatically with `ref.current.focus()`, and stays out of the keyboard tab flow.
 :::
 
 ### Accessible HTML
 
-{{ site.name }} components express semantics exclusively via the `aria-*` props.
+{{ site.name }} components express semantics with the `role` and `aria-*` props.
 
 ```jsx
 <View aria-label="..." aria-pressed={false} id="abc" role="menuitem" />
@@ -279,8 +286,8 @@ The value of the `role` prop is used to infer an [analogous HTML element][html-a
   <Text role="paragraph">This is an article</Text>
 </View>
 /*
-<article>
-  <p>This is an article</p>
+<article role="article">
+  <p role="paragraph">This is an article</p>
 </article>
 */
 ```
@@ -289,11 +296,39 @@ If the `"heading"` role is combined with an `aria-level`, the equivalent HTML he
 
 ```jsx
 <Text role="heading" /> /* <h1> */
-<Text role="heading" aria-level={2} /> /* <h2> */
+<Text role="heading" aria-level={2} /> /* <h2 aria-level="2"> */
 ```
+
+These roles are rendered as an HTML element:
+
+| `role`          | HTML element     |
+| :-------------- | :--------------- |
+| `article`       | `<article>`      |
+| `banner`        | `<header>`       |
+| `blockquote`    | `<blockquote>`   |
+| `button`        | `<button>`       |
+| `code`          | `<code>`         |
+| `complementary` | `<aside>`        |
+| `contentinfo`   | `<footer>`       |
+| `deletion`      | `<del>`          |
+| `emphasis`      | `<em>`           |
+| `figure`        | `<figure>`       |
+| `form`          | `<form>`         |
+| `heading`       | `<h1>` to `<h6>` |
+| `insertion`     | `<ins>`          |
+| `label`         | `<label>`        |
+| `list`          | `<ul>`           |
+| `listitem`      | `<li>`           |
+| `main`          | `<main>`         |
+| `navigation`    | `<nav>`          |
+| `paragraph`     | `<p>`            |
+| `region`        | `<section>`      |
+| `strong`        | `<strong>`       |
+
+Other roles are rendered as a `<div>` (or a `<span>` for nested `Text`) with the `role` attribute.
 
 Note: Avoid changing `role` values over time or after user actions. Generally, accessibility APIs do not provide a means of notifying assistive technologies if a `role` changes.
 
 [aria-in-html-url]: https://w3c.github.io/aria-in-html/
-[html-accessibility-url]: http://www.html5accessibility.com/
-[html-aria-url]: http://www.w3.org/TR/html-aria/
+[html-accessibility-url]: https://www.w3.org/TR/html-aam-1.0/
+[html-aria-url]: https://www.w3.org/TR/html-aria/

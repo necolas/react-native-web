@@ -26,7 +26,11 @@ const { height, scale, width } = useWindowDimensions();
 
 ### Return value
 
-`useWindowDimensions` returns the `window` dimension object.
+`useWindowDimensions` returns the `window` dimension object. During hydration, the first render returns a `width` and `height` of `0`, then the component renders again with the real values.
+
+{% call macro.prop('fontScale', 'number') %}
+Always `1` on web.
+{% endcall %}
 
 {% call macro.prop('height', 'number') %}
 The height in pixels of the app viewport.

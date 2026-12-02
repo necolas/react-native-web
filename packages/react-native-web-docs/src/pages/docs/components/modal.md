@@ -25,8 +25,12 @@ import { Modal } from 'react-native';
 
 ### Props
 
-{% call macro.prop('animationType?', '"fade" | "none" | "slide"') %}
-Default is `"none"`. This can be used to add an animation to the modal being opened or closed.
+{% call macro.prop('...ViewProps', 'ViewProps') %}
+All the props supported by [View]({{ '/docs/view' | url }}), except `style`. They are set on the root view of the modal.
+{% endcall %}
+
+{% call macro.prop('animationType?', '"fade" | "none" | "slide" = "none"') %}
+This can be used to add an animation to the modal being opened or closed.
 {% endcall %}
 
 {% call macro.prop('children?', 'ReactNode') %}

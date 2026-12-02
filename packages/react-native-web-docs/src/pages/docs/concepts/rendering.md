@@ -11,7 +11,7 @@ eleventyNavigation:
 Client and server rendering with {{ site.name }}.
 :::
 
-React Native for Web can be used for multi-platform and web-only applications. It can incrementally adopted by existing React Web apps and integrated with existing React Native apps. Preact is also supported.
+React Native for Web can be used for multi-platform and web-only applications. It can be incrementally adopted by existing React Web apps and integrated with existing React Native apps.
 
 {{ site.name }} components interoperate with React DOM components. They can be incrementally introduced at any point in an application's component tree. One thing to be aware of is that external CSS applied to _all_ tags in a document may interfere with the default rendering of some {{ site.name }} components.
 
@@ -40,7 +40,7 @@ AppRegistry.runApplication('App', {
 Or render individual components:
 
 ```js
-import { render } from 'react-native';
+import { render } from 'react-native-web';
 
 import Header from './src/Header';
 
@@ -58,7 +58,7 @@ You might need to adjust the styles of the HTML document's root elements for you
 ```
 
 :::callout
-**Warning!** Although components in can be rendered by calling `ReactDOM.render` directly, this will not set the global context React Native provides to components when using the `AppRegistry` API.
+**Warning!** Use the `AppRegistry` API to render the app. It wraps the app in a root view that fills the root element, applies the component from `setWrapperComponentProvider`, and supports server rendering and hydration.
 :::
 
 ---
@@ -69,7 +69,7 @@ Server-side rendering to HTML is supported using `AppRegistry`:
 
 ```js
 import { renderToStaticMarkup, renderToString } from 'react-dom/server';
-import { AppRegistry } from 'react-native-web';
+import { AppRegistry } from 'react-native';
 
 import App from './src/App';
 
@@ -96,6 +96,16 @@ ${css}
 <div id="root" style="display:flex; height: 100%">
 ${html}
 </div>
-<script nonce="${nonce}" src="${bundlePath}"></script>
+<script type="module" nonce="${nonce}" src="${bundlePath}"></script>
 `;
+```
+
+On the client, call `runApplication` with `hydrate: true` and the same `initialProps`. The client reuses the `<style>` element rendered by the server.
+
+```js
+AppRegistry.runApplication('App', {
+  hydrate: true,
+  initialProps,
+  rootTag: document.getElementById('root')
+});
 ```

@@ -13,7 +13,7 @@ eleventyNavigation:
 AppRegistry is the control point for registering, running, prerendering, and unmounting all apps.
 :::
 
-App root components should register themselves with `AppRegistry.`registerComponent. Apps can be run by invoking `AppRegistry.runApplication`.
+App root components should register themselves with `AppRegistry.registerComponent`. Apps can be run by invoking `AppRegistry.runApplication`.
 
 ```js
 import { AppRegistry } from 'react-native';
@@ -41,8 +41,16 @@ Register a component provider under the given `key`.
 Register multiple applications.
 {% endcall %}
 
-{% call macro.prop('unmountApplicationComponentAtRootTag', '(rootTag: Root) => void') %}
-Called this function with the `rootTag` that was passed into `runApplication` in order to unmount it.
+{% call macro.prop('runApplication', '(appKey: string, params: AppParams) => { unmount: () => void }') %}
+Renders the application registered under `appKey` into `params.rootTag`. Returns an object with an `unmount` method.
+{% endcall %}
+
+{% call macro.prop('setWrapperComponentProvider', '(provider: (params: AppParams | null | undefined) => ComponentType<{ children: ReactNode }>) => void') %}
+Sets a component that wraps every application, e.g., to add context providers. Also used by `getApplication`.
+{% endcall %}
+
+{% call macro.prop('unmountApplicationComponentAtRootTag', '(rootTag: { unmount: () => void }) => void') %}
+Unmounts an application. Call this function with the object that `runApplication` returns.
 {% endcall %}
 
 ### AppConfig
