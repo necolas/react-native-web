@@ -60,7 +60,7 @@ Visit the [React Native Directory](https://reactnative.directory/?web=true) to f
 | DeviceEventEmitter  | ✓      |                                                                                                                   |
 | Dimensions          | ✓      |                                                                                                                   |
 | Easing              | ✓      |                                                                                                                   |
-| I18nManager         | (✓)    | Mock. See [localization]({{ '/docs/localization'                                                                  | url }}) for preferred approach. |
+| I18nManager         | (✓)    | Mock. See [localization](../localization/) for preferred approach.                                                |
 | Keyboard            | (✓)    | Mock. Only `dismiss` works.                                                                                       |
 | LayoutAnimation     | (✓)    | Missing translation to web animations.                                                                            |
 | Linking             | ✓      |                                                                                                                   |

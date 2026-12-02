@@ -43,7 +43,7 @@ By default, the native writing direction of `Text` and `TextInput` components is
 
 ## Localization hook
 
-The [`useLocaleContext`]({{ '/docs/use-locale-context' | url }}) hook can be used for fine-grained control of layout, e.g., flipping images or transforms.
+The `useLocaleContext` hook can be used for fine-grained control of layout, e.g., flipping images or transforms. It returns the writing `direction` and the `locale` of the closest ancestor with a `dir` or `lang` prop, or `"ltr"` and `"en-US"` by default.
 
 ```jsx
 import { useLocaleContext } from 'react-native-web';

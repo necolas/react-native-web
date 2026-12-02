@@ -69,7 +69,7 @@ Server-side rendering to HTML is supported using `AppRegistry`:
 
 ```js
 import { renderToStaticMarkup, renderToString } from 'react-dom/server';
-import { AppRegistry } from 'react-native';
+import { AppRegistry } from 'react-native-web';
 
 import App from './src/App';
 

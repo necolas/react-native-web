@@ -59,7 +59,7 @@ Called when the pointer starts hovering over the element. Touch interactions hav
 Called when the pointer stops hovering over the element. Touch interactions have no effect.
 {% endcall %}
 
-{% call macro.prop('onLongPress?', '() => void') %}
+{% call macro.prop('onLongPress?', '(event: GestureResponderEvent | KeyboardEvent) => void') %}
 Called when the pointer is held down for as long as the value of `delayLongPress`.
 {% endcall %}
 
@@ -67,11 +67,11 @@ Called when the pointer is held down for as long as the value of `delayLongPress
 Called when the pointer is released without first being cancelled (e.g. by a scroll that steals the responder lock). Equivalent to the `click` DOM event.
 {% endcall %}
 
-{% call macro.prop('onPressIn?', '(event: GestureResponderEvent) => void') %}
+{% call macro.prop('onPressIn?', '(event: GestureResponderEvent | KeyboardEvent) => void') %}
 Called when the pointer starts interacting with the element after `delayPressIn` ms.
 {% endcall %}
 
-{% call macro.prop('onPressOut?', '(event: GestureResponderEvent) => void') %}
+{% call macro.prop('onPressOut?', '(event: GestureResponderEvent | KeyboardEvent) => void') %}
 Called when the pointer stops interacting with the element after `delayPressOut` ms.
 {% endcall %}
 

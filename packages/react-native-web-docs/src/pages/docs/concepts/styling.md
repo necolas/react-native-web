@@ -146,28 +146,28 @@ Equivalent to [direction](https://developer.mozilla.org/en-US/docs/Web/CSS/Refer
 
 #### Direction-independent properties
 
-The React Native direction-independent properties are mapped to CSS logical properties.
+The React Native direction-independent properties are aliases of the standard logical properties. Both are converted to physical properties (e.g., `margin-left`) based on the writing direction.
 
-| React Native              | CSS                         |
-| :------------------------ | :-------------------------- |
-| `borderBottomEndRadius`   | `border-end-end-radius`     |
-| `borderBottomStartRadius` | `border-end-start-radius`   |
-| `borderEndColor`          | `border-inline-end-color`   |
-| `borderEndWidth`          | `border-inline-end-width`   |
-| `borderStartColor`        | `border-inline-start-color` |
-| `borderStartWidth`        | `border-inline-start-width` |
-| `borderTopEndRadius`      | `border-start-end-radius`   |
-| `borderTopStartRadius`    | `border-start-start-radius` |
-| `end`                     | `inset-inline-end`          |
-| `marginEnd`               | `margin-inline-end`         |
-| `marginHorizontal`        | `margin-inline`             |
-| `marginStart`             | `margin-inline-start`       |
-| `marginVertical`          | `margin-block`              |
-| `paddingEnd`              | `padding-inline-end`        |
-| `paddingHorizontal`       | `padding-inline`            |
-| `paddingStart`            | `padding-inline-start`      |
-| `paddingVertical`         | `padding-block`             |
-| `start`                   | `inset-inline-start`        |
+| React Native              | Standard property        |
+| :------------------------ | :----------------------- |
+| `borderBottomEndRadius`   | `borderEndEndRadius`     |
+| `borderBottomStartRadius` | `borderEndStartRadius`   |
+| `borderEndColor`          | `borderInlineEndColor`   |
+| `borderEndWidth`          | `borderInlineEndWidth`   |
+| `borderStartColor`        | `borderInlineStartColor` |
+| `borderStartWidth`        | `borderInlineStartWidth` |
+| `borderTopEndRadius`      | `borderStartEndRadius`   |
+| `borderTopStartRadius`    | `borderStartStartRadius` |
+| `end`                     | `insetInlineEnd`         |
+| `marginEnd`               | `marginInlineEnd`        |
+| `marginHorizontal`        | `marginInline`           |
+| `marginStart`             | `marginInlineStart`      |
+| `marginVertical`          | `marginBlock`            |
+| `paddingEnd`              | `paddingInlineEnd`       |
+| `paddingHorizontal`       | `paddingInline`          |
+| `paddingStart`            | `paddingInlineStart`     |
+| `paddingVertical`         | `paddingBlock`           |
+| `start`                   | `insetInlineStart`       |
 
 #### Array values
 

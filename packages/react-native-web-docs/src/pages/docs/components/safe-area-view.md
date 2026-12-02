@@ -32,5 +32,5 @@ import { SafeAreaView } from 'react-native';
 ### Props
 
 {% call macro.prop('...ViewProps', 'ViewProps') %}
-All the props supported by [View]({{ '/docs/view' | url }}). A `padding` in `style` overrides the safe area padding.
+All the props supported by [View]({{ '/docs/view' | url }}). Set `paddingTop`, `paddingRight`, `paddingBottom` or `paddingLeft` in `style` to override the safe area padding on that side.
 {% endcall %}
