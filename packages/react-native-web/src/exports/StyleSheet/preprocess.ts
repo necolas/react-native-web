@@ -304,28 +304,21 @@ const ignoredProps = new Set([
   'tintColor'
 ]);
 
-export type PreprocessOptions = {
-  readonly shadow?: boolean;
-  readonly textShadow?: boolean;
-};
-
 /**
  * Preprocess styles
  */
 export const preprocess = <T extends Readonly<Record<string, unknown>>>(
-  originalStyle: T,
-  { shadow = true, textShadow = true }: PreprocessOptions = {}
+  originalStyle: T
 ): T => {
   const style = originalStyle || emptyObject;
   const nextStyle: Record<string, unknown> = {};
 
   // Convert shadow styles
   if (
-    shadow &&
-    (style.shadowColor != null ||
-      style.shadowOffset != null ||
-      style.shadowOpacity != null ||
-      style.shadowRadius != null)
+    style.shadowColor != null ||
+    style.shadowOffset != null ||
+    style.shadowOpacity != null ||
+    style.shadowRadius != null
   ) {
     const boxShadowValue = createBoxShadowValue(style);
     if (boxShadowValue != null) {
@@ -335,10 +328,9 @@ export const preprocess = <T extends Readonly<Record<string, unknown>>>(
 
   // Convert text shadow styles
   if (
-    textShadow &&
-    (style.textShadowColor != null ||
-      style.textShadowOffset != null ||
-      style.textShadowRadius != null)
+    style.textShadowColor != null ||
+    style.textShadowOffset != null ||
+    style.textShadowRadius != null
   ) {
     const textShadowValue = createTextShadowValue(style);
     if (textShadowValue != null && nextStyle.textShadow == null) {
