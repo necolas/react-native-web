@@ -17,6 +17,8 @@ export type Styles = StylesArray<
   CompiledStyle | Record<string, unknown> | false | '' | null | undefined
 >;
 
+export type NonEmptyReadonlyArray<T> = readonly [T, ...T[]];
+
 export type Nullable<T> = T | null | undefined;
 
 export type ColorValue = null | string;

@@ -14,6 +14,11 @@ import type {
   FilterFunction,
   GradientColorStop
 } from '../View/types';
+import {
+  getFirstValue,
+  isFallbackValue,
+  resolveFallbacks
+} from './compiler/fallbackValue';
 import normalizeColor from './compiler/normalizeColor';
 import normalizeValue, {
   normalizeValueWithProperty
@@ -61,7 +66,11 @@ type TransformStyle = Readonly<
 export const createBoxShadowValue = (
   style: ShadowStyle
 ): string | undefined => {
-  const { shadowColor, shadowOffset, shadowOpacity, shadowRadius } = style;
+  const shadowColor = getFirstValue(style.shadowColor);
+  const shadowOffset = getFirstValue(style.shadowOffset);
+  const shadowOpacity = getFirstValue(style.shadowOpacity);
+  const shadowRadius = getFirstValue(style.shadowRadius);
+
   const { height, width } = shadowOffset || defaultOffset;
   const offsetX = normalizeValue(width);
   const offsetY = normalizeValue(height);
@@ -78,7 +87,10 @@ export const createBoxShadowValue = (
 };
 
 const createTextShadowValue = (style: TextShadowStyle): string | undefined => {
-  const { textShadowColor, textShadowOffset, textShadowRadius } = style;
+  const textShadowColor = getFirstValue(style.textShadowColor);
+  const textShadowOffset = getFirstValue(style.textShadowOffset);
+  const textShadowRadius = getFirstValue(style.textShadowRadius);
+
   const { height, width } = textShadowOffset || defaultOffset;
   const radius = textShadowRadius || 0;
   const offsetX = normalizeValue(width);
@@ -290,6 +302,15 @@ export const PROPERTIES_STANDARD: Record<string, string> = {
   start: 'insetInlineStart'
 };
 
+// Properties that always use the first fallback value
+const singleValueProps = new Set([
+  'animationKeyframes',
+  'fontFeatureSettings',
+  'fontVariant',
+  'pointerEvents',
+  'transitionProperty'
+]);
+
 const ignoredProps = new Set([
   'elevation',
   'overlayColor',
@@ -304,41 +325,19 @@ const ignoredProps = new Set([
   'tintColor'
 ]);
 
+export type PreprocessOptions = {
+  readonly fallbacks?: boolean;
+};
+
 /**
  * Preprocess styles
  */
 export const preprocess = <T extends Readonly<Record<string, unknown>>>(
-  originalStyle: T
+  originalStyle: T,
+  options?: PreprocessOptions
 ): T => {
   const style = originalStyle || emptyObject;
   const nextStyle: Record<string, unknown> = {};
-
-  // Convert shadow styles
-  if (
-    style.shadowColor != null ||
-    style.shadowOffset != null ||
-    style.shadowOpacity != null ||
-    style.shadowRadius != null
-  ) {
-    const boxShadowValue = createBoxShadowValue(style);
-    if (boxShadowValue != null) {
-      nextStyle.boxShadow = boxShadowValue;
-    }
-  }
-
-  // Convert text shadow styles
-  if (
-    style.textShadowColor != null ||
-    style.textShadowOffset != null ||
-    style.textShadowRadius != null
-  ) {
-    const textShadowValue = createTextShadowValue(style);
-    if (textShadowValue != null && nextStyle.textShadow == null) {
-      nextStyle.textShadow = style.textShadow
-        ? `${style.textShadow}, ${textShadowValue}`
-        : textShadowValue;
-    }
-  }
 
   for (const originalProp in style) {
     // Ignore some React Native styles
@@ -348,12 +347,24 @@ export const preprocess = <T extends Readonly<Record<string, unknown>>>(
 
     const originalValue = style[originalProp];
     const prop = PROPERTIES_STANDARD[originalProp] || originalProp;
-    let value: unknown = originalValue;
+    let value: unknown = getFirstValue(originalValue);
 
     if (
       !Object.prototype.hasOwnProperty.call(style, originalProp) ||
       (prop !== originalProp && style[prop] != null)
     ) {
+      continue;
+    }
+
+    if (
+      options?.fallbacks === true &&
+      isFallbackValue(originalValue) &&
+      !singleValueProps.has(prop)
+    ) {
+      Object.assign(
+        nextStyle,
+        resolveFallbacks(style, originalProp, preprocess)
+      );
       continue;
     }
 
@@ -383,8 +394,7 @@ export const preprocess = <T extends Readonly<Record<string, unknown>>>(
       if (Array.isArray(value)) {
         value = value.map(mapBoxShadow).join(', ');
       }
-      const { boxShadow } = nextStyle;
-      nextStyle.boxShadow = boxShadow ? `${value}, ${boxShadow}` : value;
+      nextStyle.boxShadow = value;
     } else if (prop === 'filter') {
       if (Array.isArray(value)) {
         value = value.map(mapFilter).join(' ');
@@ -450,6 +460,57 @@ export const preprocess = <T extends Readonly<Record<string, unknown>>>(
       nextStyle.transitionProperty = value;
     } else {
       nextStyle[prop] = value;
+    }
+  }
+
+  // Convert shadow styles
+  if (
+    style.shadowColor != null ||
+    style.shadowOffset != null ||
+    style.shadowOpacity != null ||
+    style.shadowRadius != null
+  ) {
+    const boxShadowValue = createBoxShadowValue(style);
+
+    if (boxShadowValue != null) {
+      const { boxShadow } = nextStyle;
+
+      if (isFallbackValue(boxShadow)) {
+        nextStyle.boxShadow = {
+          $$fallbacks: boxShadow.$$fallbacks.map(
+            (item) => `${item}, ${boxShadowValue}`
+          )
+        };
+      } else {
+        nextStyle.boxShadow = boxShadow
+          ? `${boxShadow}, ${boxShadowValue}`
+          : boxShadowValue;
+      }
+    }
+  }
+
+  // Convert text shadow styles
+  if (
+    style.textShadowColor != null ||
+    style.textShadowOffset != null ||
+    style.textShadowRadius != null
+  ) {
+    const textShadowValue = createTextShadowValue(style);
+
+    if (textShadowValue != null) {
+      const { textShadow } = nextStyle;
+
+      if (isFallbackValue(textShadow)) {
+        nextStyle.textShadow = {
+          $$fallbacks: textShadow.$$fallbacks.map(
+            (item) => `${item}, ${textShadowValue}`
+          )
+        };
+      } else {
+        nextStyle.textShadow = textShadow
+          ? `${textShadow}, ${textShadowValue}`
+          : textShadowValue;
+      }
     }
   }
 

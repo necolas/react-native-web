@@ -6,6 +6,7 @@
  */
 
 import { atomic, classic, inline } from '../compiler';
+import { firstThatWorks } from '../compiler/fallbackValue';
 
 describe('StyleSheet/compile', () => {
   describe('atomic', () => {
@@ -311,6 +312,76 @@ describe('StyleSheet/compile', () => {
           ],
         ]
       `);
+    });
+
+    test('converts firstThatWorks values in animationKeyframes steps', () => {
+      const [, rules] = atomic({
+        animationKeyframes: {
+          from: { height: firstThatWorks('100dvh', '100vh') },
+          to: { height: 0 }
+        }
+      });
+      expect(rules).toMatchInlineSnapshot(`
+        [
+          [
+            [
+              ".r-animationKeyframes-chsr5t{animation-name:r-animation-1l9nyzf;}",
+              "@keyframes r-animation-1l9nyzf{from{height:100vh;height:100dvh;}to{height:0px;}}",
+            ],
+            3,
+          ],
+        ]
+      `);
+    });
+
+    test('converts firstThatWorks values to fallback declarations', () => {
+      const [, rules] = atomic({
+        position: firstThatWorks('sticky', '-webkit-sticky', 'fixed'),
+        height: firstThatWorks('100dvh', 100),
+        color: firstThatWorks('var(--a)', 'var(--b)', 'red'),
+        backgroundColor: firstThatWorks('#f00', 'var(--c)', 'blue', 'green')
+      });
+      expect(rules).toMatchInlineSnapshot(`
+        [
+          [
+            [
+              ".r-backgroundColor-6hon50{background-color:var(--c, rgba(0,0,255,1.00));background-color:rgba(255,0,0,1.00);}",
+            ],
+            3,
+          ],
+          [
+            [
+              ".r-color-161kg0a{color:var(--a, var(--b, rgba(255,0,0,1.00)));}",
+            ],
+            3,
+          ],
+          [
+            [
+              ".r-height-1bf6ijj{height:100px;height:100dvh;}",
+            ],
+            3,
+          ],
+          [
+            [
+              ".r-position-1nvhiyr{position:fixed;position:-webkit-sticky;position:sticky;}",
+            ],
+            3,
+          ],
+        ]
+      `);
+    });
+
+    test('equal firstThatWorks values share a class name', () => {
+      const [a] = atomic({ height: firstThatWorks(100, '100vh') });
+      const [b] = atomic({ height: firstThatWorks('100px', '100vh') });
+      expect(a.height).toBe(b.height);
+    });
+
+    test('hides the scrollbar with a firstThatWorks value', () => {
+      const [, rules] = atomic({
+        scrollbarWidth: firstThatWorks('none', 'thin')
+      });
+      expect(rules[0][0][0]).toMatch(/::-webkit-scrollbar\{display:none\}$/);
     });
   });
 

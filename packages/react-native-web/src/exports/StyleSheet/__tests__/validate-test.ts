@@ -5,11 +5,23 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import { firstThatWorks } from '../compiler/fallbackValue';
 import { validate } from '../validate';
 
 describe('validate', () => {
   beforeEach(() => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  test('invalid firstThatWorks values', () => {
+    const style: Record<string, unknown> = {
+      color: firstThatWorks('red !important', 'blue'),
+      margin: firstThatWorks(0, '0 auto'),
+      position: firstThatWorks('sticky', 'fixed')
+    };
+    validate(style);
+    expect(console.error).toHaveBeenCalledTimes(2);
+    expect(style).toEqual({ position: firstThatWorks('sticky', 'fixed') });
   });
 
   test('invalid shortform properties', () => {
