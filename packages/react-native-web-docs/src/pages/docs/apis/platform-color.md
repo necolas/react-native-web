@@ -33,11 +33,11 @@ Newer system colors (`AccentColor`, `Mark`, …) map to CSS custom properties th
 
 ### Arguments
 
-{% call macro.prop('...names', 'string') %}
+{% call macro.prop('...names', 'string[]') %}
 One or more system color names, in order of priority. Names are not case-sensitive.
 {% endcall %}
 
-{% call macro.prop('options', '?{ fallback: string }') %}
+{% call macro.prop('options?', '{ fallback: string }') %}
 Optional last argument. The `fallback` color is used when no name is supported.
 {% endcall %}
 

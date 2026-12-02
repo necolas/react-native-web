@@ -25,23 +25,23 @@ import { ActivityIndicator } from 'react-native';
 
 ### Props
 
-{% call macro.prop('...ViewProps', '?ViewProps') %}
+{% call macro.prop('...ViewProps', 'ViewProps') %}
 All the props supported by [View]({{ '/docs/view' | url }}).
 {% endcall %}
 
-{% call macro.prop('animating', '?boolean') %}
+{% call macro.prop('animating?', 'boolean') %}
 Default `true`. Set whether the activity indicator is animating.
 {% endcall %}
 
-{% call macro.prop('color', '?string') %}
+{% call macro.prop('color?', 'ColorValue') %}
 Default `"#1976D2"`. Set the color of the activity indicator.
 {% endcall %}
 
-{% call macro.prop('hidesWhenStopped', '?boolean') %}
+{% call macro.prop('hidesWhenStopped?', 'boolean') %}
 Default `true`. Set whether the activity indicator is hidden when not animating.
 {% endcall %}
 
-{% call macro.prop('size', '?("small" | "large" | number)') %}
+{% call macro.prop('size?', '"small" | "large" | number') %}
 Default `"small"`. Set the size of the activity indicator.
 {% endcall %}
 

@@ -24,19 +24,19 @@ Pointer interactions are available on supporting elements. These events are Reac
 
 In cases where a native `click` is not dispatched following a valid keyboard interaction (due to the native semantics of the host element), it will be emulated by React Native for Web. This helps to improve the accessibility of elements for all forms of interaction hardware.
 
-{% call macro.prop('onClick', '?(event: PointerEvent) => void') %}
+{% call macro.prop('onClick?', '(event: PointerEvent) => void') %}
 Called when the element is clicked.
 {% endcall %}
 
-{% call macro.prop('onClickCapture', '?(event: PointerEvent) => void') %}
+{% call macro.prop('onClickCapture?', '(event: PointerEvent) => void') %}
 Called when the element is clicked. (Capture phase.)
 {% endcall %}
 
-{% call macro.prop('onContextMenu', '?(event: PointerEvent) => void') %}
+{% call macro.prop('onContextMenu?', '(event: MouseEvent) => void') %}
 Called when a native context menu is displayed. This may be in response to mouse, touch, or mouse+keyboard interaction.
 {% endcall %}
 
-{% call macro.prop('onPointer*', '?(event: PointerEvent) => void') %}
+{% call macro.prop('onPointer*?', '(event: PointerEvent) => void') %}
 Support for the PointerEvent API.
 {% endcall %}
 
@@ -46,11 +46,11 @@ Support for the PointerEvent API.
 
 Focus interactions are available on supporting elements. The focus events are React DOM synthetic focus events. These events are also fired in response to focus being programmatically moved.
 
-{% call macro.prop('onBlur', '?(event: FocusEvent) => void') %}
+{% call macro.prop('onBlur?', '(event: FocusEvent) => void') %}
 Called when the element loses focus.
 {% endcall %}
 
-{% call macro.prop('onFocus', '?(event: FocusEvent) => void') %}
+{% call macro.prop('onFocus?', '(event: FocusEvent) => void') %}
 Called when the element receives focus.
 {% endcall %}
 
@@ -60,19 +60,19 @@ Called when the element receives focus.
 
 Keyboard interactions are available on supporting elements. The keyboard events are React DOM synthetic keyboard events.
 
-{% call macro.prop('onKeyDown', '?(event: KeyboardEvent) => void') %}
+{% call macro.prop('onKeyDown?', '(event: KeyboardEvent) => void') %}
 Called when a key is pressed down.
 {% endcall %}
 
-{% call macro.prop('onKeyDownCapture', '?(event: KeyboardEvent) => void') %}
+{% call macro.prop('onKeyDownCapture?', '(event: KeyboardEvent) => void') %}
 Called when a key is pressed down. (Capture phase.)
 {% endcall %}
 
-{% call macro.prop('onKeyUp', '?(event: KeyboardEvent) => void') %}
+{% call macro.prop('onKeyUp?', '(event: KeyboardEvent) => void') %}
 Called when a key is released.
 {% endcall %}
 
-{% call macro.prop('onKeyUpCapture', '?(event: KeyboardEvent) => void') %}
+{% call macro.prop('onKeyUpCapture?', '(event: KeyboardEvent) => void') %}
 Called when a key is released. (Capture phase.)
 {% endcall %}
 
@@ -92,31 +92,31 @@ A view can become the responder by using the negotiation callbacks. During the c
 
 N.B. If `stopPropagation` is called on the event for any of the negotiation callbacks, it only stops further negotiation within the Responder System. It will not stop the propagation of the native event (which has already bubbled to the `document` by this time.)
 
-{% call macro.prop('onStartShouldSetResponder', '?(event: ResponderEvent) => boolean') %}
+{% call macro.prop('onStartShouldSetResponder?', '(event: ResponderEvent) => boolean') %}
 On `pointerdown`, should this view attempt to become the responder? If the view is not the responder, this callback may be called for every pointer start on the view.
 {% endcall %}
 
-{% call macro.prop('onStartShouldSetResponderCapture', '?(event: ResponderEvent) => boolean') %}
+{% call macro.prop('onStartShouldSetResponderCapture?', '(event: ResponderEvent) => boolean') %}
 On `pointerdown`, should this view attempt to become the responder during the capture phase? If the view is not the responder, this callback may be called for every pointer start on the view.
 {% endcall %}
 
-{% call macro.prop('onMoveShouldSetResponder', '?(event: ResponderEvent) => boolean') %}
+{% call macro.prop('onMoveShouldSetResponder?', '(event: ResponderEvent) => boolean') %}
 On `pointermove` for an active pointer, should this view attempt to become the responder? If the view is not the responder, this callback may be called for every pointer move on the view.
 {% endcall %}
 
-{% call macro.prop('onMoveShouldSetResponderCapture', '?(event: ResponderEvent) => boolean') %}
+{% call macro.prop('onMoveShouldSetResponderCapture?', '(event: ResponderEvent) => boolean') %}
 On `pointermove` for an active pointer, should this view attempt to become the responder during the capture phase? If the view is not the responder, this callback may be called for every pointer move on the view.
 {% endcall %}
 
-{% call macro.prop('onScrollShouldSetResponder', '?(event: ResponderEvent) => boolean') %}
+{% call macro.prop('onScrollShouldSetResponder?', '(event: ResponderEvent) => boolean') %}
 On `scroll`, should this view attempt to become the responder? If the view is not the responder, this callback may be called for every scroll of the view.
 {% endcall %}
 
-{% call macro.prop('onScrollShouldSetResponderCapture', '?(event: ResponderEvent) => boolean') %}
+{% call macro.prop('onScrollShouldSetResponderCapture?', '(event: ResponderEvent) => boolean') %}
 On `scroll`, should this view attempt to become the responder during the capture phase? If the view is not the responder, this callback may be called for every scroll of the view.
 {% endcall %}
 
-{% call macro.prop('onResponderTerminationRequest', '?(event: ResponderEvent) => boolean') %}
+{% call macro.prop('onResponderTerminationRequest?', '(event: ResponderEvent) => boolean') %}
 The view is the responder, but another view now wants to become the responder. Should this view release the responder? Returning `true` allows the responder to be released.
 {% endcall %}
 
@@ -124,15 +124,15 @@ The view is the responder, but another view now wants to become the responder. S
 
 If a view returns `true` for a negotiation callback then it will either become the responder (if none exists) or be involved in the responder transfer. The following callbacks are called only for the views involved in the responder transfer (i.e., no bubbling.)
 
-{% call macro.prop('onResponderGrant', '?(event: ResponderEvent) => void') %}
+{% call macro.prop('onResponderGrant?', '(event: ResponderEvent) => void') %}
 The view is granted the responder and is now responding to pointer events. The lifecycle callbacks will be called for this view. This is the point at which you should provide visual feedback for users that the interaction has begun.
 {% endcall %}
 
-{% call macro.prop('onResponderReject', '?(event: ResponderEvent) => void') %}
+{% call macro.prop('onResponderReject?', '(event: ResponderEvent) => void') %}
 The view was not granted the responder. It was rejected because another view is already the responder and will not release it.
 {% endcall %}
 
-{% call macro.prop('onResponderTerminate', '?(event: ResponderEvent) => void') %}
+{% call macro.prop('onResponderTerminate?', '(event: ResponderEvent) => void') %}
 The responder has been taken from this view. It may have been taken by another view after a call to `onResponderTerminationRequest`, or it might have been taken by the browser without asking (e.g., window blur, document scroll, context menu open). This is the point at which you should provide visual feedback for users that the interaction has been cancelled.
 {% endcall %}
 
@@ -140,19 +140,19 @@ The responder has been taken from this view. It may have been taken by another v
 
 If a view is the responder, the following callbacks will be called only for this view (i.e., no bubbling.) These callbacks are _always_ bookended by `onResponderGrant` (before) and either `onResponderRelease` or `onResponderTerminate` (after).
 
-{% call macro.prop('onResponderStart', '?(event: ResponderEvent) => void') %}
+{% call macro.prop('onResponderStart?', '(event: ResponderEvent) => void') %}
 A pointer down event occured on the screen. The responder is notified of all start events, even if the pointer target is not this view (i.e., additional pointers are being used). Therefore, this callback may be called multiple times while the view is the responder.
 {% endcall %}
 
-{% call macro.prop('onResponderMove', '?(event: ResponderEvent) => void') %}
+{% call macro.prop('onResponderMove?', '(event: ResponderEvent) => void') %}
 A pointer move event occured on the screen. The responder is notified of all move events, even if the pointer target is not this view (i.e., additional pointers are being used). Therefore, this callback may be called multiple times while the view is the responder.
 {% endcall %}
 
-{% call macro.prop('onResponderEnd', '?(event: ResponderEvent) => void') %}
+{% call macro.prop('onResponderEnd?', '(event: ResponderEvent) => void') %}
 A pointer up event occured on the screen. The responder is notified of all end events, even if the pointer target is not this view (i.e., additional pointers are being used). Therefore, this callback may be called multiple times while the view is the responder.
 {% endcall %}
 
-{% call macro.prop('onResponderRelease', '?(event: ResponderEvent) => void') %}
+{% call macro.prop('onResponderRelease?', '(event: ResponderEvent) => void') %}
 As soon as there are no more pointers that _started_ inside descendants of the responder, this callback is called on the responder and the interaction lock is released. This is the point at which you should provide visual feedback for users that the interaction is over.
 {% endcall %}
 

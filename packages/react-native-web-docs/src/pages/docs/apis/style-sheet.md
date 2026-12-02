@@ -29,21 +29,21 @@ import { StyleSheet } from 'react-native';
 
 ### Static properties
 
-{% call macro.prop('absoluteFill', '?number') %}
+{% call macro.prop('absoluteFill', 'ViewStyle') %}
 A very common pattern is to create overlays with position absolute and zero positioning, so `absoluteFill` can be used for convenience and to reduce duplication of these repeated styles.
 {% endcall %}
 
-{% call macro.prop('hairlineWidth', '?Object') %}
+{% call macro.prop('hairlineWidth', 'number') %}
 Equal to 1px. This is not implemented using screen density as browsers may round sub-pixel values down to `0`, causing the line not to be rendered.
 {% endcall %}
 
 ### Static methods
 
-{% call macro.prop('create', '({ [key]: ruleset }) => ({ [key]: ruleset })') %}
+{% call macro.prop('create', '<T>(styles: T) => T') %}
 Define style objects. Each key of the object passed to `create` must define a style object. These values should not be introspected at runtime.
 {% endcall %}
 
-{% call macro.prop('firstThatWorks', '(...values) => value') %}
+{% call macro.prop('firstThatWorks', '<T>(...values: T[]) => T') %}
 Define fallback values for a style property in `StyleSheet.create`. The browser uses the first value that it supports.
 
 ```js
@@ -59,6 +59,6 @@ A `var()` value is merged with the next value: `firstThatWorks('var(--accent)', 
 Only the first value is used in inline styles, animated styles, `StyleSheet.flatten`, and for `animationKeyframes`, `fontFeatureSettings`, `fontVariant`, `pointerEvents`, `shadow*`, `textShadow*` and `transitionProperty`.
 {% endcall %}
 
-{% call macro.prop('flatten', '(styles: Style) => Object') %}
+{% call macro.prop('flatten', '<T>(style: StyleProp<T>) => T') %}
 Flatten an array of styles into a single style object. **This is not recommended as it is not compatible with static extraction of styles to CSS.**
 {% endcall %}

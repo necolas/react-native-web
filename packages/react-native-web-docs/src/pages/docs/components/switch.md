@@ -27,35 +27,35 @@ import { Switch } from 'react-native';
 
 ### Props
 
-{% call macro.prop('...ViewProps', '?ViewProps') %}
+{% call macro.prop('...ViewProps', 'ViewProps') %}
 All the props supported by [View]({{ '/docs/view' | url }}).
 {% endcall %}
 
-{% call macro.prop('activeThumbColor', '?string = "#009688"') %}
+{% call macro.prop('activeThumbColor?', 'ColorValue = "#009688"') %}
 The color of the thumb grip when the switch is turned on. (Web-only)
 {% endcall %}
 
-{% call macro.prop('activeTrackColor', '?string = "#A3D3CF"') %}
+{% call macro.prop('activeTrackColor?', 'ColorValue = "#A3D3CF"') %}
 The color of the track when the switch is turned on. (Web-only)
 {% endcall %}
 
-{% call macro.prop('disabled', '?boolean') %}
+{% call macro.prop('disabled?', 'boolean') %}
 Disables interactions with the element. If `true`, the user won't be able to interact with the switch.
 {% endcall %}
 
-{% call macro.prop('onValueChange', '?(boolean) => void') %}
+{% call macro.prop('onValueChange?', '(value: boolean) => void') %}
 Invoked with the new value when the value changes.
 {% endcall %}
 
-{% call macro.prop('thumbColor', '?string = "#FAFAFA"') %}
+{% call macro.prop('thumbColor?', 'ColorValue = "#FAFAFA"') %}
 The color of the thumb grip when the switch is turned off.
 {% endcall %}
 
-{% call macro.prop('trackColor', '?string => "#939393"') %}
+{% call macro.prop('trackColor?', 'ColorValue | { false: ColorValue; true: ColorValue } = "#939393"') %}
 The color of the track when the switch is turned off.
 {% endcall %}
 
-{% call macro.prop('value', '?boolean = false') %}
+{% call macro.prop('value?', 'boolean = false') %}
 The value of the switch. If `true` the switch will be turned on.
 {% endcall %}
 

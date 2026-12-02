@@ -28,10 +28,10 @@ const { direction, locale } = useLocaleContext();
 
 `useLocaleContext` returns the locale context.
 
-{% call macro.prop('direction', '"ltr" | "rtl"') %}
+{% call macro.prop('direction', '"auto" | "ltr" | "rtl"') %}
 A string representing the writing direction context.
 {% endcall %}
 
-{% call macro.prop('locale', '?string') %}
+{% call macro.prop('locale', 'string | null | undefined') %}
 The locale context. Locale is `null` if a new direction context is set without an associated locale.
 {% endcall %}

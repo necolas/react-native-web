@@ -25,7 +25,7 @@ import { Platform } from 'react-native';
 
 ### Static properties
 
-{% call macro.prop('constants', '{ reactNativeVersion }') %}
+{% call macro.prop('constants', '{ reactNativeVersion: { major: number; minor: number; patch: number; prerelease: undefined } }') %}
 `reactNativeVersion` is always `{ major: 0, minor: 0, patch: 0, prerelease: undefined }` on web.
 {% endcall %}
 
@@ -51,6 +51,6 @@ This value is always `"0.0.0"` on web.
 
 ### Static methods
 
-{% call macro.prop('select', '(config) => any') %}
+{% call macro.prop('select', '<T>(spec: Record<string, T>) => T') %}
 Takes an object containing `Platform.OS` values as keys and returns the value for the platform you are currently running on.
 {% endcall %}

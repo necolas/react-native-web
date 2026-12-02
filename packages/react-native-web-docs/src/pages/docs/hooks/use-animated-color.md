@@ -26,11 +26,11 @@ const backgroundColor = useAnimatedColor('red');
 
 ### Arguments
 
-{% call macro.prop('inputValue', '?(string | { r: number, g: number, b: number, a: number })') %}
+{% call macro.prop('inputValue?', 'string | { r: number; g: number; b: number; a: number }') %}
 The initial value of the `Animated.Color`. Defaults to `{ r: 0, g: 0, b: 0, a: 1 }`.
 {% endcall %}
 
-{% call macro.prop('config', '?{ useNativeDriver: boolean }') %}
+{% call macro.prop('config?', '{ useNativeDriver: boolean }') %}
 Optional configuration passed to the `Animated.Color` constructor. `useNativeDriver` is not supported on web.
 {% endcall %}
 

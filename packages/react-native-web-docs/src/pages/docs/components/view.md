@@ -54,51 +54,51 @@ The [KeyboardEvent props]({{ '/docs/interactions' | url }}).
 The [ResponderEvent props]({{ '/docs/interactions' | url }}).
 {% endcall %}
 
-{% call macro.prop('children', 'any') %}
+{% call macro.prop('children?', 'ReactNode') %}
 The children of a `View` element can be other elements and must _not_ include strings (or components that render down to strings).
 {% endcall %}
 
-{% call macro.prop('dataSet', '?Object') %}
+{% call macro.prop('dataSet?', 'Record<string, unknown>') %}
 Equivalent to [HTMLElement.dataset](https://developer.mozilla.org/en-US/docs/Web/API/HTMLOrForeignElement/dataset).
 {% endcall %}
 
-{% call macro.prop('dir', '?("ltr" | "rtl")') %}
+{% call macro.prop('dir?', '"ltr" | "rtl"') %}
 Equivalent to [HTMLElement.dir](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/dir).
 {% endcall %}
 
-{% call macro.prop('href', '?string') %}
+{% call macro.prop('href?', 'string') %}
 If `href` is defined, the view is rendered as an anchor tag pointing to this URL.
 {% endcall %}
 
-{% call macro.prop('hrefAttrs', '?Object') %}
+{% call macro.prop('hrefAttrs?', '{ download?: boolean | string; rel?: string; target?: string }') %}
 If `href` is defined, this prop defines related attributes to include on the anchor (e.g., `download`, `rel`, `target`) which may modify its behavior.
 {% endcall %}
 
-{% call macro.prop('id', '?string') %}
+{% call macro.prop('id?', 'string') %}
 Equivalent to [HTMLElement.id](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/id).
 {% endcall %}
 
-{% call macro.prop('lang', '?string') %}
+{% call macro.prop('lang?', 'string') %}
 Equivalent to [HTMLElement.lang](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/lang). This prop is used to infer writing direction if no `dir` is set.
 {% endcall %}
 
-{% call macro.prop('onLayout', '?({ nativeEvent: { layout: { x, y, width, height } } }) => void') %}
+{% call macro.prop('onLayout?', '(event: LayoutChangeEvent) => void') %}
 This is invoked when a component is mounted and when its layout changes. `x` and `y` are the offsets from the parent node.
 {% endcall %}
 
-{% call macro.prop('style', '?Style') %}
+{% call macro.prop('style?', 'StyleProp<ViewStyle>') %}
 Set the styles of the view.
 {% endcall %}
 
-{% call macro.prop('tabIndex', '0 | -1') %}
+{% call macro.prop('tabIndex?', '0 | -1') %}
 Set whether the view can receive keyboard focus.
 {% endcall %}
 
-{% call macro.prop('testID', '?string') %}
+{% call macro.prop('testID?', 'string') %}
 Set the test selector label (via `data-testid`).
 {% endcall %}
 
-{% call macro.prop('title', '?string') %}
+{% call macro.prop('title?', 'string') %}
 Set the advisory information for the element (via `title`). Browsers usually show it as a tooltip on hover.
 {% endcall %}
 

@@ -29,6 +29,6 @@ import { Vibration } from 'react-native';
 Stop the vibration
 {% endcall %}
 
-{% call macro.prop('vibrate', '(number | Array<number>) => void') %}
+{% call macro.prop('vibrate', '(pattern?: number | readonly number[]) => void') %}
 Start the vibration pattern
 {% endcall %}

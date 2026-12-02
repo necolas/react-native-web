@@ -27,67 +27,67 @@ import { Pressable } from 'react-native';
 
 ### Props
 
-{% call macro.prop('...ViewProps', '?ViewProps') %}
+{% call macro.prop('...ViewProps', 'ViewProps') %}
 All the props supported by [View]({{ '/docs/view' | url }}).
 {% endcall %}
 
-{% call macro.prop('children', '?(any | (state: InteractionState) => any)') %}
+{% call macro.prop('children?', 'ReactNode | ((state: InteractionState) => ReactNode)') %}
 The children of the view. Supports computing children as a function of interaction state.
 {% endcall %}
 
-{% call macro.prop('delayLongPress', '?number = 500') %}
+{% call macro.prop('delayLongPress?', 'number = 500') %}
 How long to delay calling `onLongPress` after `onPressIn` is called.
 {% endcall %}
 
-{% call macro.prop('delayPressIn', '?number = 0') %}
+{% call macro.prop('delayPressIn?', 'number = 0') %}
 How long to delay calling `onPressIn` after an interaction begins.
 {% endcall %}
 
-{% call macro.prop('delayPressOut', '?number = 0') %}
+{% call macro.prop('delayPressOut?', 'number = 0') %}
 How long to delay calling `onPressOut` after an interaction ends.
 {% endcall %}
 
-{% call macro.prop('disabled', '?boolean') %}
+{% call macro.prop('disabled?', 'boolean') %}
 Disables all pointer interactions with the element.
 {% endcall %}
 
-{% call macro.prop('onHoverIn', '?(e: MouseEvent) => void') %}
+{% call macro.prop('onHoverIn?', '(event: MouseEvent) => void') %}
 Called when the pointer starts hovering over the element. Touch interactions have no effect.
 {% endcall %}
 
-{% call macro.prop('onHoverOut', '?(e: MouseEvent) => void') %}
+{% call macro.prop('onHoverOut?', '(event: MouseEvent) => void') %}
 Called when the pointer stops hovering over the element. Touch interactions have no effect.
 {% endcall %}
 
-{% call macro.prop('onLongPress', '?() => void') %}
+{% call macro.prop('onLongPress?', '() => void') %}
 Called when the pointer is held down for as long as the value of `delayLongPress`.
 {% endcall %}
 
-{% call macro.prop('onPress', '?(e: MouseEvent) => void') %}
+{% call macro.prop('onPress?', '(event: MouseEvent) => void') %}
 Called when the pointer is released without first being cancelled (e.g. by a scroll that steals the responder lock). Equivalent to the `click` DOM event.
 {% endcall %}
 
-{% call macro.prop('onPressIn', '?(e: ResponderEvent) => void') %}
+{% call macro.prop('onPressIn?', '(event: ResponderEvent) => void') %}
 Called when the pointer starts interacting with the element after `delayPressIn` ms.
 {% endcall %}
 
-{% call macro.prop('onPressOut', '?(e: ResponderEvent) => void') %}
+{% call macro.prop('onPressOut?', '(event: ResponderEvent) => void') %}
 Called when the pointer stops interacting with the element after `delayPressOut` ms.
 {% endcall %}
 
-{% call macro.prop('style', '?(Style | (state: InteractionState) => Style)') %}
+{% call macro.prop('style?', 'StyleProp<ViewStyle> | ((state: InteractionState) => StyleProp<ViewStyle>)') %}
 The style of the view. Supports computing style as a function of interaction state.
 {% endcall %}
 
-{% call macro.prop('type', '?("button" | "reset" | "submit")') %}
+{% call macro.prop('type?', '"button" | "reset" | "submit"') %}
 Set the `type` attribute of the element.
 {% endcall %}
 
-{% call macro.prop('testOnly_hovered', '?boolean') %}
+{% call macro.prop('testOnly_hovered?', 'boolean') %}
 Used only for documentation or testing (e.g. snapshot testing).
 {% endcall %}
 
-{% call macro.prop('testOnly_pressed', '?boolean') %}
+{% call macro.prop('testOnly_pressed?', 'boolean') %}
 Used only for documentation or testing (e.g. snapshot testing).
 {% endcall %}
 

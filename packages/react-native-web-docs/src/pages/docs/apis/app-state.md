@@ -29,13 +29,13 @@ import { AppState } from 'react-native';
 Whether the browser environment supports `AppState`.
 {% endcall %}
 
-{% call macro.prop('currentState', '?("active" | "background")') %}
+{% call macro.prop('currentState', '"active" | "background"') %}
 Returns the current state of the app.
 {% endcall %}
 
 ### Static methods
 
-{% call macro.prop('addEventListener', '(type: ?string, listener: (boolean) => void) => ?EmitterSubscription') %}
+{% call macro.prop('addEventListener', '(type: string, listener: (state: "active" | "background") => void) => EventSubscription') %}
 Add a listener to `AppState` changes. Listen to the `"change"` event type. The handler is called with the app state value.
 {% endcall %}
 

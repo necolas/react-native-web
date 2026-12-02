@@ -26,11 +26,11 @@ const position = useAnimatedValueXY({ x: 0, y: 0 });
 
 ### Arguments
 
-{% call macro.prop('initialValue', '{ x: number, y: number }') %}
+{% call macro.prop('initialValue', '{ x: number; y: number }') %}
 The initial value of the `Animated.ValueXY`.
 {% endcall %}
 
-{% call macro.prop('config', '?{ useNativeDriver: boolean }') %}
+{% call macro.prop('config?', '{ useNativeDriver: boolean }') %}
 Optional configuration. `useNativeDriver` is not supported on web, so this argument is ignored.
 {% endcall %}
 

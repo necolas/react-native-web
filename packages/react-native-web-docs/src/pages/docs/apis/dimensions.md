@@ -25,19 +25,19 @@ import { Dimensions } from 'react-native';
 
 ### Static methods
 
-{% call macro.prop('get', '(string: "window" | "screen") => Dimension') %}
+{% call macro.prop('get', '(dimension: "window" | "screen") => Dimension') %}
 Get a dimension (e.g., window or screen).
 {% endcall %}
 
-{% call macro.prop('set', '(dimensions: { window: Dimension, screen: Dimension }) => void') %}
+{% call macro.prop('set', '(dimensions: { window: Dimension; screen: Dimension }) => void') %}
 This should only be called server-side with an estimate for initial dimensions to be used when pre-rendering pages on the server.
 {% endcall %}
 
-{% call macro.prop('addEventListener', '(type: ?string, listener: (dimensions) => void) => ?EmitterSubscription') %}
+{% call macro.prop('addEventListener', '(type: "change", listener: (dimensions: { window: Dimension; screen: Dimension }) => void) => EventSubscription') %}
 Add a listener to `Dimensions` changes. Listen to the `"change"` event type. The handler is called with the dimensions state.
 {% endcall %}
 
-{% call macro.prop('removeEventListener', '(type: ?string, listener: (dimensions) => void) => void') %}
+{% call macro.prop('removeEventListener', '(type: "change", listener: (dimensions: { window: Dimension; screen: Dimension }) => void) => void') %}
 Remove a listener from `Dimensions` changes.
 {% endcall %}
 

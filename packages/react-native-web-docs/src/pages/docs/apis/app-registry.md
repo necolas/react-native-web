@@ -25,23 +25,23 @@ import { AppRegistry } from 'react-native';
 
 ### Static methods
 
-{% call macro.prop('getAppKeys', '() => Array<string>') %}
+{% call macro.prop('getAppKeys', '() => string[]') %}
 Returns an array of all registered app keys
 {% endcall %}
 
-{% call macro.prop('getApplication', '(key: string, params: AppParams) => ({ element, getStyleElement })') %}
+{% call macro.prop('getApplication', '(appKey: string, params?: AppParams) => { element: ReactNode; getStyleElement: (props?: object) => ReactElement }') %}
 A web-only method for server-side rendering to HTML and CSS. It returns an object containing the given application's `element` and `getStyleElement` function to get styles once the element is rendered.
 {% endcall %}
 
-{% call macro.prop('registerComponent', '(key: string, getComponent: () => React.Element) => void') %}
+{% call macro.prop('registerComponent', '(appKey: string, getComponent: () => ComponentType) => string') %}
 Register a component provider under the given `key`.
 {% endcall %}
 
-{% call macro.prop('registerConfig', '(configs: Array<AppConfig>) => void') %}
+{% call macro.prop('registerConfig', '(configs: readonly AppConfig[]) => void') %}
 Register multiple applications.
 {% endcall %}
 
-{% call macro.prop('unmountApplicationComponentAtRootTag', 'rootTag: HTMLElement') %}
+{% call macro.prop('unmountApplicationComponentAtRootTag', '(rootTag: Root) => void') %}
 Called this function with the `rootTag` that was passed into `runApplication` in order to unmount it.
 {% endcall %}
 
@@ -51,21 +51,21 @@ Called this function with the `rootTag` that was passed into `runApplication` in
 The `key` under which the component is registered.
 {% endcall %}
 
-{% call macro.prop('component', '() => React.Element') %}
+{% call macro.prop('component?', '() => ComponentType') %}
 A function that returns a React element.
 {% endcall %}
 
 ### AppParams
 
-{% call macro.prop('callback', '?() => void') %}
+{% call macro.prop('callback?', '() => void') %}
 Called when React rendering has finished.
 {% endcall %}
 
-{% call macro.prop('hydrate', '?boolean') %}
+{% call macro.prop('hydrate?', 'boolean') %}
 If the client should hydrate server-rendered HTML.
 {% endcall %}
 
-{% call macro.prop('initialProps', '?Object') %}
+{% call macro.prop('initialProps?', 'object') %}
 The initial props passed to the root component.
 {% endcall %}
 

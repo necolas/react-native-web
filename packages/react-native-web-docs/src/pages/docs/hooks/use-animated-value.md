@@ -30,7 +30,7 @@ const fadeAnim = useAnimatedValue(0);
 The initial value of the `Animated.Value`.
 {% endcall %}
 
-{% call macro.prop('config', '?{ useNativeDriver: boolean }') %}
+{% call macro.prop('config?', '{ useNativeDriver: boolean }') %}
 Optional configuration passed to the `Animated.Value` constructor. `useNativeDriver` is not supported on web.
 {% endcall %}
 

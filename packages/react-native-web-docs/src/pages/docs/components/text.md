@@ -52,63 +52,63 @@ The [KeyboardEvent props]({{ '/docs/interactions' | url }}).
 The [ResponderEvent props]({{ '/docs/interactions' | url }}).
 {% endcall %}
 
-{% call macro.prop('children', 'any') %}
+{% call macro.prop('children?', 'ReactNode') %}
 The children of a `Text` element can be strings as well as other elements like `<View />` and `<Image />`. Nested text components will inherit the typographic styles of their parents.
 {% endcall %}
 
-{% call macro.prop('dataSet', '?Object') %}
+{% call macro.prop('dataSet?', 'Record<string, unknown>') %}
 Equivalent to [HTMLElement.dataset](https://developer.mozilla.org/en-US/docs/Web/API/HTMLOrForeignElement/dataset).
 {% endcall %}
 
-{% call macro.prop('dir', '?("auto" | "ltr" | "rtl") = "auto"') %}
+{% call macro.prop('dir?', '"auto" | "ltr" | "rtl" = "auto"') %}
 Equivalent to [HTMLElement.dir](https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/dir). The default value of `"auto"` is not set on _nested_ text elements.
 {% endcall %}
 
-{% call macro.prop('ellipsizeMode', '?("clip" | "head" | "middle" | "tail") = "tail"') %}
+{% call macro.prop('ellipsizeMode?', '"clip" | "head" | "middle" | "tail" = "tail"') %}
 When `numberOfLines` is set, defines how the text is truncated. Only `"clip"` and `"tail"` are supported on web.
 {% endcall %}
 
-{% call macro.prop('href', '?string') %}
+{% call macro.prop('href?', 'string') %}
 If `href` is defined, the view is rendered as an anchor tag pointing to this URL.
 {% endcall %}
 
-{% call macro.prop('hrefAttrs', '?Object') %}
+{% call macro.prop('hrefAttrs?', '{ download?: boolean | string; rel?: string; target?: string }') %}
 If `href` is defined, this prop defines related attributes to include on the anchor (e.g., `download`, `rel`, `target`) which may modify its behavior.
 {% endcall %}
 
-{% call macro.prop('id', '?string') %}
+{% call macro.prop('id?', 'string') %}
 Equivalent to [HTMLElement.id](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/id).
 {% endcall %}
 
-{% call macro.prop('lang', '?string') %}
+{% call macro.prop('lang?', 'string') %}
 Equivalent to [HTMLElement.lang](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/lang). This prop is used to infer writing direction if no `dir` is set.
 {% endcall %}
 
-{% call macro.prop('numberOfLines', '?number') %}
+{% call macro.prop('numberOfLines?', 'number') %}
 Truncates the text with an ellipsis after this many lines.
 {% endcall %}
 
-{% call macro.prop('onLayout', '?({ nativeEvent: { layout: { x, y, width, height } } }) => void') %}
+{% call macro.prop('onLayout?', '(event: LayoutChangeEvent) => void') %}
 This is invoked when a component is mounted and when its layout changes. `x` and `y` are the offsets from the parent node.
 {% endcall %}
 
-{% call macro.prop('onTextLayout', '?({ nativeEvent: { lines: Array<{ x, y, width, height, text, ascender, capHeight, descender, xHeight }> } }) => void') %}
+{% call macro.prop('onTextLayout?', '(event: TextLayoutEvent) => void') %}
 This is invoked when the text lines change. Each line has its position and size relative to the text content box, its text, and the metrics of its first font. Only the outermost `Text` calls it.
 {% endcall %}
 
-{% call macro.prop('style', '?Style') %}
+{% call macro.prop('style?', 'StyleProp<TextStyle>') %}
 Set the styles of the text. `Text` supports typographic styles in addition to those of `View`.
 {% endcall %}
 
-{% call macro.prop('tabIndex', '0 | -1') %}
+{% call macro.prop('tabIndex?', '0 | -1') %}
 Set whether the view can receive keyboard focus.
 {% endcall %}
 
-{% call macro.prop('testID', '?string') %}
+{% call macro.prop('testID?', 'string') %}
 Set the test selector label (via `data-testid`).
 {% endcall %}
 
-{% call macro.prop('title', '?string') %}
+{% call macro.prop('title?', 'string') %}
 Set the advisory information for the element (via `title`). Browsers usually show it as a tooltip on hover.
 {% endcall %}
 

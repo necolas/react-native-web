@@ -31,10 +31,10 @@ Returns the device pixel density as a number.
 On web this returns the device pixel ratio as a number.
 {% endcall %}
 
-{% call macro.prop('getPixelSizeForLayoutSize', '(number) => number') %}
+{% call macro.prop('getPixelSizeForLayoutSize', '(layoutSize: number) => number') %}
 Converts a layout size (dp) to pixel size (px). Guaranteed to return an integer number.
 {% endcall %}
 
-{% call macro.prop('roundToNearestPixel', '(number) => number') %}
+{% call macro.prop('roundToNearestPixel', '(layoutSize: number) => number') %}
 Rounds a layout size (dp) to the nearest layout size that corresponds to an integer number of pixels. For example, on a device with a PixelRatio of 3, `PixelRatio.roundToNearestPixel(8.4) = 8.33`, which corresponds to exactly (8.33 \* 3) = 25 pixels.
 {% endcall %}

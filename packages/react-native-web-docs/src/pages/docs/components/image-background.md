@@ -25,15 +25,15 @@ import { ImageBackground } from 'react-native';
 
 ### Props
 
-{% call macro.prop('...ImageProps', '?ImageProps') %}
+{% call macro.prop('...ImageProps', 'ImageProps') %}
 All the props supported by [Image]({{ '/docs/image' | url }}).
 {% endcall %}
 
-{% call macro.prop('children', '?any') %}
+{% call macro.prop('children?', 'ReactNode') %}
 Content to display over the image.
 {% endcall %}
 
-{% call macro.prop('imageStyle', '?Style') %}
+{% call macro.prop('imageStyle?', 'StyleProp<ImageStyle>') %}
 Styles to forward to the image component.
 {% endcall %}
 

@@ -64,68 +64,68 @@ You have greater control over how styles are composed when compared to using cla
 
 The supported short-form CSS properties accept only a _single_ value.
 
-{% call macro.prop('borderColor', '?string') %}
+{% call macro.prop('borderColor?', 'ColorValue') %}
 Accepts only a single value that is applied to all sides.
 {% endcall %}
 
-{% call macro.prop('borderRadius', '?(number | string)') %}
+{% call macro.prop('borderRadius?', 'number | string') %}
 Accepts only a single value that is applied to all sides.
 {% endcall %}
 
-{% call macro.prop('borderStyle', '?string') %}
+{% call macro.prop('borderStyle?', '"solid" | "dotted" | "dashed"') %}
 Accepts only a single value that is applied to all sides.
 {% endcall %}
 
-{% call macro.prop('borderWidth', '?(number | string)') %}
+{% call macro.prop('borderWidth?', 'DimensionValue') %}
 Accepts only a single value that is applied to all sides.
 {% endcall %}
 
-{% call macro.prop('flex', '?number') %}
+{% call macro.prop('flex?', 'number') %}
 Accepts only positive integers, `0`, or `-1`.
 The value of `-1` is non-standard and equivalent to setting `flowGrow:0` and `flexShrink:1`.
 {% endcall %}
 
-{% call macro.prop('inset', '?(string | number)') %}
+{% call macro.prop('inset?', 'DimensionValue') %}
 Equivalent to [inset](https://developer.mozilla.org/en-US/docs/Web/CSS/inset).
 {% endcall %}
 
-{% call macro.prop('insetBlock', '?(string | number)') %}
+{% call macro.prop('insetBlock?', 'DimensionValue') %}
 Equivalent to [inset-block](https://developer.mozilla.org/en-US/docs/Web/CSS/inset-block).
 {% endcall %}
 
-{% call macro.prop('insetInline', '?(string | number)') %}
+{% call macro.prop('insetInline?', 'DimensionValue') %}
 Equivalent to [inset-inline](https://developer.mozilla.org/en-US/docs/Web/CSS/inset-inline).
 {% endcall %}
 
-{% call macro.prop('margin', '?(number | string)') %}
+{% call macro.prop('margin?', 'DimensionValue') %}
 Accepts only a single value that is applied to all sides.
 {% endcall %}
 
-{% call macro.prop('marginBlock', '?(number | string)') %}
+{% call macro.prop('marginBlock?', 'DimensionValue') %}
 Equivalent to [margin-block](https://developer.mozilla.org/en-US/docs/Web/CSS/margin-block).
 {% endcall %}
 
-{% call macro.prop('marginInline', '?(number | string)') %}
+{% call macro.prop('marginInline?', 'DimensionValue') %}
 Equivalent to [margin-inline](https://developer.mozilla.org/en-US/docs/Web/CSS/margin-inline). Accepts only a single value.
 {% endcall %}
 
-{% call macro.prop('overflow', '?("auto" | "hidden" | "visible")') %}
+{% call macro.prop('overflow?', '"auto" | "hidden" | "scroll" | "visible"') %}
 Accepts only a single value that is applied to both axes.
 {% endcall %}
 
-{% call macro.prop('overscrollBehavior', '?("auto" | "contain" | "none")') %}
+{% call macro.prop('overscrollBehavior?', '"auto" | "contain" | "none"') %}
 Accepts only a single value that is applied to both axes.
 {% endcall %}
 
-{% call macro.prop('padding', '?(number | string)') %}
+{% call macro.prop('padding?', 'DimensionValue') %}
 Accepts only a single value that is applied to all sides.
 {% endcall %}
 
-{% call macro.prop('paddingBlock', '?(number | string)') %}
+{% call macro.prop('paddingBlock?', 'DimensionValue') %}
 Equivalent to [padding-block](https://developer.mozilla.org/en-US/docs/Web/CSS/padding-block).
 {% endcall %}
 
-{% call macro.prop('paddingInline', '?(number | string)') %}
+{% call macro.prop('paddingInline?', 'DimensionValue') %}
 Equivalent to [padding-inline](https://developer.mozilla.org/en-US/docs/Web/CSS/padding-inline). Accepts only a single value.
 {% endcall %}
 
@@ -133,15 +133,15 @@ Equivalent to [padding-inline](https://developer.mozilla.org/en-US/docs/Web/CSS/
 
 {{ site.name }} includes compatibility with the following non-standard React Native properties and values.
 
-{% call macro.prop('animationKeyframes', '?Object') %}
+{% call macro.prop('animationKeyframes?', 'string | Record<string, unknown> | readonly (string | Record<string, unknown>)[]') %}
 A web-only CSS extension for defining keyframes. The value is an object representing a [CSS keyframes definition](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_Animations/Using_CSS_animations). For example: `{ '0%': { opacity: 1 } }`.
 {% endcall %}
 
-{% call macro.prop('pointerEvents', '?("all" | "none" | "box-only" | "box-none")') %}
+{% call macro.prop('pointerEvents?', '"auto" | "box-none" | "box-only" | "none"') %}
 Equivalent to [CSS pointer-events](https://developer.mozilla.org/en-US/docs/Web/CSS/pointer-events) with 2 additional values. A value of `"box-none"` preserves pointer events on the element's children; `"box-only"` disables pointer events on the element's children.
 {% endcall %}
 
-{% call macro.prop('writingDirection', '?("auto" | "ltr" | "rtl")') %}
+{% call macro.prop('writingDirection?', '"auto" | "ltr" | "rtl"') %}
 Equivalent to [direction](https://developer.mozilla.org/en-US/docs/Web/CSS/direction).
 {% endcall %}
 

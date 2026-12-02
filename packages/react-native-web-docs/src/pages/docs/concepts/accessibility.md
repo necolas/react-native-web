@@ -32,187 +32,187 @@ Accessibility in {{ site.name }} combines several separate web APIs into a cohes
 
 Other React Native `accessibility*` props are not supported.
 
-{% call macro.prop('aria-activedescendant', '?string') %}
+{% call macro.prop('aria-activedescendant?', 'string') %}
 Equivalent to [aria-activedescendant](https://www.w3.org/TR/wai-aria-1.2/#aria-activedescendant).
 {% endcall %}
 
-{% call macro.prop('aria-atomic', '?boolean') %}
+{% call macro.prop('aria-atomic?', 'boolean') %}
 Equivalent to [aria-atomic](https://www.w3.org/TR/wai-aria-1.2/#aria-atomic).
 {% endcall %}
 
-{% call macro.prop('aria-autocomplete', '?string') %}
+{% call macro.prop('aria-autocomplete?', '"none" | "list" | "inline" | "both"') %}
 Equivalent to [aria-autocomplete](https://www.w3.org/TR/wai-aria-1.2/#aria-autocomplete).
 {% endcall %}
 
-{% call macro.prop('aria-busy', '?boolean') %}
+{% call macro.prop('aria-busy?', 'boolean') %}
 Equivalent to [aria-busy](https://www.w3.org/TR/wai-aria-1.2/#aria-busy).
 {% endcall %}
 
-{% call macro.prop('aria-checked', '?(boolean | "mixed")') %}
+{% call macro.prop('aria-checked?', 'boolean | "mixed"') %}
 Equivalent to [aria-checked](https://www.w3.org/TR/wai-aria-1.2/#aria-checked).
 {% endcall %}
 
-{% call macro.prop('aria-colcount', '?number') %}
+{% call macro.prop('aria-colcount?', 'number') %}
 Equivalent to [aria-colcount](https://www.w3.org/TR/wai-aria-1.2/#aria-colcount).
 {% endcall %}
 
-{% call macro.prop('aria-colindex', '?number') %}
+{% call macro.prop('aria-colindex?', 'number') %}
 Equivalent to [aria-colindex](https://www.w3.org/TR/wai-aria-1.2/#aria-colindex).
 {% endcall %}
 
-{% call macro.prop('aria-colspan', '?number') %}
+{% call macro.prop('aria-colspan?', 'number') %}
 Equivalent to [aria-colspan](https://www.w3.org/TR/wai-aria-1.2/#aria-colspan).
 {% endcall %}
 
-{% call macro.prop('aria-controls', '?string') %}
+{% call macro.prop('aria-controls?', 'string') %}
 Equivalent to [aria-controls](https://www.w3.org/TR/wai-aria-1.2/#aria-controls).
 {% endcall %}
 
-{% call macro.prop('aria-current', '?(boolean | "page" | "step" | "location" | "date" | "time")') %}
+{% call macro.prop('aria-current?', 'boolean | "page" | "step" | "location" | "date" | "time"') %}
 Equivalent to [aria-current](https://www.w3.org/TR/wai-aria-1.2/#aria-current).
 {% endcall %}
 
-{% call macro.prop('aria-describedby', '?string') %}
+{% call macro.prop('aria-describedby?', 'string') %}
 Equivalent to [aria-describedby](https://www.w3.org/TR/wai-aria-1.2/#aria-describedby).
 {% endcall %}
 
-{% call macro.prop('aria-details', '?string') %}
+{% call macro.prop('aria-details?', 'string') %}
 Equivalent to [aria-details](https://www.w3.org/TR/wai-aria-1.2/#aria-details).
 {% endcall %}
 
-{% call macro.prop('aria-disabled', '?boolean') %}
+{% call macro.prop('aria-disabled?', 'boolean') %}
 Equivalent to [aria-disabled](https://www.w3.org/TR/wai-aria-1.2/#aria-disabled).
 {% endcall %}
 
-{% call macro.prop('aria-errormessage', '?string') %}
+{% call macro.prop('aria-errormessage?', 'string') %}
 Equivalent to [aria-errormessage](https://www.w3.org/TR/wai-aria-1.2/#aria-errormessage).
 {% endcall %}
 
-{% call macro.prop('aria-expanded', '?boolean') %}
+{% call macro.prop('aria-expanded?', 'boolean') %}
 Equivalent to [aria-expanded](https://www.w3.org/TR/wai-aria-1.2/#aria-expanded).
 {% endcall %}
 
-{% call macro.prop('aria-flowto', '?string') %}
+{% call macro.prop('aria-flowto?', 'string') %}
 Equivalent to [aria-flowto](https://www.w3.org/TR/wai-aria-1.2/#aria-flowto).
 {% endcall %}
 
-{% call macro.prop('aria-haspopup', '?string') %}
+{% call macro.prop('aria-haspopup?', '"dialog" | "grid" | "listbox" | "menu" | "tree" | false') %}
 Equivalent to [aria-haspopup](https://www.w3.org/TR/wai-aria-1.2/#aria-haspopup).
 {% endcall %}
 
-{% call macro.prop('aria-hidden', '?boolean') %}
+{% call macro.prop('aria-hidden?', 'boolean') %}
 Equivalent to [aria-hidden](https://www.w3.org/TR/wai-aria-1.2/#aria-hidden).
 {% endcall %}
 
-{% call macro.prop('aria-invalid', '?boolean') %}
+{% call macro.prop('aria-invalid?', 'boolean') %}
 Equivalent to [aria-invalid](https://www.w3.org/TR/wai-aria-1.2/#aria-invalid).
 {% endcall %}
 
-{% call macro.prop('aria-keyshortcuts', '?string') %}
+{% call macro.prop('aria-keyshortcuts?', 'string') %}
 Equivalent to [aria-keyshortcuts](https://www.w3.org/TR/wai-aria-1.2/#aria-keyshortcuts).
 {% endcall %}
 
-{% call macro.prop('aria-label', '?string') %}
+{% call macro.prop('aria-label?', 'string') %}
 Equivalent to [aria-label](https://www.w3.org/TR/wai-aria-1.2/#aria-label).
 {% endcall %}
 
-{% call macro.prop('aria-labelledby', '?string') %}
+{% call macro.prop('aria-labelledby?', 'string') %}
 Equivalent to [aria-labelledby](https://www.w3.org/TR/wai-aria-1.2/#aria-labelledby).
 {% endcall %}
 
-{% call macro.prop('aria-level', '?number') %}
+{% call macro.prop('aria-level?', 'number') %}
 Equivalent to [aria-level](https://www.w3.org/TR/wai-aria-1.2/#aria-level).
 {% endcall %}
 
-{% call macro.prop('aria-live', '?("assertive" | "off" | "polite")') %}
+{% call macro.prop('aria-live?', '"assertive" | "off" | "polite"') %}
 Equivalent to [aria-live](https://www.w3.org/TR/wai-aria-1.2/#aria-live).
 {% endcall %}
 
-{% call macro.prop('aria-modal', '?boolean') %}
+{% call macro.prop('aria-modal?', 'boolean') %}
 Equivalent to [aria-modal](https://www.w3.org/TR/wai-aria-1.2/#aria-modal).
 {% endcall %}
 
-{% call macro.prop('aria-multiline', '?boolean') %}
+{% call macro.prop('aria-multiline?', 'boolean') %}
 Equivalent to [aria-multiline](https://www.w3.org/TR/wai-aria-1.2/#aria-multiline).
 {% endcall %}
 
-{% call macro.prop('aria-multiselectable', '?boolean') %}
+{% call macro.prop('aria-multiselectable?', 'boolean') %}
 Equivalent to [aria-multiselectable](https://www.w3.org/TR/wai-aria-1.2/#aria-multiselectable).
 {% endcall %}
 
-{% call macro.prop('aria-orientation', '?("horizontal" | "vertical")') %}
+{% call macro.prop('aria-orientation?', '"horizontal" | "vertical"') %}
 Equivalent to [aria-orientation](https://www.w3.org/TR/wai-aria-1.2/#aria-orientation).
 {% endcall %}
 
-{% call macro.prop('aria-owns', '?string') %}
+{% call macro.prop('aria-owns?', 'string') %}
 Equivalent to [aria-owns](https://www.w3.org/TR/wai-aria-1.2/#aria-owns).
 {% endcall %}
 
-{% call macro.prop('aria-placeholder', '?string') %}
+{% call macro.prop('aria-placeholder?', 'string') %}
 Equivalent to [aria-placeholder](https://www.w3.org/TR/wai-aria-1.2/#aria-placeholder).
 {% endcall %}
 
-{% call macro.prop('aria-posinset', '?number') %}
+{% call macro.prop('aria-posinset?', 'number') %}
 Equivalent to [aria-posinset](https://www.w3.org/TR/wai-aria-1.2/#aria-posinset).
 {% endcall %}
 
-{% call macro.prop('aria-pressed', '?boolean') %}
+{% call macro.prop('aria-pressed?', 'boolean | "mixed"') %}
 Equivalent to [aria-pressed](https://www.w3.org/TR/wai-aria-1.2/#aria-pressed).
 {% endcall %}
 
-{% call macro.prop('aria-readonly', '?boolean') %}
+{% call macro.prop('aria-readonly?', 'boolean') %}
 Equivalent to [aria-readonly](https://www.w3.org/TR/wai-aria-1.2/#aria-readonly).
 {% endcall %}
 
-{% call macro.prop('aria-required', '?boolean') %}
+{% call macro.prop('aria-required?', 'boolean') %}
 Equivalent to [aria-required](https://www.w3.org/TR/wai-aria-1.2/#aria-required).
 {% endcall %}
 
-{% call macro.prop('role', '?string') %}
+{% call macro.prop('role?', 'Role') %}
 Equivalent to [role](https://www.w3.org/TR/wai-aria-1.2/#role_definitions).
 {% endcall %}
 
-{% call macro.prop('aria-roledescription', '?string') %}
+{% call macro.prop('aria-roledescription?', 'string') %}
 Equivalent to [aria-roledescription](https://www.w3.org/TR/wai-aria-1.2/#aria-roledescription).
 {% endcall %}
 
-{% call macro.prop('aria-rowcount', '?number') %}
+{% call macro.prop('aria-rowcount?', 'number') %}
 Equivalent to [aria-rowcount](https://www.w3.org/TR/wai-aria-1.2/#aria-rowcount).
 {% endcall %}
 
-{% call macro.prop('aria-rowindex', '?number') %}
+{% call macro.prop('aria-rowindex?', 'number') %}
 Equivalent to [aria-rowindex](https://www.w3.org/TR/wai-aria-1.2/#aria-rowindex).
 {% endcall %}
 
-{% call macro.prop('aria-rowspan', '?number') %}
+{% call macro.prop('aria-rowspan?', 'number') %}
 Equivalent to [aria-rowspan](https://www.w3.org/TR/wai-aria-1.2/#aria-rowspan).
 {% endcall %}
 
-{% call macro.prop('aria-selected', '?boolean') %}
+{% call macro.prop('aria-selected?', 'boolean') %}
 Equivalent to [aria-selected](https://www.w3.org/TR/wai-aria-1.2/#aria-selected).
 {% endcall %}
 
-{% call macro.prop('aria-setsize', '?number') %}
+{% call macro.prop('aria-setsize?', 'number') %}
 Equivalent to [aria-setsize](https://www.w3.org/TR/wai-aria-1.2/#aria-setsize).
 {% endcall %}
 
-{% call macro.prop('aria-sort', '?("ascending" | "descending" | "none" | "other")') %}
+{% call macro.prop('aria-sort?', '"ascending" | "descending" | "none" | "other"') %}
 Equivalent to [aria-sort](https://www.w3.org/TR/wai-aria-1.2/#aria-sort).
 {% endcall %}
 
-{% call macro.prop('aria-valuemax', '?number') %}
+{% call macro.prop('aria-valuemax?', 'number') %}
 Equivalent to [aria-valuemax](https://www.w3.org/TR/wai-aria-1.2/#aria-valuemax).
 {% endcall %}
 
-{% call macro.prop('aria-valuemin', '?number') %}
+{% call macro.prop('aria-valuemin?', 'number') %}
 Equivalent to [aria-valuemin](https://www.w3.org/TR/wai-aria-1.2/#aria-valuemin).
 {% endcall %}
 
-{% call macro.prop('aria-valuenow', '?number') %}
+{% call macro.prop('aria-valuenow?', 'number') %}
 Equivalent to [aria-valuenow](https://www.w3.org/TR/wai-aria-1.2/#aria-valuenow).
 {% endcall %}
 
-{% call macro.prop('aria-valuetext', '?string') %}
+{% call macro.prop('aria-valuetext?', 'string') %}
 Equivalent to [aria-valuetext](https://www.w3.org/TR/wai-aria-1.2/#aria-valuetext).
 {% endcall %}
 

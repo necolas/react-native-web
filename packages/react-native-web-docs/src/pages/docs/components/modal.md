@@ -25,31 +25,31 @@ import { Modal } from 'react-native';
 
 ### Props
 
-{% call macro.prop('animationType', '?("fade" | "none" | "slide")') %}
+{% call macro.prop('animationType?', '"fade" | "none" | "slide"') %}
 Default is `"none"`. This can be used to add an animation to the modal being opened or closed.
 {% endcall %}
 
-{% call macro.prop('children', '?any') %}
+{% call macro.prop('children?', 'ReactNode') %}
 The children of a `Modal` element will be hidden or shown depending on the modal visibility.
 {% endcall %}
 
-{% call macro.prop('onDismiss', '?() => void') %}
+{% call macro.prop('onDismiss?', '() => void') %}
 Called after the modal has been dismissed and is no longer visible.
 {% endcall %}
 
-{% call macro.prop('onRequestClose', '?() => void') %}
+{% call macro.prop('onRequestClose?', '() => void') %}
 Called when the user tries to close the modal, for example by pressing `Escape`. Only the top-most modal responds to `Escape`.
 {% endcall %}
 
-{% call macro.prop('onShow', '?() => void') %}
+{% call macro.prop('onShow?', '() => void') %}
 Called after the modal has been shown and may be visible.
 {% endcall %}
 
-{% call macro.prop('transparent', '?boolean = false') %}
+{% call macro.prop('transparent?', 'boolean = false') %}
 Determines if the modal is rendered with a transparent backdrop or a white backdrop
 {% endcall %}
 
-{% call macro.prop('visible', '?boolean = true') %}
+{% call macro.prop('visible?', 'boolean = true') %}
 Determines if the modal and its content is rendered.
 {% endcall %}
 
