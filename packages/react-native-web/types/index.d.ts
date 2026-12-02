@@ -17,7 +17,6 @@ import type {
   UIEventHandler,
   WheelEventHandler
 } from 'react';
-import type { Root } from 'react-dom/client';
 import type {
   ColorValue,
   DimensionValue,
@@ -30,6 +29,12 @@ import type {
 type LoosePick<T, K extends PropertyKey> = Pick<T, Extract<K, keyof T>>;
 
 type NonEmptyReadonlyArray<T> = readonly [T, ...T[]];
+
+// See src/exports/render/index.ts
+type Root = {
+  render: (children: ReactNode) => void;
+  unmount: () => void;
+};
 
 // See src/exports/StyleSheet/compiler/fallbackValue.ts
 type FallbackItem = string | number | object;

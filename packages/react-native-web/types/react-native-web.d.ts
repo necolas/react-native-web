@@ -1,5 +1,4 @@
 import type { ComponentType, ReactElement, ReactNode } from 'react';
-import type { Root } from 'react-dom/client';
 import type {
   AppRegistry as AppRegistryRN,
   StyleSheet as StyleSheetRN
@@ -7,6 +6,12 @@ import type {
 
 // See src/exports/AppRegistry/renderApplication.tsx
 type Application = { unmount(): void };
+
+// See src/exports/render/index.ts
+type Root = {
+  render: (children: ReactNode) => void;
+  unmount: () => void;
+};
 
 // See src/exports/StyleSheet/compiler/fallbackValue.ts
 type NonEmptyReadonlyArray<T> = readonly [T, ...T[]];
