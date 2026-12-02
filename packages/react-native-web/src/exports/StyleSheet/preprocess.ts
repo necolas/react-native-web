@@ -339,33 +339,6 @@ export const preprocess = <T extends Readonly<Record<string, unknown>>>(
   const style = originalStyle || emptyObject;
   const nextStyle: Record<string, unknown> = {};
 
-  // Convert shadow styles
-  if (
-    style.shadowColor != null ||
-    style.shadowOffset != null ||
-    style.shadowOpacity != null ||
-    style.shadowRadius != null
-  ) {
-    const boxShadowValue = createBoxShadowValue(style);
-    if (boxShadowValue != null) {
-      nextStyle.boxShadow = boxShadowValue;
-    }
-  }
-
-  // Convert text shadow styles
-  if (
-    style.textShadowColor != null ||
-    style.textShadowOffset != null ||
-    style.textShadowRadius != null
-  ) {
-    const textShadowValue = createTextShadowValue(style);
-    if (textShadowValue != null && nextStyle.textShadow == null) {
-      nextStyle.textShadow = style.textShadow
-        ? `${style.textShadow}, ${textShadowValue}`
-        : textShadowValue;
-    }
-  }
-
   for (const originalProp in style) {
     // Ignore some React Native styles
     if (ignoredProps.has(originalProp)) {
@@ -421,8 +394,7 @@ export const preprocess = <T extends Readonly<Record<string, unknown>>>(
       if (Array.isArray(value)) {
         value = value.map(mapBoxShadow).join(', ');
       }
-      const { boxShadow } = nextStyle;
-      nextStyle.boxShadow = boxShadow ? `${value}, ${boxShadow}` : value;
+      nextStyle.boxShadow = value;
     } else if (prop === 'filter') {
       if (Array.isArray(value)) {
         value = value.map(mapFilter).join(' ');
@@ -488,6 +460,57 @@ export const preprocess = <T extends Readonly<Record<string, unknown>>>(
       nextStyle.transitionProperty = value;
     } else {
       nextStyle[prop] = value;
+    }
+  }
+
+  // Convert shadow styles
+  if (
+    style.shadowColor != null ||
+    style.shadowOffset != null ||
+    style.shadowOpacity != null ||
+    style.shadowRadius != null
+  ) {
+    const boxShadowValue = createBoxShadowValue(style);
+
+    if (boxShadowValue != null) {
+      const { boxShadow } = nextStyle;
+
+      if (isFallbackValue(boxShadow)) {
+        nextStyle.boxShadow = {
+          $$fallbacks: boxShadow.$$fallbacks.map(
+            (item) => `${item}, ${boxShadowValue}`
+          )
+        };
+      } else {
+        nextStyle.boxShadow = boxShadow
+          ? `${boxShadow}, ${boxShadowValue}`
+          : boxShadowValue;
+      }
+    }
+  }
+
+  // Convert text shadow styles
+  if (
+    style.textShadowColor != null ||
+    style.textShadowOffset != null ||
+    style.textShadowRadius != null
+  ) {
+    const textShadowValue = createTextShadowValue(style);
+
+    if (textShadowValue != null) {
+      const { textShadow } = nextStyle;
+
+      if (isFallbackValue(textShadow)) {
+        nextStyle.textShadow = {
+          $$fallbacks: textShadow.$$fallbacks.map(
+            (item) => `${item}, ${textShadowValue}`
+          )
+        };
+      } else {
+        nextStyle.textShadow = textShadow
+          ? `${textShadow}, ${textShadowValue}`
+          : textShadowValue;
+      }
     }
   }
 

@@ -213,6 +213,42 @@ describe('StyleSheet/preprocess', () => {
       });
     });
 
+    test('boxShadow firstThatWorks with shadow styles', () => {
+      expect(
+        preprocess(
+          {
+            shadowColor: 'red',
+            shadowRadius: 4,
+            boxShadow: firstThatWorks('0 0 2px var(--c)', '0 0 2px blue')
+          },
+          { fallbacks: true }
+        )
+      ).toEqual({
+        boxShadow: firstThatWorks(
+          '0 0 2px var(--c), 0px 0px 4px rgba(255,0,0,1.00)',
+          '0 0 2px blue, 0px 0px 4px rgba(255,0,0,1.00)'
+        )
+      });
+    });
+
+    test('textShadow firstThatWorks with text shadow styles', () => {
+      expect(
+        preprocess(
+          {
+            textShadowColor: 'red',
+            textShadowRadius: 2,
+            textShadow: firstThatWorks('0 0 1px var(--c)', '0 0 1px blue')
+          },
+          { fallbacks: true }
+        )
+      ).toEqual({
+        textShadow: firstThatWorks(
+          '0 0 1px var(--c), 0px 0px 2px rgba(255,0,0,1.00)',
+          '0 0 1px blue, 0px 0px 2px rgba(255,0,0,1.00)'
+        )
+      });
+    });
+
     test('fontVariant with fontFeatureSettings', () => {
       expect(
         preprocess({
@@ -743,6 +779,18 @@ describe('StyleSheet/preprocess', () => {
         })
       ).toEqual({
         textShadow: '5px 10px 15px rgba(50,60,70,0.50)'
+      });
+    });
+
+    test('textShadow with textShadowColor and textShadowRadius', () => {
+      expect(
+        preprocess({
+          textShadow: '1px 1px blue',
+          textShadowColor: 'red',
+          textShadowRadius: 2
+        })
+      ).toEqual({
+        textShadow: '1px 1px blue, 0px 0px 2px rgba(255,0,0,1.00)'
       });
     });
   });
