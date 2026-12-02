@@ -98,7 +98,7 @@ class ScrollView extends Component<ScrollViewProps> {
   // - Determine if the scroll view has been scrolled and therefore should
   // refuse to give up its responder lock.
   // - Determine if releasing should dismiss the keyboard when we are in
-  // tap-to-dismiss mode (!this.props.keyboardShouldPersistTaps).
+  // tap-to-dismiss mode (keyboardShouldPersistTaps is unset, false or 'never').
   observedScrollSinceBecomingResponder: boolean = false;
   additionalScrollOffset!: number;
   preventNegativeScrollOffset!: boolean;
@@ -141,9 +141,13 @@ class ScrollView extends Component<ScrollViewProps> {
 
     // By default scroll views will unfocus a textField
     // if another touch occurs outside of it
+    const { keyboardShouldPersistTaps } = this.props;
+    const keyboardNeverPersistTaps =
+      keyboardShouldPersistTaps == null ||
+      keyboardShouldPersistTaps === 'never';
     const currentlyFocusedTextInput = TextInputState.currentlyFocusedField();
     if (
-      !this.props.keyboardShouldPersistTaps &&
+      keyboardNeverPersistTaps &&
       currentlyFocusedTextInput != null &&
       e.target !== currentlyFocusedTextInput &&
       !this.observedScrollSinceBecomingResponder
