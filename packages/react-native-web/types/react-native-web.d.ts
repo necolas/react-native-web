@@ -5,6 +5,13 @@ import type {
   StyleSheet as StyleSheetRN
 } from 'react-native';
 
+// See src/exports/AppRegistry/renderApplication.tsx
+type Application = { unmount(): void };
+
+// See src/exports/StyleSheet/compiler/fallbackValue.ts
+type NonEmptyReadonlyArray<T> = readonly [T, ...T[]];
+type FallbackItem = string | number | object;
+
 export {
   AccessibilityInfo,
   ActivityIndicator,
@@ -63,9 +70,7 @@ export {
   VirtualizedList
 } from 'react-native';
 
-// See src/exports/AppRegistry/renderApplication.tsx
-type Application = { unmount(): void };
-
+// See src/exports/AppRegistry/index.ts
 export const AppRegistry: Pick<
   typeof AppRegistryRN,
   | 'getAppKeys'
@@ -75,7 +80,13 @@ export const AppRegistry: Pick<
   | 'setComponentProviderInstrumentationHook'
   | 'setWrapperComponentProvider'
 > & {
-  unmountApplicationComponentAtRootTag(rootTag: Application): void;
+  getApplication(
+    appKey: string,
+    appParameters?: { initialProps?: object }
+  ): {
+    element: ReactElement;
+    getStyleElement: (props?: object) => ReactElement;
+  };
   runApplication(
     appKey: string,
     appParameters: {
@@ -85,27 +96,21 @@ export const AppRegistry: Pick<
       callback?: () => void;
     }
   ): Application;
-  getApplication(
-    appKey: string,
-    appParameters?: { initialProps?: object }
-  ): {
-    element: ReactElement;
-    getStyleElement: (props?: object) => ReactElement;
-  };
+  unmountApplicationComponentAtRootTag(rootTag: Application): void;
 };
-
-type NonEmptyReadonlyArray<T> = readonly [T, ...T[]];
-type FallbackItem = string | number | object;
 
 // See src/exports/StyleSheet/index.ts
 export const StyleSheet: Omit<
   typeof StyleSheetRN,
   'setStyleAttributePreprocessor'
 > & {
-  getSheet(): { id: string; textContent: string };
   firstThatWorks<const T extends NonEmptyReadonlyArray<FallbackItem>>(
     ...values: T
   ): T[number];
+  getSheet(): {
+    id: string;
+    textContent: string;
+  };
 };
 
 export function render(element: ReactNode, root: Element): Root;
@@ -120,6 +125,6 @@ export function unstable_createElement(
 ): ReactElement;
 
 export function useLocaleContext(): {
-  direction: 'ltr' | 'rtl';
+  direction: 'auto' | 'ltr' | 'rtl';
   locale: string | null | undefined;
 };

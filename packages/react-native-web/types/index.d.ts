@@ -1,6 +1,7 @@
 /**
- * Augments the types of `react-native` (>= 0.88) with the props and styles
- * that react-native-web supports.
+ * Augments the types of `react-native` (>= 0.88) with the props, styles and
+ * APIs that react-native-web supports.
+ * Web-only APIs are typed as possibly `undefined`, as they are on native.
  *
  * Usage, in a `.d.ts` file of your project:
  *   /// <reference types="react-native-web/types" />
@@ -9,10 +10,14 @@
  */
 
 import type {
+  ComponentType,
   MouseEventHandler,
+  ReactElement,
+  ReactNode,
   UIEventHandler,
   WheelEventHandler
 } from 'react';
+import type { Root } from 'react-dom/client';
 import type {
   ColorValue,
   DimensionValue,
@@ -23,6 +28,11 @@ import type {
 // Like `Pick`, but ignores keys that `T` doesn't have. `Pick` would add them as
 // required props, which breaks components with the legacy `react-native` types.
 type LoosePick<T, K extends PropertyKey> = Pick<T, Extract<K, keyof T>>;
+
+type NonEmptyReadonlyArray<T> = readonly [T, ...T[]];
+
+// See src/exports/StyleSheet/compiler/fallbackValue.ts
+type FallbackItem = string | number | object;
 
 type ButtonType = 'button' | 'reset' | 'submit';
 
@@ -335,6 +345,42 @@ interface WebTextStyle {
 }
 
 declare module 'react-native' {
+  // See src/exports/StyleSheet/index.ts
+  namespace StyleSheet {
+    const firstThatWorks:
+      | (<const T extends NonEmptyReadonlyArray<FallbackItem>>(
+          ...values: T
+        ) => T[number])
+      | undefined;
+
+    const getSheet:
+      | (() => {
+          id: string;
+          textContent: string;
+        })
+      | undefined;
+  }
+
+  const render: ((element: ReactNode, root: Element) => Root) | undefined;
+
+  const unmountComponentAtNode: ((root: Root) => boolean) | undefined;
+
+  const unstable_createElement:
+    | ((
+        component: string | ComponentType<any>,
+        props?: object | null,
+        options?: object,
+        ...children: ReactNode[]
+      ) => ReactElement)
+    | undefined;
+
+  const useLocaleContext:
+    | (() => {
+        direction: 'auto' | 'ltr' | 'rtl';
+        locale: string | null | undefined;
+      })
+    | undefined;
+
   interface AccessibilityProps extends WebAccessibilityProps {
     'aria-live'?: 'assertive' | 'off' | 'polite' | undefined;
     role?: Role | WebRole | undefined;
@@ -342,6 +388,34 @@ declare module 'react-native' {
 
   interface ViewProps extends WebSharedProps {
     dir?: 'ltr' | 'rtl' | undefined;
+  }
+
+  interface ButtonProps {
+    type?: ButtonType | undefined;
+  }
+
+  interface ImageProps {
+    draggable?: boolean | undefined;
+    title?: string | undefined;
+  }
+
+  interface PressableProps extends LoosePick<
+    ViewProps,
+    'onMouseEnter' | 'onMouseLeave'
+  > {
+    /** Duration (in milliseconds) from `onPressStart` is called after pointerdown. */
+    delayPressIn?: number | undefined;
+    /** Duration (in milliseconds) from `onPressEnd` is called after pointerup. */
+    delayPressOut?: number | undefined;
+    /** Used only for documentation or testing (e.g. snapshot testing). */
+    testOnly_hovered?: boolean | undefined;
+    /** The `type` attribute of the rendered element. */
+    type?: ButtonType | undefined;
+  }
+
+  interface PressableStateCallbackType {
+    readonly focused?: boolean | undefined;
+    readonly hovered?: boolean | undefined;
   }
 
   interface TextProps
@@ -387,40 +461,86 @@ declare module 'react-native' {
     disabled?: boolean | undefined;
   }
 
-  interface ImageProps {
-    draggable?: boolean | undefined;
-    title?: string | undefined;
-  }
-
-  interface ButtonProps {
-    type?: ButtonType | undefined;
-  }
-
   interface TouchableWithoutFeedbackProps {
     title?: string | undefined;
     type?: ButtonType | undefined;
   }
 
-  interface PressableProps extends LoosePick<
-    ViewProps,
-    'onMouseEnter' | 'onMouseLeave'
-  > {
-    /** Duration (in milliseconds) from `onPressStart` is called after pointerdown. */
-    delayPressIn?: number | undefined;
-    /** Duration (in milliseconds) from `onPressEnd` is called after pointerup. */
-    delayPressOut?: number | undefined;
-    /** The `type` attribute of the rendered element. */
-    type?: ButtonType | undefined;
-    /** Used only for documentation or testing (e.g. snapshot testing). */
-    testOnly_hovered?: boolean | undefined;
-  }
-
-  interface PressableStateCallbackType {
-    readonly focused?: boolean | undefined;
-    readonly hovered?: boolean | undefined;
-  }
-
   interface ViewStyle extends WebViewStyle {
+    borderBottomWidth?: DimensionValue | undefined;
+    borderEndWidth?: DimensionValue | undefined;
+    borderLeftWidth?: DimensionValue | undefined;
+    borderRightWidth?: DimensionValue | undefined;
+    borderStartWidth?: DimensionValue | undefined;
+    borderTopWidth?: DimensionValue | undefined;
+    borderWidth?: DimensionValue | undefined;
+    bottom?: DimensionValue | undefined;
+    boxSizing?: 'border-box' | 'content-box' | 'padding-box' | undefined;
+    cursor?: CursorValue | undefined;
+    display?: string | undefined;
+    end?: DimensionValue | undefined;
+    height?: DimensionValue | undefined;
+    inset?: DimensionValue | undefined;
+    insetBlock?: DimensionValue | undefined;
+    insetBlockEnd?: DimensionValue | undefined;
+    insetBlockStart?: DimensionValue | undefined;
+    insetInline?: DimensionValue | undefined;
+    insetInlineEnd?: DimensionValue | undefined;
+    insetInlineStart?: DimensionValue | undefined;
+    left?: DimensionValue | undefined;
+    margin?: DimensionValue | undefined;
+    marginBlock?: DimensionValue | undefined;
+    marginBlockEnd?: DimensionValue | undefined;
+    marginBlockStart?: DimensionValue | undefined;
+    marginBottom?: DimensionValue | undefined;
+    marginEnd?: DimensionValue | undefined;
+    marginHorizontal?: DimensionValue | undefined;
+    marginInline?: DimensionValue | undefined;
+    marginInlineEnd?: DimensionValue | undefined;
+    marginInlineStart?: DimensionValue | undefined;
+    marginLeft?: DimensionValue | undefined;
+    marginRight?: DimensionValue | undefined;
+    marginStart?: DimensionValue | undefined;
+    marginTop?: DimensionValue | undefined;
+    marginVertical?: DimensionValue | undefined;
+    maxHeight?: DimensionValue | undefined;
+    maxWidth?: DimensionValue | undefined;
+    minHeight?: DimensionValue | undefined;
+    minWidth?: DimensionValue | undefined;
+    outlineOffset?: number | string | undefined;
+    outlineStyle?: string | undefined;
+    outlineWidth?: number | string | undefined;
+    overflow?: OverflowValue | undefined;
+    padding?: DimensionValue | undefined;
+    paddingBlock?: DimensionValue | undefined;
+    paddingBlockEnd?: DimensionValue | undefined;
+    paddingBlockStart?: DimensionValue | undefined;
+    paddingBottom?: DimensionValue | undefined;
+    paddingEnd?: DimensionValue | undefined;
+    paddingHorizontal?: DimensionValue | undefined;
+    paddingInline?: DimensionValue | undefined;
+    paddingInlineEnd?: DimensionValue | undefined;
+    paddingInlineStart?: DimensionValue | undefined;
+    paddingLeft?: DimensionValue | undefined;
+    paddingRight?: DimensionValue | undefined;
+    paddingStart?: DimensionValue | undefined;
+    paddingTop?: DimensionValue | undefined;
+    paddingVertical?: DimensionValue | undefined;
+    position?:
+      | 'absolute'
+      | 'fixed'
+      | 'relative'
+      | 'static'
+      | 'sticky'
+      | undefined;
+    right?: DimensionValue | undefined;
+    start?: DimensionValue | undefined;
+    top?: DimensionValue | undefined;
+    userSelect?: 'all' | 'auto' | 'contain' | 'none' | 'text' | undefined;
+    width?: DimensionValue | undefined;
+  }
+
+  interface ImageStyle extends WebViewStyle {
     borderBottomWidth?: DimensionValue | undefined;
     borderEndWidth?: DimensionValue | undefined;
     borderLeftWidth?: DimensionValue | undefined;
@@ -579,80 +699,6 @@ declare module 'react-native' {
       | undefined;
     top?: DimensionValue | undefined;
     verticalAlign?: string | undefined;
-    width?: DimensionValue | undefined;
-  }
-
-  interface ImageStyle extends WebViewStyle {
-    borderBottomWidth?: DimensionValue | undefined;
-    borderEndWidth?: DimensionValue | undefined;
-    borderLeftWidth?: DimensionValue | undefined;
-    borderRightWidth?: DimensionValue | undefined;
-    borderStartWidth?: DimensionValue | undefined;
-    borderTopWidth?: DimensionValue | undefined;
-    borderWidth?: DimensionValue | undefined;
-    bottom?: DimensionValue | undefined;
-    boxSizing?: 'border-box' | 'content-box' | 'padding-box' | undefined;
-    cursor?: CursorValue | undefined;
-    display?: string | undefined;
-    end?: DimensionValue | undefined;
-    height?: DimensionValue | undefined;
-    inset?: DimensionValue | undefined;
-    insetBlock?: DimensionValue | undefined;
-    insetBlockEnd?: DimensionValue | undefined;
-    insetBlockStart?: DimensionValue | undefined;
-    insetInline?: DimensionValue | undefined;
-    insetInlineEnd?: DimensionValue | undefined;
-    insetInlineStart?: DimensionValue | undefined;
-    left?: DimensionValue | undefined;
-    margin?: DimensionValue | undefined;
-    marginBlock?: DimensionValue | undefined;
-    marginBlockEnd?: DimensionValue | undefined;
-    marginBlockStart?: DimensionValue | undefined;
-    marginBottom?: DimensionValue | undefined;
-    marginEnd?: DimensionValue | undefined;
-    marginHorizontal?: DimensionValue | undefined;
-    marginInline?: DimensionValue | undefined;
-    marginInlineEnd?: DimensionValue | undefined;
-    marginInlineStart?: DimensionValue | undefined;
-    marginLeft?: DimensionValue | undefined;
-    marginRight?: DimensionValue | undefined;
-    marginStart?: DimensionValue | undefined;
-    marginTop?: DimensionValue | undefined;
-    marginVertical?: DimensionValue | undefined;
-    maxHeight?: DimensionValue | undefined;
-    maxWidth?: DimensionValue | undefined;
-    minHeight?: DimensionValue | undefined;
-    minWidth?: DimensionValue | undefined;
-    outlineOffset?: number | string | undefined;
-    outlineStyle?: string | undefined;
-    outlineWidth?: number | string | undefined;
-    overflow?: OverflowValue | undefined;
-    padding?: DimensionValue | undefined;
-    paddingBlock?: DimensionValue | undefined;
-    paddingBlockEnd?: DimensionValue | undefined;
-    paddingBlockStart?: DimensionValue | undefined;
-    paddingBottom?: DimensionValue | undefined;
-    paddingEnd?: DimensionValue | undefined;
-    paddingHorizontal?: DimensionValue | undefined;
-    paddingInline?: DimensionValue | undefined;
-    paddingInlineEnd?: DimensionValue | undefined;
-    paddingInlineStart?: DimensionValue | undefined;
-    paddingLeft?: DimensionValue | undefined;
-    paddingRight?: DimensionValue | undefined;
-    paddingStart?: DimensionValue | undefined;
-    paddingTop?: DimensionValue | undefined;
-    paddingVertical?: DimensionValue | undefined;
-    position?:
-      | 'absolute'
-      | 'fixed'
-      | 'relative'
-      | 'static'
-      | 'sticky'
-      | undefined;
-    right?: DimensionValue | undefined;
-    start?: DimensionValue | undefined;
-    top?: DimensionValue | undefined;
-    userSelect?: 'all' | 'auto' | 'contain' | 'none' | 'text' | undefined;
     width?: DimensionValue | undefined;
   }
 }
