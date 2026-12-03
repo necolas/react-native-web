@@ -18,7 +18,7 @@
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "module-map": "node ./scripts/createModuleMap.js --write",
-    "release": "node ./scripts/releasePackages.js",
+    "release": "node ./scripts/releasePackages.ts",
     "release:benchmarks": "git checkout gh-pages && rm -rf ./docs/benchmarks && mv packages/benchmarks/dist ./docs/benchmarks && git add -A && git commit -m \"Deploy benchmarks\" && git push origin gh-pages && git checkout -",
     "release:react-native-web-docs": "git checkout gh-pages && rm -rf ./docs && mv packages/react-native-web-docs/dist ./docs && git add ./docs && git commit -m \"Deploy documentation\" && git push origin gh-pages && git checkout -",
     "prepare": "husky",

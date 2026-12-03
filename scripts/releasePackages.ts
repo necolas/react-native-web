@@ -8,6 +8,21 @@ import { createInterface } from 'node:readline/promises';
 
 import packageJson from '../package.json' with { type: 'json' };
 
+type Dependencies = Record<string, string>;
+
+type PackageJson = {
+  name: string;
+  version: string;
+  private?: boolean;
+  dependencies?: Dependencies;
+  devDependencies?: Dependencies;
+};
+
+type InputOptions = {
+  hidden?: boolean;
+  validate?: (value: string) => string | undefined;
+};
+
 try {
   execSync('npm whoami', { stdio: 'ignore' });
 } catch {
@@ -21,27 +36,30 @@ if (execSync('git status --porcelain', { encoding: 'utf-8' }).trim() !== '') {
 }
 
 // Collect 'react-native-web' workspaces and package manifests
-const workspacePaths = packageJson.workspaces.reduce((acc, workspace) => {
-  const resolvedPaths = fs.globSync(workspace);
+const workspacePaths = packageJson.workspaces.reduce<string[]>(
+  (acc, workspace) => {
+    const resolvedPaths = fs.globSync(workspace);
 
-  // Remove duplicates and unrelated packages
-  for (const resolvedPath of resolvedPaths) {
-    if (
-      resolvedPath.includes('react-native-web') &&
-      !acc.includes(resolvedPath)
-    ) {
-      acc.push(resolvedPath);
+    // Remove duplicates and unrelated packages
+    for (const resolvedPath of resolvedPaths) {
+      if (
+        !acc.includes(resolvedPath) &&
+        resolvedPath.includes('react-native-web')
+      ) {
+        acc.push(resolvedPath);
+      }
     }
-  }
 
-  return acc;
-}, []);
+    return acc;
+  },
+  []
+);
 
 const workspaces = workspacePaths.map((dir) => {
   const directory = path.resolve(dir);
   const packageJsonPath = path.join(directory, 'package.json');
 
-  const packageJson = JSON.parse(
+  const packageJson: PackageJson = JSON.parse(
     fs.readFileSync(packageJsonPath, { encoding: 'utf-8' })
   );
 
@@ -50,7 +68,12 @@ const workspaces = workspacePaths.map((dir) => {
 
 const currentVersion = workspaces.find(
   ({ packageJson }) => packageJson.name === 'react-native-web'
-).packageJson.version;
+)?.packageJson.version;
+
+if (currentVersion == null) {
+  console.error('Could not find the current react-native-web version.');
+  process.exit(1);
+}
 
 const releaseTypes = {
   canary: {
@@ -68,35 +91,124 @@ const releaseTypes = {
   }
 };
 
-function createPrompt() {
-  const input = async (message, { validate } = {}) => {
+const readLine = async (message: string, hidden: boolean): Promise<string> => {
+  if (!hidden) {
     // One interface per question: an open interface keeps the terminal in raw
     // mode, and Ctrl+C then can't stop the commands run between questions
     const readline = createInterface({ input: stdin, output: stdout });
-    let answer;
 
     try {
-      answer = (await readline.question(`${message} `)).trim();
+      return await readline.question(`${message} `);
     } finally {
       readline.close();
     }
+  }
 
+  // Shows a * for each typed character
+  return new Promise((resolve, reject) => {
+    let value = '';
+
+    const end = () => {
+      stdin.off('data', onData);
+      stdin.setRawMode(false);
+      stdin.pause();
+    };
+
+    const onData = (chunk: string) => {
+      // oxlint-disable-next-line no-control-regex - removes escape sequences, like the arrow keys
+      for (const char of chunk.replace(/\u001b\[[\d;]*[A-Za-z~]/g, '')) {
+        if (char >= ' ' && char !== '\u007f') {
+          value += char;
+          stdout.write('*');
+        } else if (char === '\r' || char === '\n') {
+          end();
+          stdout.write('\n');
+          resolve(value);
+        } else if (char === '\u0003') {
+          end();
+          reject(new DOMException('Aborted with Ctrl+C', 'AbortError'));
+        } else if (char === '\u007f' || char === '\b') {
+          if (value !== '') {
+            value = value.slice(0, -1);
+            stdout.write('\b \b');
+          }
+        }
+      }
+    };
+
+    stdout.write(`${message} `);
+
+    stdin.setRawMode(true);
+    stdin.setEncoding('utf-8');
+    stdin.resume();
+    stdin.on('data', onData);
+  });
+};
+
+// const input = async (
+//   message: string,
+//   { hidden = false, validate }: InputOptions = {}
+// ): Promise<string> => {
+//   const answer = (await readLine(message, hidden)).trim();
+//   const error = validate?.(answer);
+
+//   if (error != null) {
+//     console.error(error);
+//     return input(message, { hidden, validate });
+//   }
+
+//   return answer;
+// };
+
+// const select = async <T extends string>(
+//   message: string,
+//   choices: { label: string; value: T }[]
+// ): Promise<T> => {
+//   for (const [index, { label }] of choices.entries()) {
+//     console.log(`${index + 1}. ${label}`);
+//   }
+
+//   const answer = await input(`${message} [1-${choices.length}]:`, {
+//     validate: (value) => {
+//       if (choices[Number(value) - 1] == null) {
+//         return 'Invalid choice.';
+//       }
+//     }
+//   });
+
+//   return choices[Number(answer) - 1].value;
+// };
+
+// const confirm = async (message: string): Promise<boolean> => {
+//   const answer = await input(`${message} [y/N]`);
+//   return answer.toLowerCase() === 'y';
+// };
+
+const prompt = {
+  input: async (
+    message: string,
+    { hidden = false, validate }: InputOptions = {}
+  ): Promise<string> => {
+    const answer = (await readLine(message, hidden)).trim();
     const error = validate?.(answer);
 
     if (error != null) {
       console.error(error);
-      return input(message, { validate });
+      return prompt.input(message, { hidden, validate });
     }
 
     return answer;
-  };
+  },
 
-  const select = async (message, choices) => {
+  select: async <T extends string>(
+    message: string,
+    choices: { label: string; value: T }[]
+  ): Promise<T> => {
     for (const [index, { label }] of choices.entries()) {
       console.log(`${index + 1}. ${label}`);
     }
 
-    const answer = await input(`${message} [1-${choices.length}]:`, {
+    const answer = await prompt.input(`${message} [1-${choices.length}]:`, {
       validate: (value) => {
         if (choices[Number(value) - 1] == null) {
           return 'Invalid choice.';
@@ -105,19 +217,15 @@ function createPrompt() {
     });
 
     return choices[Number(answer) - 1].value;
-  };
+  },
 
-  const confirm = async (message) => {
-    const answer = await input(`${message} [y/N]`);
+  confirm: async (message: string): Promise<boolean> => {
+    const answer = await prompt.input(`${message} [y/N]`);
     return answer.toLowerCase() === 'y';
-  };
+  }
+};
 
-  return { input, select, confirm };
-}
-
-async function main() {
-  const prompt = createPrompt();
-
+const main = async () => {
   console.log(`Current version: ${currentVersion}`);
 
   const type = await prompt.select('Release type', [
@@ -126,12 +234,12 @@ async function main() {
     { value: 'stable', label: 'stable (npm tag: latest)' }
   ]);
 
-  const { distTag, example, pattern } = releaseTypes[type];
-  let version;
+  const { distTag } = releaseTypes[type];
+  let version: string;
 
   if (type === 'canary') {
     // 0.89.0 -> 0.90.0, 0.89.0-rc.0 -> 0.90.0
-    const [, major, minor] = currentVersion.match(/^(\d+)\.(\d+)\./);
+    const [, major, minor] = currentVersion.match(/^(\d+)\.(\d+)\./) ?? [];
     const base = `${major}.${Number(minor) + 1}.0`;
     const date = new Date().toISOString().slice(0, 10).replaceAll('-', '');
 
@@ -141,6 +249,8 @@ async function main() {
 
     version = `${base}-canary-${date}-${sha}`;
   } else {
+    const { example, pattern } = releaseTypes[type];
+
     version = await prompt.input('Version:', {
       validate: (value) => {
         if (!pattern.test(value)) {
@@ -168,7 +278,7 @@ async function main() {
     ({ packageJson }) => !packageJson.private
   );
 
-  const publishedNames = [];
+  const publishedNames: string[] = [];
 
   // Ctrl+C still stops the running command, which makes execSync throw, so
   // the finally block can restore the files
@@ -197,6 +307,7 @@ async function main() {
     execSync('npm install');
 
     const oneTimeCode = await prompt.input('npm one-time password:', {
+      hidden: true,
       validate: (value) => {
         if (value === '') {
           return 'The one-time password is required.';
@@ -245,6 +356,16 @@ async function main() {
     execSync('npm run release:react-native-web-docs', { stdio: 'inherit' });
     execSync('npm run release:benchmarks', { stdio: 'inherit' });
   }
-}
+};
 
-await main();
+try {
+  await main();
+} catch (error) {
+  // Ctrl+C at a prompt
+  if (error instanceof Error && error.name === 'AbortError') {
+    console.log('\nAborted.');
+    process.exit(0);
+  }
+
+  throw error;
+}
