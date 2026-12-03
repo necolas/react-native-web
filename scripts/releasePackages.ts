@@ -6,16 +6,10 @@ import path from 'node:path';
 import { stdin, stdout } from 'node:process';
 import { createInterface } from 'node:readline/promises';
 
-import packageJson from '../package.json' with { type: 'json' };
-
-type Dependencies = Record<string, string>;
-
 type PackageJson = {
   name: string;
-  version: string;
   private?: boolean;
-  dependencies?: Dependencies;
-  devDependencies?: Dependencies;
+  version: string;
 };
 
 type InputOptions = {
@@ -24,9 +18,9 @@ type InputOptions = {
 };
 
 try {
-  execSync('npm whoami', { stdio: 'ignore' });
+  execSync('pnpm whoami', { stdio: 'ignore' });
 } catch {
-  console.error('You must be logged in to npm. Run `npm login` first.');
+  console.error('You must be logged in to npm. Run `pnpm login` first.');
   process.exit(1);
 }
 
@@ -35,25 +29,10 @@ if (execSync('git status --porcelain', { encoding: 'utf-8' }).trim() !== '') {
   process.exit(1);
 }
 
-// Collect 'react-native-web' workspaces and package manifests
-const workspacePaths = packageJson.workspaces.reduce<string[]>(
-  (acc, workspace) => {
-    const resolvedPaths = fs.globSync(workspace);
-
-    // Remove duplicates and unrelated packages
-    for (const resolvedPath of resolvedPaths) {
-      if (
-        !acc.includes(resolvedPath) &&
-        resolvedPath.includes('react-native-web')
-      ) {
-        acc.push(resolvedPath);
-      }
-    }
-
-    return acc;
-  },
-  []
-);
+// Collect 'react-native-web' workspaces (see pnpm-workspace.yaml)
+const workspacePaths = fs
+  .globSync('packages/*')
+  .filter((dir) => dir.includes('react-native-web'));
 
 const workspaces = workspacePaths.map((dir) => {
   const directory = path.resolve(dir);
@@ -145,45 +124,6 @@ const readLine = async (message: string, hidden: boolean): Promise<string> => {
   });
 };
 
-// const input = async (
-//   message: string,
-//   { hidden = false, validate }: InputOptions = {}
-// ): Promise<string> => {
-//   const answer = (await readLine(message, hidden)).trim();
-//   const error = validate?.(answer);
-
-//   if (error != null) {
-//     console.error(error);
-//     return input(message, { hidden, validate });
-//   }
-
-//   return answer;
-// };
-
-// const select = async <T extends string>(
-//   message: string,
-//   choices: { label: string; value: T }[]
-// ): Promise<T> => {
-//   for (const [index, { label }] of choices.entries()) {
-//     console.log(`${index + 1}. ${label}`);
-//   }
-
-//   const answer = await input(`${message} [1-${choices.length}]:`, {
-//     validate: (value) => {
-//       if (choices[Number(value) - 1] == null) {
-//         return 'Invalid choice.';
-//       }
-//     }
-//   });
-
-//   return choices[Number(answer) - 1].value;
-// };
-
-// const confirm = async (message: string): Promise<boolean> => {
-//   const answer = await input(`${message} [y/N]`);
-//   return answer.toLowerCase() === 'y';
-// };
-
 const prompt = {
   input: async (
     message: string,
@@ -269,10 +209,7 @@ const main = async () => {
     process.exit(0);
   }
 
-  execSync('npm run test', { stdio: 'inherit' });
-  execSync('npm run build', { stdio: 'inherit' });
-
-  const workspaceNames = workspaces.map(({ packageJson }) => packageJson.name);
+  execSync('pnpm test', { stdio: 'inherit' });
 
   const publicWorkspaces = workspaces.filter(
     ({ packageJson }) => !packageJson.private
@@ -285,18 +222,9 @@ const main = async () => {
   process.on('SIGINT', () => {});
 
   try {
-    // Update each package version and its dependencies
+    // Workspace dependencies use 'workspace:*', so only the versions change
     for (const { packageJson, packageJsonPath } of workspaces) {
       packageJson.version = version;
-
-      for (const name of workspaceNames) {
-        if (packageJson.dependencies && packageJson.dependencies[name]) {
-          packageJson.dependencies[name] = version;
-        }
-        if (packageJson.devDependencies && packageJson.devDependencies[name]) {
-          packageJson.devDependencies[name] = version;
-        }
-      }
 
       fs.writeFileSync(
         packageJsonPath,
@@ -304,7 +232,8 @@ const main = async () => {
       );
     }
 
-    execSync('npm install');
+    // The docs show the package version, so build after the version change
+    execSync('pnpm build', { stdio: 'inherit' });
 
     const oneTimeCode = await prompt.input('npm one-time password:', {
       hidden: true,
@@ -317,7 +246,7 @@ const main = async () => {
 
     for (const { directory, packageJson } of publicWorkspaces) {
       execSync(
-        `cd ${directory} && npm publish --tag ${distTag} --otp ${oneTimeCode}`
+        `cd ${directory} && pnpm publish --tag ${distTag} --otp ${oneTimeCode} --no-git-checks`
       );
 
       publishedNames.push(packageJson.name);
@@ -336,10 +265,10 @@ const main = async () => {
     // Once a package is on npm, keep the version changes
     if (type === 'canary' || publishedNames.length === 0) {
       const paths = workspaces.map(({ packageJsonPath }) => packageJsonPath);
-      execSync(`git checkout -- package-lock.json ${paths.join(' ')}`);
+      execSync(`git checkout -- ${paths.join(' ')}`);
     } else if (missingNames.length > 0) {
       console.error(
-        `The version changes are kept. Publish the missing packages with \`npm publish --tag ${distTag}\`, then commit and tag ${version}.`
+        `The version changes are kept. Publish the missing packages with \`pnpm publish --tag ${distTag} --no-git-checks\`, then commit and tag ${version}.`
       );
     }
   }
@@ -353,8 +282,8 @@ const main = async () => {
   }
 
   if (type === 'stable') {
-    execSync('npm run release:react-native-web-docs', { stdio: 'inherit' });
-    execSync('npm run release:benchmarks', { stdio: 'inherit' });
+    execSync('pnpm release:react-native-web-docs', { stdio: 'inherit' });
+    execSync('pnpm release:benchmarks', { stdio: 'inherit' });
   }
 };
 

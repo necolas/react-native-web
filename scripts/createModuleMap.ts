@@ -8,9 +8,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const isDirectory = (source) => fs.lstatSync(source).isDirectory();
+const isDirectory = (source: string) => fs.lstatSync(source).isDirectory();
 
-const getDirectories = (source) =>
+const getDirectories = (source: string) =>
   fs.readdirSync(source).filter((name) => isDirectory(path.join(source, name)));
 
 const packagesDir = path.join(import.meta.dirname, '../packages/');
@@ -46,6 +46,6 @@ if (process.argv.includes('--write')) {
     `${path.relative(process.cwd(), moduleMapOutfile)} is not up to date.`
   );
 
-  console.error('Run `npm run module-map` and stage the changes.');
+  console.error('Run `pnpm module-map` and stage the changes.');
   process.exit(1);
 }

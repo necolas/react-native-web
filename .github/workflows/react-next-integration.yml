@@ -1,0 +1,23 @@
+name: react@next integration
+
+on:
+  schedule:
+    # Run every Monday at 12:00 (see https://crontab.guru)
+    - cron: '0 12 * * 1'
+
+jobs:
+  react-next-integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: 'pnpm'
+      - run: pnpm install --no-frozen-lockfile
+        env:
+          # Use react@next and react-dom@next in every package
+          pnpm_config_overrides: '{"react":"next","react-dom":"next"}'
+      # Run the unit tests
+      - run: pnpm unit

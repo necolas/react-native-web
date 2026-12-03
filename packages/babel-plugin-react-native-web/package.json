@@ -17,7 +17,7 @@
     "registry": "https://registry.npmjs.org/"
   },
   "devDependencies": {
-    "@babel/core": "^7.29.16",
+    "@babel/core": "catalog:",
     "babel-plugin-tester": "^12.0.0"
   }
 }

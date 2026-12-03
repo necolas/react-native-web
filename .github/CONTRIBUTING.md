@@ -14,10 +14,10 @@ Fork, then clone the repo:
 git clone https://github.com/your-username/react-native-web.git
 ```
 
-Install dependencies (requires Node.js >= 22.0):
+Install dependencies (requires Node.js >= 22.18.0 and [pnpm](https://pnpm.io)):
 
 ```
-npm install
+pnpm install
 ```
 
 ## Build
@@ -25,19 +25,19 @@ npm install
 Build a specific package:
 
 ```
-npm run build -w <package-name>
+pnpm --filter <package-name> build
 ```
 
 For example, this will build `react-native-web`:
 
 ```
-npm run build -w react-native-web
+pnpm --filter react-native-web build
 ```
 
 Build all packages that can be built:
 
 ```
-npm run build
+pnpm build
 ```
 
 ## Develop
@@ -45,19 +45,19 @@ npm run build
 Develop a specific package:
 
 ```
-npm run dev -w <package-name>
+pnpm --filter <package-name> dev
 ```
 
 For example, this command will watch and rebuild the `react-native-web` package:
 
 ```
-npm run dev -w react-native-web
+pnpm --filter react-native-web dev
 ```
 
-And this command will watch and rebuild the `react-native-web-examples` package:
+And this command will watch and rebuild `react-native-web`, and run the `react-native-web-examples` app:
 
 ```
-npm run dev -w react-native-web-examples
+pnpm --filter react-native-web-examples dev
 ```
 
 ## Test
@@ -65,25 +65,25 @@ npm run dev -w react-native-web-examples
 Run the monorepo linter:
 
 ```
-npm run lint
+pnpm lint
 ```
 
 Run the monorepo type checker:
 
 ```
-npm run typecheck
+pnpm typecheck
 ```
 
 Run the monorepo unit tests:
 
 ```
-npm run unit
+pnpm unit
 ```
 
 Run all the automated tests:
 
 ```
-npm run test
+pnpm test
 ```
 
 ## New Features
@@ -97,7 +97,7 @@ Please open an issue with a proposal for a new feature or refactoring before sta
 1. Fork the repository and create your branch from `master`.
 2. If you've added code that should be tested, add tests!
 3. If you've changed APIs, update the documentation.
-4. Ensure the tests pass (`npm run test`).
+4. Ensure the tests pass (`pnpm test`).
 
 You should see a pre-commit hook run before each commit.
 
@@ -114,5 +114,5 @@ Thank you for contributing!
 To publish a canary, a release candidate, or a final version:
 
 ```
-npm run release
+pnpm release
 ```

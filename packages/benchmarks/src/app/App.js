@@ -111,7 +111,6 @@ export default class App extends Component {
                     benchmarkName={r.benchmarkName}
                     key={r.id}
                     libraryName={r.libraryName}
-                    libraryVersion={r.libraryVersion}
                     mean={r.mean}
                     meanLayout={r.meanLayout}
                     meanScripting={r.meanScripting}
@@ -210,9 +209,7 @@ export default class App extends Component {
               ...results,
               id: `${benchmarkName}-${libraryName}-${state.results.length}`,
               benchmarkName,
-              libraryName,
-              libraryVersion:
-                this.props.tests[benchmarkName][libraryName].version
+              libraryName
             }
           ]),
           status: 'complete'

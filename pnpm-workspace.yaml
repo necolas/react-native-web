@@ -1,0 +1,12 @@
+allowBuilds:
+  core-js: false
+
+catalog:
+  '@babel/core': ^7.29.16
+  del-cli: ^8.0.1
+  react: ^19.3.1
+  react-dom: ^19.3.1
+  styleq: ^0.2.1
+
+packages:
+  - 'packages/*'

@@ -18,8 +18,7 @@ class ReportCard extends PureComponent {
       mean,
       meanLayout,
       meanScripting,
-      stdDev,
-      libraryVersion
+      stdDev
     } = this.props;
 
     const sampleCountText = sampleCount != null ? `(${sampleCount})` : '';
@@ -28,7 +27,7 @@ class ReportCard extends PureComponent {
       <View style={styles.root}>
         <View style={styles.left}>
           <Text numberOfLines={1} style={styles.bold}>
-            {`${libraryName}${libraryVersion ? '@' + libraryVersion : ''}`}
+            {libraryName}
           </Text>
           <Text numberOfLines={1}>
             {benchmarkName} {sampleCountText}
