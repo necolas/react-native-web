@@ -9,6 +9,7 @@ on:
 
 jobs:
   tests:
+    name: ${{ matrix.task }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
