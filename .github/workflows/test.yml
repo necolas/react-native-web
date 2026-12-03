@@ -1,4 +1,4 @@
-name: tests
+name: test
 
 on:
   push:
@@ -8,7 +8,7 @@ on:
     types: [opened, synchronize, reopened]
 
 jobs:
-  tests:
+  test:
     name: ${{ matrix.task }}
     runs-on: ubuntu-latest
     strategy:

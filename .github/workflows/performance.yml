@@ -1,10 +1,9 @@
-name: compressed-size
+name: performance
 
 on: [pull_request]
 
 jobs:
   compressed-size:
-    name: report
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
