@@ -132,6 +132,19 @@ const isActiveSignal = (signal: TouchState) =>
 
 const isButtonRole = (element: Element) => getElementRole(element) === 'button';
 
+// Roles whose keyboard interaction in the WAI-ARIA Authoring Practices has
+// Space activate them, as it does a button
+const SPACE_ACTIVATED_ROLES = new Set([
+  'button',
+  'checkbox',
+  'radio',
+  'switch',
+  'tab'
+]);
+
+const isSpaceActivatedRole = (element: Element) =>
+  SPACE_ACTIVATED_ROLES.has(getElementRole(element) ?? '');
+
 const isPressStartSignal = (signal: TouchState) =>
   signal === RESPONDER_INACTIVE_PRESS_START ||
   signal === RESPONDER_ACTIVE_PRESS_START ||
@@ -150,7 +163,7 @@ const isValidKeyPress = (event: {
   };
   const isSpacebar = key === ' ';
   const isButtonish =
-    getElementType(target) === 'button' || isButtonRole(target);
+    getElementType(target) === 'button' || isSpaceActivatedRole(target);
   return key === 'Enter' || (isSpacebar && isButtonish);
 };
 
@@ -379,11 +392,9 @@ export default class PressResponder {
             document.addEventListener('keyup', keyupHandler);
           }
           const isSpacebarKey = key === ' ';
-          const role = getElementRole(target);
-          const isButtonLikeRole = role === 'button' || role === 'menuitem';
           if (
             isSpacebarKey &&
-            isButtonLikeRole &&
+            isSpaceActivatedRole(target) &&
             getElementType(target) !== 'button'
           ) {
             // Prevent spacebar scrolling the window if using non-native button

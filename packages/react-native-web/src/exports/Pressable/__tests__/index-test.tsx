@@ -366,6 +366,50 @@ describe('components/Pressable', () => {
 
       expect(onPress).not.toHaveBeenCalled();
     });
+
+    test.each(['checkbox', 'radio', 'switch', 'tab'])(
+      'trigger press on Space when role is "%s"',
+      (role) => {
+        const onPress = vi.fn();
+        const preventDefault = vi.fn();
+        const ref = createRef<HostNode>();
+
+        act(() => {
+          render(<Pressable onPress={onPress} ref={ref} role={role} />);
+        });
+
+        const target = createEventTarget(ref.current);
+
+        act(() => {
+          target.keydown({ key: ' ', preventDefault });
+          target.keyup({ key: ' ' });
+          vi.runAllTimers();
+        });
+
+        // Space would otherwise scroll the page
+        expect(preventDefault).toHaveBeenCalled();
+        expect(onPress).toHaveBeenCalledOnce();
+      }
+    );
+
+    test('ignore Space when role is "link"', () => {
+      const onPress = vi.fn();
+      const ref = createRef<HostNode>();
+
+      act(() => {
+        render(<Pressable onPress={onPress} ref={ref} role="link" />);
+      });
+
+      const target = createEventTarget(ref.current);
+
+      act(() => {
+        target.keydown({ key: ' ' });
+        target.keyup({ key: ' ' });
+        vi.runAllTimers();
+      });
+
+      expect(onPress).not.toHaveBeenCalled();
+    });
   });
 
   test('press interaction as button (keyboard)', () => {
