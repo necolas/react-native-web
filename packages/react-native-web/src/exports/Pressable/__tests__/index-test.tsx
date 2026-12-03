@@ -11,6 +11,7 @@ import { Profiler, createRef, useState } from 'react';
 
 import Pressable from '../';
 import type { HostNode } from '../../../types';
+import Switch from '../../Switch';
 import TextInput from '../../TextInput';
 
 describe('components/Pressable', () => {
@@ -364,6 +365,57 @@ describe('components/Pressable', () => {
         vi.runAllTimers();
       });
 
+      expect(onPress).not.toHaveBeenCalled();
+    });
+
+    test.each(['checkbox', 'radio', 'switch', 'tab'] as const)(
+      'trigger press with Space when role is "%s"',
+      (role) => {
+        const onPress = vi.fn();
+        const preventDefault = vi.fn();
+        const ref = createRef<HostNode>();
+
+        act(() => {
+          render(<Pressable onPress={onPress} ref={ref} role={role} />);
+        });
+
+        const target = createEventTarget(ref.current);
+
+        act(() => {
+          target.keydown({ key: ' ', preventDefault });
+          target.keyup({ key: ' ' });
+          vi.runAllTimers();
+        });
+
+        expect(onPress).toHaveBeenCalledOnce();
+        expect(preventDefault).toHaveBeenCalledOnce();
+      }
+    );
+
+    test('ignore Space from a nested Switch', () => {
+      const onPress = vi.fn();
+      const onPressIn = vi.fn();
+      const preventDefault = vi.fn();
+      const ref = createRef<HostNode>();
+
+      act(() => {
+        render(
+          <Pressable onPress={onPress} onPressIn={onPressIn}>
+            <Switch ref={ref} />
+          </Pressable>
+        );
+      });
+
+      const target = createEventTarget(ref.current);
+
+      act(() => {
+        target.keydown({ key: ' ', preventDefault });
+        target.keyup({ key: ' ' });
+        vi.runAllTimers();
+      });
+
+      expect(preventDefault).not.toHaveBeenCalled();
+      expect(onPressIn).not.toHaveBeenCalled();
       expect(onPress).not.toHaveBeenCalled();
     });
   });
