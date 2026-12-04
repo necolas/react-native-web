@@ -8,5 +8,8 @@ catalog:
   react-dom: ^19.3.1
   styleq: ^0.2.1
 
+minimumReleaseAgeExclude:
+  - react-native@0.89.0-rc.5
+
 packages:
   - 'packages/*'

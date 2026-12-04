@@ -46,7 +46,7 @@
     "build": "tsdown"
   },
   "dependencies": {
-    "@react-native/normalize-colors": "^0.88.1",
+    "@react-native/normalize-colors": "^0.89.0-rc.5",
     "invariant": "^2.2.4",
     "memoize-one": "^6.0.0",
     "nullthrows": "^1.1.1",
@@ -60,7 +60,7 @@
     "del-cli": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "react-native": "0.88.1",
+    "react-native": "0.89.0-rc.5",
     "tsdown": "^0.23.7"
   },
   "peerDependencies": {
