@@ -1,7 +1,8 @@
+.DS_Store
 .next
 .vitest
-.DS_Store
 build
 coverage
 dist
 node_modules
+next-env.d.ts

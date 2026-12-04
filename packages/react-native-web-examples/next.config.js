@@ -4,7 +4,7 @@ import path from 'node:path';
 const basePath = process.env.BASE_PATH ?? '';
 
 const pages = fs
-  .readdirSync(path.resolve(import.meta.dirname, 'pages'), {
+  .readdirSync(path.resolve(import.meta.dirname, 'src/pages'), {
     withFileTypes: true
   })
   .filter((dirent) => dirent.isDirectory())
@@ -17,7 +17,8 @@ export default {
   trailingSlash: true,
   typescript: {
     // `pnpm typecheck` checks the types
-    ignoreBuildErrors: true
+    ignoreBuildErrors: true,
+    tsconfigPath: '../../tsconfig.app.json'
   },
   env: {
     basePath,

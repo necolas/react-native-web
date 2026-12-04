@@ -409,6 +409,16 @@ importers:
       react-native-web:
         specifier: workspace:*
         version: link:../react-native-web
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.3
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.3)
+      react-native:
+        specifier: 'catalog:'
+        version: 0.89.0-rc.5(@babel/core@7.29.17(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1)
 
 packages:
 

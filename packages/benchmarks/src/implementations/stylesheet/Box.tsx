@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native-web';
+import { StyleSheet } from 'react-native';
 
 import type { BoxProps } from '../../impl';
 import View from './View';
