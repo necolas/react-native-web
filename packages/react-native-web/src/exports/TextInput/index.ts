@@ -429,7 +429,7 @@ const TextInput = (
       const end = node.value.length;
       node.setSelectionRange(end, end);
     }
-    // oxlint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps
   }, []);
 
   const component = multiline ? 'textarea' : 'input';

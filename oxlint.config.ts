@@ -70,6 +70,8 @@ export default defineConfig({
     'promise/param-names': 'error',
 
     // react
+    'react/exhaustive-deps': 'warn',
+    'react/exhaustive-effect-dependencies': 'off',
     'react/globals': 'off',
     'react/iframe-missing-sandbox': 'off',
     'react/immutability': 'off',
@@ -80,12 +82,9 @@ export default defineConfig({
     'react/prefer-es6-class': 'error',
     'react/react-in-jsx-scope': 'off',
     'react/refs': 'off',
+    'react/rules-of-hooks': 'error',
     'react/self-closing-comp': 'error',
     'react/set-state-in-effect': 'off',
-
-    // react-hooks
-    'react/rules-of-hooks': 'error',
-    'react/exhaustive-deps': 'warn',
 
     // typescript
     'typescript/consistent-type-imports': 'error',

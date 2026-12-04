@@ -54,7 +54,12 @@
     "styleq": "catalog:"
   },
   "devDependencies": {
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
     "del-cli": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
     "react-native": "0.88.1",
     "tsdown": "^0.23.7"
   },
