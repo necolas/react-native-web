@@ -8,6 +8,9 @@ on:
 jobs:
   react-next:
     runs-on: ubuntu-latest
+    env:
+      # Use react@next and react-dom@next in every package
+      pnpm_config_overrides: '{"react":"next","react-dom":"next"}'
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -16,8 +19,5 @@ jobs:
           node-version: 24
           cache: 'pnpm'
       - run: pnpm install --no-frozen-lockfile
-        env:
-          # Use react@next and react-dom@next in every package
-          pnpm_config_overrides: '{"react":"next","react-dom":"next"}'
       # Run the unit tests
       - run: pnpm unit
