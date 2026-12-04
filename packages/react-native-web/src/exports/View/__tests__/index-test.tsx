@@ -5,8 +5,8 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { act, render, type RenderResult } from '@testing-library/react';
-import { createEventTarget } from 'dom-event-testing-library';
+import { render } from '@testing-library/react';
+import { domEvent } from 'dom-event-testing-library';
 import { createRef } from 'react';
 
 import View from '../';
@@ -187,15 +187,9 @@ describe('components/View', () => {
     test('is called', () => {
       const onBlur = vi.fn();
       const ref = createRef<HostNode>();
-      act(() => {
-        render(<View onBlur={onBlur} ref={ref} />);
-      });
-      const target = createEventTarget(ref.current);
-      const body = createEventTarget(document.body);
-      act(() => {
-        target.focus();
-        body.focus({ relatedTarget: target.node });
-      });
+      render(<View onBlur={onBlur} ref={ref} />);
+      domEvent.focus(ref.current);
+      domEvent.focus(document.body, { relatedTarget: ref.current });
       expect(onBlur).toHaveBeenCalled();
     });
   });
@@ -204,13 +198,8 @@ describe('components/View', () => {
     test('is called', () => {
       const onClick = vi.fn();
       const ref = createRef<HostNode>();
-      act(() => {
-        render(<View onClick={onClick} ref={ref} />);
-      });
-      const target = createEventTarget(ref.current);
-      act(() => {
-        target.click();
-      });
+      render(<View onClick={onClick} ref={ref} />);
+      domEvent.click(ref.current);
       expect(onClick).toHaveBeenCalled();
     });
   });
@@ -219,14 +208,9 @@ describe('components/View', () => {
     test('is called', () => {
       const onFocus = vi.fn();
       const ref = createRef<HostNode>();
-      act(() => {
-        render(<View onFocus={onFocus} ref={ref} />);
-      });
-      const target = createEventTarget(ref.current);
-      act(() => {
-        target.focus();
-        target.blur();
-      });
+      render(<View onFocus={onFocus} ref={ref} />);
+      domEvent.focus(ref.current);
+      domEvent.blur(ref.current);
       expect(onFocus).toHaveBeenCalled();
     });
   });
@@ -235,13 +219,8 @@ describe('components/View', () => {
     test('is called', () => {
       const onPointerDown = vi.fn();
       const ref = createRef<HostNode>();
-      act(() => {
-        render(<View onPointerDown={onPointerDown} ref={ref} />);
-      });
-      const target = createEventTarget(ref.current);
-      act(() => {
-        target.pointerdown({ pointerType: 'touch' });
-      });
+      render(<View onPointerDown={onPointerDown} ref={ref} />);
+      domEvent.pointerdown(ref.current, { pointerType: 'touch' });
       expect(onPointerDown).toHaveBeenCalled();
     });
   });
@@ -255,24 +234,17 @@ describe('components/View', () => {
 
     test('is not called for prop changes', () => {
       const ref = vi.fn();
-      let rerender: RenderResult['rerender'];
-      act(() => {
-        ({ rerender } = render(
-          <View nativeID="123" ref={ref} style={{ borderWidth: 5 }} />
-        ));
-      });
+      const { rerender } = render(
+        <View nativeID="123" ref={ref} style={{ borderWidth: 5 }} />
+      );
       expect(ref).toHaveBeenCalledOnce();
-      act(() => {
-        rerender(<View nativeID="1234" ref={ref} style={{ borderWidth: 6 }} />);
-      });
+      rerender(<View nativeID="1234" ref={ref} style={{ borderWidth: 6 }} />);
       expect(ref).toHaveBeenCalledOnce();
     });
 
     test('node has imperative methods', () => {
       const ref = createRef<HostNode>();
-      act(() => {
-        render(<View ref={ref} />);
-      });
+      render(<View ref={ref} />);
       const node = ref.current;
       expect(node?.measure).toBeTypeOf('function');
       expect(node?.measureLayout).toBeTypeOf('function');

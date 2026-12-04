@@ -12,7 +12,7 @@ import {
   defaultPointerSize
 } from './constants';
 import createEvent, { type EventPayload } from './createEvent';
-import type { TouchData } from './touchStore';
+import type { TouchData } from './pointerStore';
 
 export type PointerType = 'mouse' | 'pen' | 'touch';
 
@@ -326,10 +326,6 @@ export function dragstart(payload?: MouseEventPayload) {
   });
 }
 
-export function error() {
-  return createEvent('error');
-}
-
 export function focus({ relatedTarget }: FocusEventPayload = {}) {
   return createEvent('focus', { relatedTarget });
 }
@@ -352,10 +348,6 @@ export function keydown(payload?: KeyboardEventPayload) {
 
 export function keyup(payload?: KeyboardEventPayload) {
   return createKeyboardEvent('keyup', payload);
-}
-
-export function load(payload?: EventPayload) {
-  return createEvent('load', payload);
 }
 
 export function lostpointercapture(payload?: PointerEventPayload) {
@@ -472,16 +464,16 @@ export function pointerup(payload?: PointerEventPayload) {
   });
 }
 
-export function scroll() {
-  return createEvent('scroll', { bubbles: false });
+export function scroll(payload?: EventPayload) {
+  return createEvent('scroll', { bubbles: false, ...payload });
 }
 
-export function select() {
-  return createEvent('select');
+export function select(payload?: EventPayload) {
+  return createEvent('select', payload);
 }
 
-export function selectionchange() {
-  return createEvent('selectionchange');
+export function selectionchange(payload?: EventPayload) {
+  return createEvent('selectionchange', payload);
 }
 
 export function touchcancel(payload: TouchEventPayload) {
@@ -498,22 +490,4 @@ export function touchmove(payload: TouchEventPayload) {
 
 export function touchstart(payload: TouchEventPayload) {
   return createTouchEvent('touchstart', payload);
-}
-
-export function virtualclick(payload?: MouseEventPayload) {
-  return createMouseEvent('click', {
-    button: 0,
-    ...payload,
-    buttons: 0,
-    detail: 0,
-    height: 1,
-    pageX: 0,
-    pageY: 0,
-    pressure: 0,
-    screenX: 0,
-    screenY: 0,
-    width: 1,
-    x: 0,
-    y: 0
-  });
 }

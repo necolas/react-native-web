@@ -298,7 +298,14 @@ importers:
         specifier: ^7.3.1
         version: 7.3.1(js-yaml@4.3.2)(json5@2.2.3)(webpack-bundle-analyzer@5.4.3)(webpack@5.113.0)
 
-  packages/dom-event-testing-library: {}
+  packages/dom-event-testing-library:
+    devDependencies:
+      '@types/react':
+        specifier: ^19.3.0
+        version: 19.3.3
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
 
   packages/react-native-web:
     dependencies:

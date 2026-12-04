@@ -24,6 +24,7 @@ describe('createSheet', () => {
     // Iframe -----
     const iframe = document.createElement('iframe');
     document.body.appendChild(iframe);
+    onTestFinished(() => iframe.remove());
     const iframeDoc = iframe.contentWindow?.document;
     assert(iframeDoc != null);
     const iframeRootTag = document.createElement('div');
@@ -46,7 +47,8 @@ describe('createSheet', () => {
     const shadowRoot = div.attachShadow({ mode: 'open' });
     const shadowRootTag = document.createElement('div');
     shadowRoot.appendChild(shadowRootTag);
-    document.body.appendChild(shadowRoot);
+    document.body.appendChild(div);
+    onTestFinished(() => div.remove());
     const shadowSheet = createSheet(shadowRootTag);
 
     // Did we generate a new sheet?

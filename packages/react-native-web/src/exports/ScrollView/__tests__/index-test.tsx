@@ -1,5 +1,5 @@
-import { act, render, type RenderResult } from '@testing-library/react';
-import { createEventTarget } from 'dom-event-testing-library';
+import { act, render } from '@testing-library/react';
+import { domEvent } from 'dom-event-testing-library';
 import { type ComponentRef, createRef } from 'react';
 
 import ScrollView, { type ScrollViewNode } from '../';
@@ -46,15 +46,10 @@ describe('components/ScrollView', () => {
         inputRef.current?.focus();
       });
 
-      const content = createEventTarget(contentRef.current);
-      const scroller = createEventTarget(scrollRef.current);
-
-      act(() => {
-        scroller.scroll();
-        content.pointerdown({ pointerType: 'touch' });
-        scroller.scroll();
-        content.pointerup({ pointerType: 'touch' });
-      });
+      domEvent.scroll(scrollRef.current);
+      domEvent.pointerdown(contentRef.current, { pointerType: 'touch' });
+      domEvent.scroll(scrollRef.current);
+      domEvent.pointerup(contentRef.current, { pointerType: 'touch' });
 
       return document.activeElement === inputRef.current;
     }
@@ -76,33 +71,23 @@ describe('components/ScrollView', () => {
     test('is called when element scrolls', () => {
       const onScroll = vi.fn();
       const ref = createRef<ScrollViewNode>();
-      act(() => {
-        render(
-          <ScrollView onScroll={onScroll} ref={ref} scrollEventThrottle={16} />
-        );
-      });
-      const target = createEventTarget(ref.current);
-      act(() => {
-        target.scroll();
-        target.scroll();
-      });
+      render(
+        <ScrollView onScroll={onScroll} ref={ref} scrollEventThrottle={16} />
+      );
+      domEvent.scroll(ref.current);
+      domEvent.scroll(ref.current);
       expect(onScroll).toHaveBeenCalled();
     });
 
     test('is not called when descendant scrolls', () => {
       const onScroll = vi.fn();
       const ref = createRef<HTMLDivElement>();
-      act(() => {
-        render(
-          <ScrollView onScroll={onScroll} scrollEventThrottle={16}>
-            <div ref={ref} />
-          </ScrollView>
-        );
-      });
-      const target = createEventTarget(ref.current);
-      act(() => {
-        target.scroll();
-      });
+      render(
+        <ScrollView onScroll={onScroll} scrollEventThrottle={16}>
+          <div ref={ref} />
+        </ScrollView>
+      );
+      domEvent.scroll(ref.current);
       expect(onScroll).not.toHaveBeenCalled();
     });
   });
@@ -116,24 +101,17 @@ describe('components/ScrollView', () => {
 
     test('is not called for prop changes', () => {
       const ref = vi.fn();
-      let rerender: RenderResult['rerender'];
-      act(() => {
-        ({ rerender } = render(
-          <ScrollView id="123" ref={ref} style={{ borderWidth: 5 }} />
-        ));
-      });
+      const { rerender } = render(
+        <ScrollView id="123" ref={ref} style={{ borderWidth: 5 }} />
+      );
       expect(ref).toHaveBeenCalledOnce();
-      act(() => {
-        rerender(<ScrollView id="1234" ref={ref} style={{ borderWidth: 6 }} />);
-      });
+      rerender(<ScrollView id="1234" ref={ref} style={{ borderWidth: 6 }} />);
       expect(ref).toHaveBeenCalledOnce();
     });
 
     test('node has imperative methods', () => {
       const ref = createRef<ScrollViewNode>();
-      act(() => {
-        render(<ScrollView ref={ref} />);
-      });
+      render(<ScrollView ref={ref} />);
       const node = ref.current;
 
       // Did we get an HTMLElement?

@@ -6,13 +6,7 @@
  */
 
 import { act, render } from '@testing-library/react';
-import {
-  buttonType,
-  buttonsType,
-  clearPointers,
-  createEventTarget,
-  testWithPointerType
-} from 'dom-event-testing-library';
+import { domEvent, releasePointers } from 'dom-event-testing-library';
 import { type RefObject, createRef } from 'react';
 import { assert } from 'vitest';
 
@@ -22,16 +16,16 @@ import { getResponderNode, terminateResponder } from '../ResponderSystem';
 
 type DivRef = RefObject<HTMLDivElement | null>;
 
+const pointerTypes = ['mouse', 'touch', 'pen'] as const;
+
 describe('useResponderEvents', () => {
   afterEach(() => {
     // make sure all tests end with the current responder being reset
     terminateResponder();
-    // make sure all tests reset state machine tracking pointers on the mock surface
-    clearPointers();
   });
 
-  testWithPointerType(
-    'does nothing when no elements want to respond',
+  test.for(pointerTypes)(
+    'does nothing when no elements want to respond: %s',
     (pointerType) => {
       const targetRef = createRef<HTMLDivElement>();
       const Component = () => {
@@ -43,11 +37,8 @@ describe('useResponderEvents', () => {
 
       // render
       render(<Component />);
-      const target = createEventTarget(targetRef.current);
       // gesture
-      act(() => {
-        target.pointerdown({ pointerType });
-      });
+      domEvent.pointerdown(targetRef.current, { pointerType });
       // no responder should be active
       expect(getResponderNode()).toBeNull();
     }
@@ -65,18 +56,21 @@ describe('useResponderEvents', () => {
 
     // render
     render(<Component />);
-    const target = createEventTarget(targetRef.current);
-    const buttons = [1, 2, 3, 4];
+    // auxiliary, secondary, back and forward buttons with their "buttons" bitmask
+    const pairs = [
+      { button: 1, buttons: 4 },
+      { button: 2, buttons: 2 },
+      { button: 3, buttons: 8 },
+      { button: 4, buttons: 16 }
+    ];
     // gesture
-    act(() => {
-      buttons.forEach((button) => {
-        target.pointerdown({
-          pointerType: 'mouse',
-          button: buttonType.auxiliary,
-          buttons: buttonsType.auxiliary
-        });
+    for (const { button, buttons } of pairs) {
+      domEvent.pointerdown(targetRef.current, {
+        pointerType: 'mouse',
+        button,
+        buttons
       });
-    });
+    }
     expect(getResponderNode()).toBeNull();
   });
 
@@ -92,20 +86,25 @@ describe('useResponderEvents', () => {
 
     // render
     render(<Component />);
-    const target = createEventTarget(targetRef.current);
     const acceptedModifierKeys = ['metaKey', 'shiftKey'];
     const ignoredModifierKeys = ['altKey', 'ctrlKey'];
     // gesture
     act(() => {
       ignoredModifierKeys.forEach((modifierKey) => {
-        target.pointerdown({ pointerType: 'mouse', [modifierKey]: true });
+        domEvent.pointerdown(targetRef.current, {
+          pointerType: 'mouse',
+          [modifierKey]: true
+        });
       });
     });
     expect(getResponderNode()).toBeNull();
     // gesture
     act(() => {
       acceptedModifierKeys.forEach((modifierKey) => {
-        target.pointerdown({ pointerType: 'mouse', [modifierKey]: true });
+        domEvent.pointerdown(targetRef.current, {
+          pointerType: 'mouse',
+          [modifierKey]: true
+        });
       });
     });
     expect(getResponderNode()).not.toBeNull();
@@ -124,31 +123,19 @@ describe('useResponderEvents', () => {
 
     // render
     render(<Component />);
-    const target = createEventTarget(targetRef.current);
     // touch gesture
-    act(() => {
-      target.pointerdown({ pointerType: 'touch' });
-      target.pointerup({ pointerType: 'touch' });
-    });
+    domEvent.press(targetRef.current, { pointerType: 'touch' });
     expect(targetCallbacks.onResponderGrant).toHaveBeenCalledOnce();
     // mouse gesture
-    act(() => {
-      target.pointerdown({ pointerType: 'mouse' });
-      target.pointerup({ pointerType: 'mouse' });
-    });
+    domEvent.press(targetRef.current, { pointerType: 'mouse' });
     expect(targetCallbacks.onResponderGrant).toHaveBeenCalledTimes(2);
     // touch gesture with move
-    act(() => {
-      target.pointerdown({ pointerType: 'touch' });
-      target.pointermove({ pointerType: 'touch' });
-      target.pointerup({ pointerType: 'touch' });
-    });
+    domEvent.pointerdown(targetRef.current, { pointerType: 'touch' });
+    domEvent.pointermove(targetRef.current, { pointerType: 'touch' });
+    domEvent.pointerup(targetRef.current, { pointerType: 'touch' });
     expect(targetCallbacks.onResponderGrant).toHaveBeenCalledTimes(3);
     // mouse gesture
-    act(() => {
-      target.pointerdown({ pointerType: 'mouse' });
-      target.pointerup({ pointerType: 'mouse' });
-    });
+    domEvent.press(targetRef.current, { pointerType: 'mouse' });
     expect(targetCallbacks.onResponderGrant).toHaveBeenCalledTimes(4);
   });
 
@@ -169,10 +156,10 @@ describe('useResponderEvents', () => {
 
     // render
     render(<Component />);
-    const target = createEventTarget(targetRef.current);
     // gesture
-    act(() => {
-      target.pointerdown({ pointerId: 123456, pointerType: 'touch' });
+    domEvent.pointerdown(targetRef.current, {
+      pointerId: 123456,
+      pointerType: 'touch'
     });
     expect(identifier <= 20).toBe(true);
   });
@@ -192,8 +179,8 @@ describe('useResponderEvents', () => {
       targetRef = createRef<HTMLDivElement>();
     });
 
-    testWithPointerType(
-      'start grants responder to grandParent',
+    test.for(pointerTypes)(
+      'start grants responder to grandParent: %s',
       (pointerType) => {
         let grantCurrentTarget: ResponderEvent['currentTarget'];
         const grandParentCallbacks = {
@@ -226,11 +213,8 @@ describe('useResponderEvents', () => {
 
         // render
         render(<Component />);
-        const target = createEventTarget(targetRef.current);
         // gesture start
-        act(() => {
-          target.pointerdown({ pointerType });
-        });
+        domEvent.pointerdown(targetRef.current, { pointerType });
         // responder set (capture phase)
         expect(
           grandParentCallbacks.onStartShouldSetResponderCapture
@@ -246,119 +230,113 @@ describe('useResponderEvents', () => {
         expect(grandParentCallbacks.onResponderGrant).toHaveBeenCalledOnce();
         expect(grantCurrentTarget).toBe(grandParentRef.current);
         // gesture end
-        act(() => {
-          target.pointerup({ pointerType });
-        });
+        domEvent.pointerup(targetRef.current, { pointerType });
         // no responder should be set
         expect(getResponderNode()).toBeNull();
       }
     );
 
-    testWithPointerType('start grants responder to parent', (pointerType) => {
-      const grandParentCallbacks = {
-        onStartShouldSetResponderCapture: vi.fn(() => false)
-      };
-      const parentCallbacks = {
-        onStartShouldSetResponderCapture: vi.fn(() => true),
-        onResponderGrant: vi.fn()
-      };
-      const targetCallbacks = {
-        onStartShouldSetResponderCapture: vi.fn(() => true)
-      };
+    test.for(pointerTypes)(
+      'start grants responder to parent: %s',
+      (pointerType) => {
+        const grandParentCallbacks = {
+          onStartShouldSetResponderCapture: vi.fn(() => false)
+        };
+        const parentCallbacks = {
+          onStartShouldSetResponderCapture: vi.fn(() => true),
+          onResponderGrant: vi.fn()
+        };
+        const targetCallbacks = {
+          onStartShouldSetResponderCapture: vi.fn(() => true)
+        };
 
-      const Component = () => {
-        useResponderEvents(grandParentRef, grandParentCallbacks);
-        useResponderEvents(parentRef, parentCallbacks);
-        useResponderEvents(targetRef, targetCallbacks);
-        return (
-          <div ref={grandParentRef}>
-            <div ref={parentRef}>
-              <div ref={targetRef} />
+        const Component = () => {
+          useResponderEvents(grandParentRef, grandParentCallbacks);
+          useResponderEvents(parentRef, parentCallbacks);
+          useResponderEvents(targetRef, targetCallbacks);
+          return (
+            <div ref={grandParentRef}>
+              <div ref={parentRef}>
+                <div ref={targetRef} />
+              </div>
             </div>
-          </div>
-        );
-      };
+          );
+        };
 
-      // render
-      render(<Component />);
-      const target = createEventTarget(targetRef.current);
-      // gesture start
-      act(() => {
-        target.pointerdown({ pointerType });
-      });
-      // responder set (capture phase)
-      expect(
-        grandParentCallbacks.onStartShouldSetResponderCapture
-      ).toHaveBeenCalledOnce();
-      expect(
-        parentCallbacks.onStartShouldSetResponderCapture
-      ).toHaveBeenCalledOnce();
-      expect(
-        targetCallbacks.onStartShouldSetResponderCapture
-      ).not.toHaveBeenCalled();
-      // responder grant
-      expect(getResponderNode()).toBe(parentRef.current);
-      expect(parentCallbacks.onResponderGrant).toHaveBeenCalledOnce();
-      // gesture end
-      act(() => {
-        target.pointerup({ pointerType });
-      });
-      // no responder should be set
-      expect(getResponderNode()).toBeNull();
-    });
+        // render
+        render(<Component />);
+        // gesture start
+        domEvent.pointerdown(targetRef.current, { pointerType });
+        // responder set (capture phase)
+        expect(
+          grandParentCallbacks.onStartShouldSetResponderCapture
+        ).toHaveBeenCalledOnce();
+        expect(
+          parentCallbacks.onStartShouldSetResponderCapture
+        ).toHaveBeenCalledOnce();
+        expect(
+          targetCallbacks.onStartShouldSetResponderCapture
+        ).not.toHaveBeenCalled();
+        // responder grant
+        expect(getResponderNode()).toBe(parentRef.current);
+        expect(parentCallbacks.onResponderGrant).toHaveBeenCalledOnce();
+        // gesture end
+        domEvent.pointerup(targetRef.current, { pointerType });
+        // no responder should be set
+        expect(getResponderNode()).toBeNull();
+      }
+    );
 
-    testWithPointerType('start grants responder to child', (pointerType) => {
-      const grandParentCallbacks = {
-        onStartShouldSetResponderCapture: vi.fn(() => false)
-      };
-      const parentCallbacks = {
-        onStartShouldSetResponderCapture: vi.fn(() => false)
-      };
-      const targetCallbacks = {
-        onStartShouldSetResponderCapture: vi.fn(() => true),
-        onResponderGrant: vi.fn()
-      };
+    test.for(pointerTypes)(
+      'start grants responder to child: %s',
+      (pointerType) => {
+        const grandParentCallbacks = {
+          onStartShouldSetResponderCapture: vi.fn(() => false)
+        };
+        const parentCallbacks = {
+          onStartShouldSetResponderCapture: vi.fn(() => false)
+        };
+        const targetCallbacks = {
+          onStartShouldSetResponderCapture: vi.fn(() => true),
+          onResponderGrant: vi.fn()
+        };
 
-      const Component = () => {
-        useResponderEvents(grandParentRef, grandParentCallbacks);
-        useResponderEvents(parentRef, parentCallbacks);
-        useResponderEvents(targetRef, targetCallbacks);
-        return (
-          <div ref={grandParentRef}>
-            <div ref={parentRef}>
-              <div ref={targetRef} />
+        const Component = () => {
+          useResponderEvents(grandParentRef, grandParentCallbacks);
+          useResponderEvents(parentRef, parentCallbacks);
+          useResponderEvents(targetRef, targetCallbacks);
+          return (
+            <div ref={grandParentRef}>
+              <div ref={parentRef}>
+                <div ref={targetRef} />
+              </div>
             </div>
-          </div>
-        );
-      };
+          );
+        };
 
-      // render
-      render(<Component />);
-      const target = createEventTarget(targetRef.current);
-      // gesture start
-      act(() => {
-        target.pointerdown({ pointerType });
-      });
-      // responder set (capture phase)
-      expect(
-        grandParentCallbacks.onStartShouldSetResponderCapture
-      ).toHaveBeenCalledOnce();
-      expect(
-        parentCallbacks.onStartShouldSetResponderCapture
-      ).toHaveBeenCalledOnce();
-      expect(
-        targetCallbacks.onStartShouldSetResponderCapture
-      ).toHaveBeenCalledOnce();
-      // responder grant
-      expect(getResponderNode()).toBe(targetRef.current);
-      expect(targetCallbacks.onResponderGrant).toHaveBeenCalledOnce();
-      // gesture end
-      act(() => {
-        target.pointerup({ pointerType });
-      });
-      // no responder should be set
-      expect(getResponderNode()).toBeNull();
-    });
+        // render
+        render(<Component />);
+        // gesture start
+        domEvent.pointerdown(targetRef.current, { pointerType });
+        // responder set (capture phase)
+        expect(
+          grandParentCallbacks.onStartShouldSetResponderCapture
+        ).toHaveBeenCalledOnce();
+        expect(
+          parentCallbacks.onStartShouldSetResponderCapture
+        ).toHaveBeenCalledOnce();
+        expect(
+          targetCallbacks.onStartShouldSetResponderCapture
+        ).toHaveBeenCalledOnce();
+        // responder grant
+        expect(getResponderNode()).toBe(targetRef.current);
+        expect(targetCallbacks.onResponderGrant).toHaveBeenCalledOnce();
+        // gesture end
+        domEvent.pointerup(targetRef.current, { pointerType });
+        // no responder should be set
+        expect(getResponderNode()).toBeNull();
+      }
+    );
   });
 
   /**
@@ -376,112 +354,110 @@ describe('useResponderEvents', () => {
       grandParentRef = createRef<HTMLDivElement>();
     });
 
-    testWithPointerType('start grants responder to child', (pointerType) => {
-      const targetCallbacks = {
-        onStartShouldSetResponder: vi.fn(() => true),
-        onResponderGrant: vi.fn()
-      };
-      const parentCallbacks = {
-        onStartShouldSetResponder: vi.fn(() => true)
-      };
-      const grandParentCallbacks = {
-        onStartShouldSetResponder: vi.fn(() => true)
-      };
+    test.for(pointerTypes)(
+      'start grants responder to child: %s',
+      (pointerType) => {
+        const targetCallbacks = {
+          onStartShouldSetResponder: vi.fn(() => true),
+          onResponderGrant: vi.fn()
+        };
+        const parentCallbacks = {
+          onStartShouldSetResponder: vi.fn(() => true)
+        };
+        const grandParentCallbacks = {
+          onStartShouldSetResponder: vi.fn(() => true)
+        };
 
-      const Component = () => {
-        useResponderEvents(grandParentRef, grandParentCallbacks);
-        useResponderEvents(parentRef, parentCallbacks);
-        useResponderEvents(targetRef, targetCallbacks);
-        return (
-          <div ref={grandParentRef}>
-            <div ref={parentRef}>
-              <div ref={targetRef} />
+        const Component = () => {
+          useResponderEvents(grandParentRef, grandParentCallbacks);
+          useResponderEvents(parentRef, parentCallbacks);
+          useResponderEvents(targetRef, targetCallbacks);
+          return (
+            <div ref={grandParentRef}>
+              <div ref={parentRef}>
+                <div ref={targetRef} />
+              </div>
             </div>
-          </div>
+          );
+        };
+
+        // render
+        render(<Component />);
+        // gesture start
+        domEvent.pointerdown(targetRef.current, { pointerType });
+        // responder set (bubble phase)
+        expect(targetCallbacks.onStartShouldSetResponder).toHaveBeenCalledTimes(
+          1
         );
-      };
+        expect(
+          parentCallbacks.onStartShouldSetResponder
+        ).not.toHaveBeenCalled();
+        expect(
+          grandParentCallbacks.onStartShouldSetResponder
+        ).not.toHaveBeenCalled();
+        // responder grant
+        expect(getResponderNode()).toBe(targetRef.current);
+        expect(targetCallbacks.onResponderGrant).toHaveBeenCalledOnce();
+        // gesture end
+        domEvent.pointerup(targetRef.current, { pointerType });
+        // no responder should be set
+        expect(getResponderNode()).toBeNull();
+      }
+    );
 
-      // render
-      render(<Component />);
-      const target = createEventTarget(targetRef.current);
-      // gesture start
-      act(() => {
-        target.pointerdown({ pointerType });
-      });
-      // responder set (bubble phase)
-      expect(targetCallbacks.onStartShouldSetResponder).toHaveBeenCalledTimes(
-        1
-      );
-      expect(parentCallbacks.onStartShouldSetResponder).not.toHaveBeenCalled();
-      expect(
-        grandParentCallbacks.onStartShouldSetResponder
-      ).not.toHaveBeenCalled();
-      // responder grant
-      expect(getResponderNode()).toBe(targetRef.current);
-      expect(targetCallbacks.onResponderGrant).toHaveBeenCalledOnce();
-      // gesture end
-      act(() => {
-        target.pointerup({ pointerType });
-      });
-      // no responder should be set
-      expect(getResponderNode()).toBeNull();
-    });
+    test.for(pointerTypes)(
+      'start grants responder to parent: %s',
+      (pointerType) => {
+        const targetCallbacks = {
+          onStartShouldSetResponder: vi.fn(() => false)
+        };
+        const parentCallbacks = {
+          onStartShouldSetResponder: vi.fn(() => true),
+          onResponderGrant: vi.fn()
+        };
+        const grandParentCallbacks = {
+          onStartShouldSetResponder: vi.fn(() => true)
+        };
 
-    testWithPointerType('start grants responder to parent', (pointerType) => {
-      const targetCallbacks = {
-        onStartShouldSetResponder: vi.fn(() => false)
-      };
-      const parentCallbacks = {
-        onStartShouldSetResponder: vi.fn(() => true),
-        onResponderGrant: vi.fn()
-      };
-      const grandParentCallbacks = {
-        onStartShouldSetResponder: vi.fn(() => true)
-      };
-
-      const Component = () => {
-        useResponderEvents(grandParentRef, grandParentCallbacks);
-        useResponderEvents(parentRef, parentCallbacks);
-        useResponderEvents(targetRef, targetCallbacks);
-        return (
-          <div ref={grandParentRef}>
-            <div ref={parentRef}>
-              <div ref={targetRef} />
+        const Component = () => {
+          useResponderEvents(grandParentRef, grandParentCallbacks);
+          useResponderEvents(parentRef, parentCallbacks);
+          useResponderEvents(targetRef, targetCallbacks);
+          return (
+            <div ref={grandParentRef}>
+              <div ref={parentRef}>
+                <div ref={targetRef} />
+              </div>
             </div>
-          </div>
+          );
+        };
+
+        // render
+        render(<Component />);
+        // gesture start
+        domEvent.pointerdown(targetRef.current, { pointerType });
+        // responder set (bubble phase)
+        expect(targetCallbacks.onStartShouldSetResponder).toHaveBeenCalledTimes(
+          1
         );
-      };
+        expect(parentCallbacks.onStartShouldSetResponder).toHaveBeenCalledTimes(
+          1
+        );
+        expect(
+          grandParentCallbacks.onStartShouldSetResponder
+        ).not.toHaveBeenCalled();
+        // responder grant
+        expect(getResponderNode()).toBe(parentRef.current);
+        expect(parentCallbacks.onResponderGrant).toHaveBeenCalledOnce();
+        // gesture end
+        domEvent.pointerup(targetRef.current, { pointerType });
+        // no responder should be set
+        expect(getResponderNode()).toBeNull();
+      }
+    );
 
-      // render
-      render(<Component />);
-      const target = createEventTarget(targetRef.current);
-      // gesture start
-      act(() => {
-        target.pointerdown({ pointerType });
-      });
-      // responder set (bubble phase)
-      expect(targetCallbacks.onStartShouldSetResponder).toHaveBeenCalledTimes(
-        1
-      );
-      expect(parentCallbacks.onStartShouldSetResponder).toHaveBeenCalledTimes(
-        1
-      );
-      expect(
-        grandParentCallbacks.onStartShouldSetResponder
-      ).not.toHaveBeenCalled();
-      // responder grant
-      expect(getResponderNode()).toBe(parentRef.current);
-      expect(parentCallbacks.onResponderGrant).toHaveBeenCalledOnce();
-      // gesture end
-      act(() => {
-        target.pointerup({ pointerType });
-      });
-      // no responder should be set
-      expect(getResponderNode()).toBeNull();
-    });
-
-    testWithPointerType(
-      'start grants responder to grandParent',
+    test.for(pointerTypes)(
+      'start grants responder to grandParent: %s',
       (pointerType) => {
         const targetCallbacks = {
           onStartShouldSetResponder: vi.fn(() => false)
@@ -509,11 +485,8 @@ describe('useResponderEvents', () => {
 
         // render
         render(<Component />);
-        const target = createEventTarget(targetRef.current);
         // gesture start
-        act(() => {
-          target.pointerdown({ pointerType });
-        });
+        domEvent.pointerdown(targetRef.current, { pointerType });
         // responder set (bubble phase)
         expect(targetCallbacks.onStartShouldSetResponder).toHaveBeenCalledTimes(
           1
@@ -528,9 +501,7 @@ describe('useResponderEvents', () => {
         expect(getResponderNode()).toBe(grandParentRef.current);
         expect(grandParentCallbacks.onResponderGrant).toHaveBeenCalledOnce();
         // gesture end
-        act(() => {
-          target.pointerup({ pointerType });
-        });
+        domEvent.pointerup(targetRef.current, { pointerType });
         // no responder should be set
         expect(getResponderNode()).toBeNull();
       }
@@ -552,8 +523,8 @@ describe('useResponderEvents', () => {
       targetRef = createRef<HTMLDivElement>();
     });
 
-    testWithPointerType(
-      'move grants responder to grandParent',
+    test.for(pointerTypes)(
+      'move grants responder to grandParent: %s',
       (pointerType) => {
         const grandParentCallbacks = {
           onMoveShouldSetResponderCapture: vi.fn(() => true),
@@ -581,12 +552,9 @@ describe('useResponderEvents', () => {
 
         // render
         render(<Component />);
-        const target = createEventTarget(targetRef.current);
         // gesture start & move
-        act(() => {
-          target.pointerdown({ pointerType });
-          target.pointermove({ pointerType });
-        });
+        domEvent.pointerdown(targetRef.current, { pointerType });
+        domEvent.pointermove(targetRef.current, { pointerType });
         // responder set (capture phase)
         expect(
           grandParentCallbacks.onMoveShouldSetResponderCapture
@@ -601,121 +569,115 @@ describe('useResponderEvents', () => {
         expect(getResponderNode()).toBe(grandParentRef.current);
         expect(grandParentCallbacks.onResponderGrant).toHaveBeenCalledOnce();
         // gesture end
-        act(() => {
-          target.pointerup({ pointerType });
-        });
+        domEvent.pointerup(targetRef.current, { pointerType });
         // no responder should be set
         expect(getResponderNode()).toBeNull();
       }
     );
 
-    testWithPointerType('move grants responder to parent', (pointerType) => {
-      const grandParentCallbacks = {
-        onMoveShouldSetResponderCapture: vi.fn(() => false)
-      };
-      const parentCallbacks = {
-        onMoveShouldSetResponderCapture: vi.fn(() => true),
-        onResponderGrant: vi.fn()
-      };
-      const targetCallbacks = {
-        onMoveShouldSetResponderCapture: vi.fn(() => true)
-      };
+    test.for(pointerTypes)(
+      'move grants responder to parent: %s',
+      (pointerType) => {
+        const grandParentCallbacks = {
+          onMoveShouldSetResponderCapture: vi.fn(() => false)
+        };
+        const parentCallbacks = {
+          onMoveShouldSetResponderCapture: vi.fn(() => true),
+          onResponderGrant: vi.fn()
+        };
+        const targetCallbacks = {
+          onMoveShouldSetResponderCapture: vi.fn(() => true)
+        };
 
-      const Component = () => {
-        useResponderEvents(grandParentRef, grandParentCallbacks);
-        useResponderEvents(parentRef, parentCallbacks);
-        useResponderEvents(targetRef, targetCallbacks);
-        return (
-          <div ref={grandParentRef}>
-            <div ref={parentRef}>
-              <div ref={targetRef} />
+        const Component = () => {
+          useResponderEvents(grandParentRef, grandParentCallbacks);
+          useResponderEvents(parentRef, parentCallbacks);
+          useResponderEvents(targetRef, targetCallbacks);
+          return (
+            <div ref={grandParentRef}>
+              <div ref={parentRef}>
+                <div ref={targetRef} />
+              </div>
             </div>
-          </div>
-        );
-      };
+          );
+        };
 
-      // render
-      render(<Component />);
-      const target = createEventTarget(targetRef.current);
-      // gesture start & move
-      act(() => {
-        target.pointerdown({ pointerType });
-        target.pointermove({ pointerType });
-      });
-      // responder set (capture phase)
-      expect(
-        grandParentCallbacks.onMoveShouldSetResponderCapture
-      ).toHaveBeenCalledOnce();
-      expect(
-        parentCallbacks.onMoveShouldSetResponderCapture
-      ).toHaveBeenCalledOnce();
-      expect(
-        targetCallbacks.onMoveShouldSetResponderCapture
-      ).not.toHaveBeenCalled();
-      // responder grant
-      expect(getResponderNode()).toBe(parentRef.current);
-      expect(parentCallbacks.onResponderGrant).toHaveBeenCalledOnce();
-      // gesture end
-      act(() => {
-        target.pointerup({ pointerType });
-      });
-      // no responder should be set
-      expect(getResponderNode()).toBeNull();
-    });
+        // render
+        render(<Component />);
+        // gesture start & move
+        domEvent.pointerdown(targetRef.current, { pointerType });
+        domEvent.pointermove(targetRef.current, { pointerType });
+        // responder set (capture phase)
+        expect(
+          grandParentCallbacks.onMoveShouldSetResponderCapture
+        ).toHaveBeenCalledOnce();
+        expect(
+          parentCallbacks.onMoveShouldSetResponderCapture
+        ).toHaveBeenCalledOnce();
+        expect(
+          targetCallbacks.onMoveShouldSetResponderCapture
+        ).not.toHaveBeenCalled();
+        // responder grant
+        expect(getResponderNode()).toBe(parentRef.current);
+        expect(parentCallbacks.onResponderGrant).toHaveBeenCalledOnce();
+        // gesture end
+        domEvent.pointerup(targetRef.current, { pointerType });
+        // no responder should be set
+        expect(getResponderNode()).toBeNull();
+      }
+    );
 
-    testWithPointerType('move grants responder to child', (pointerType) => {
-      const grandParentCallbacks = {
-        onMoveShouldSetResponderCapture: vi.fn(() => false)
-      };
-      const parentCallbacks = {
-        onMoveShouldSetResponderCapture: vi.fn(() => false)
-      };
-      const targetCallbacks = {
-        onMoveShouldSetResponderCapture: vi.fn(() => true),
-        onResponderGrant: vi.fn()
-      };
+    test.for(pointerTypes)(
+      'move grants responder to child: %s',
+      (pointerType) => {
+        const grandParentCallbacks = {
+          onMoveShouldSetResponderCapture: vi.fn(() => false)
+        };
+        const parentCallbacks = {
+          onMoveShouldSetResponderCapture: vi.fn(() => false)
+        };
+        const targetCallbacks = {
+          onMoveShouldSetResponderCapture: vi.fn(() => true),
+          onResponderGrant: vi.fn()
+        };
 
-      const Component = () => {
-        useResponderEvents(grandParentRef, grandParentCallbacks);
-        useResponderEvents(parentRef, parentCallbacks);
-        useResponderEvents(targetRef, targetCallbacks);
-        return (
-          <div ref={grandParentRef}>
-            <div ref={parentRef}>
-              <div ref={targetRef} />
+        const Component = () => {
+          useResponderEvents(grandParentRef, grandParentCallbacks);
+          useResponderEvents(parentRef, parentCallbacks);
+          useResponderEvents(targetRef, targetCallbacks);
+          return (
+            <div ref={grandParentRef}>
+              <div ref={parentRef}>
+                <div ref={targetRef} />
+              </div>
             </div>
-          </div>
-        );
-      };
+          );
+        };
 
-      // render
-      render(<Component />);
-      const target = createEventTarget(targetRef.current);
-      // gesture start & move
-      act(() => {
-        target.pointerdown({ pointerType });
-        target.pointermove({ pointerType });
-      });
-      // responder set (capture phase)
-      expect(
-        grandParentCallbacks.onMoveShouldSetResponderCapture
-      ).toHaveBeenCalledOnce();
-      expect(
-        parentCallbacks.onMoveShouldSetResponderCapture
-      ).toHaveBeenCalledOnce();
-      expect(
-        targetCallbacks.onMoveShouldSetResponderCapture
-      ).toHaveBeenCalledOnce();
-      // responder grant
-      expect(getResponderNode()).toBe(targetRef.current);
-      expect(targetCallbacks.onResponderGrant).toHaveBeenCalledOnce();
-      // gesture end
-      act(() => {
-        target.pointerup({ pointerType });
-      });
-      // no responder should be set
-      expect(getResponderNode()).toBeNull();
-    });
+        // render
+        render(<Component />);
+        // gesture start & move
+        domEvent.pointerdown(targetRef.current, { pointerType });
+        domEvent.pointermove(targetRef.current, { pointerType });
+        // responder set (capture phase)
+        expect(
+          grandParentCallbacks.onMoveShouldSetResponderCapture
+        ).toHaveBeenCalledOnce();
+        expect(
+          parentCallbacks.onMoveShouldSetResponderCapture
+        ).toHaveBeenCalledOnce();
+        expect(
+          targetCallbacks.onMoveShouldSetResponderCapture
+        ).toHaveBeenCalledOnce();
+        // responder grant
+        expect(getResponderNode()).toBe(targetRef.current);
+        expect(targetCallbacks.onResponderGrant).toHaveBeenCalledOnce();
+        // gesture end
+        domEvent.pointerup(targetRef.current, { pointerType });
+        // no responder should be set
+        expect(getResponderNode()).toBeNull();
+      }
+    );
   });
 
   /**
@@ -733,109 +695,105 @@ describe('useResponderEvents', () => {
       grandParentRef = createRef<HTMLDivElement>();
     });
 
-    testWithPointerType('move grants responder to child', (pointerType) => {
-      const targetCallbacks = {
-        onMoveShouldSetResponder: vi.fn(() => true),
-        onResponderGrant: vi.fn()
-      };
-      const parentCallbacks = {
-        onMoveShouldSetResponder: vi.fn(() => true)
-      };
-      const grandParentCallbacks = {
-        onMoveShouldSetResponder: vi.fn(() => true)
-      };
+    test.for(pointerTypes)(
+      'move grants responder to child: %s',
+      (pointerType) => {
+        const targetCallbacks = {
+          onMoveShouldSetResponder: vi.fn(() => true),
+          onResponderGrant: vi.fn()
+        };
+        const parentCallbacks = {
+          onMoveShouldSetResponder: vi.fn(() => true)
+        };
+        const grandParentCallbacks = {
+          onMoveShouldSetResponder: vi.fn(() => true)
+        };
 
-      const Component = () => {
-        useResponderEvents(grandParentRef, grandParentCallbacks);
-        useResponderEvents(parentRef, parentCallbacks);
-        useResponderEvents(targetRef, targetCallbacks);
-        return (
-          <div ref={grandParentRef}>
-            <div ref={parentRef}>
-              <div ref={targetRef} />
+        const Component = () => {
+          useResponderEvents(grandParentRef, grandParentCallbacks);
+          useResponderEvents(parentRef, parentCallbacks);
+          useResponderEvents(targetRef, targetCallbacks);
+          return (
+            <div ref={grandParentRef}>
+              <div ref={parentRef}>
+                <div ref={targetRef} />
+              </div>
             </div>
-          </div>
-        );
-      };
+          );
+        };
 
-      // render
-      render(<Component />);
-      const target = createEventTarget(targetRef.current);
-      // gesture start & move
-      act(() => {
-        target.pointerdown({ pointerType });
-        target.pointermove({ pointerType });
-      });
-      // responder set (bubble phase)
-      expect(targetCallbacks.onMoveShouldSetResponder).toHaveBeenCalledOnce();
-      expect(parentCallbacks.onMoveShouldSetResponder).not.toHaveBeenCalled();
-      expect(
-        grandParentCallbacks.onMoveShouldSetResponder
-      ).not.toHaveBeenCalled();
-      // responder grant
-      expect(getResponderNode()).toBe(targetRef.current);
-      expect(targetCallbacks.onResponderGrant).toHaveBeenCalledOnce();
-      // gesture end
-      act(() => {
-        target.pointerup({ pointerType });
-      });
-      // no responder should be set
-      expect(getResponderNode()).toBeNull();
-    });
+        // render
+        render(<Component />);
+        // gesture start & move
+        domEvent.pointerdown(targetRef.current, { pointerType });
+        domEvent.pointermove(targetRef.current, { pointerType });
+        // responder set (bubble phase)
+        expect(targetCallbacks.onMoveShouldSetResponder).toHaveBeenCalledOnce();
+        expect(parentCallbacks.onMoveShouldSetResponder).not.toHaveBeenCalled();
+        expect(
+          grandParentCallbacks.onMoveShouldSetResponder
+        ).not.toHaveBeenCalled();
+        // responder grant
+        expect(getResponderNode()).toBe(targetRef.current);
+        expect(targetCallbacks.onResponderGrant).toHaveBeenCalledOnce();
+        // gesture end
+        domEvent.pointerup(targetRef.current, { pointerType });
+        // no responder should be set
+        expect(getResponderNode()).toBeNull();
+      }
+    );
 
-    testWithPointerType('move grants responder to parent', (pointerType) => {
-      const targetCallbacks = {
-        onMoveShouldSetResponder: vi.fn(() => false)
-      };
-      const parentCallbacks = {
-        onMoveShouldSetResponder: vi.fn(() => true),
-        onResponderGrant: vi.fn()
-      };
-      const grandParentCallbacks = {
-        onMoveShouldSetResponder: vi.fn(() => true)
-      };
+    test.for(pointerTypes)(
+      'move grants responder to parent: %s',
+      (pointerType) => {
+        const targetCallbacks = {
+          onMoveShouldSetResponder: vi.fn(() => false)
+        };
+        const parentCallbacks = {
+          onMoveShouldSetResponder: vi.fn(() => true),
+          onResponderGrant: vi.fn()
+        };
+        const grandParentCallbacks = {
+          onMoveShouldSetResponder: vi.fn(() => true)
+        };
 
-      const Component = () => {
-        useResponderEvents(grandParentRef, grandParentCallbacks);
-        useResponderEvents(parentRef, parentCallbacks);
-        useResponderEvents(targetRef, targetCallbacks);
+        const Component = () => {
+          useResponderEvents(grandParentRef, grandParentCallbacks);
+          useResponderEvents(parentRef, parentCallbacks);
+          useResponderEvents(targetRef, targetCallbacks);
 
-        return (
-          <div ref={grandParentRef}>
-            <div ref={parentRef}>
-              <div ref={targetRef} />
+          return (
+            <div ref={grandParentRef}>
+              <div ref={parentRef}>
+                <div ref={targetRef} />
+              </div>
             </div>
-          </div>
-        );
-      };
+          );
+        };
 
-      // render
-      render(<Component />);
-      const target = createEventTarget(targetRef.current);
-      // gesture start & move
-      act(() => {
-        target.pointerdown({ pointerType });
-        target.pointermove({ pointerType });
-      });
-      // responder set (bubble phase)
-      expect(targetCallbacks.onMoveShouldSetResponder).toHaveBeenCalledOnce();
-      expect(parentCallbacks.onMoveShouldSetResponder).toHaveBeenCalledOnce();
-      expect(
-        grandParentCallbacks.onMoveShouldSetResponder
-      ).not.toHaveBeenCalled();
-      // responder grant
-      expect(getResponderNode()).toBe(parentRef.current);
-      expect(parentCallbacks.onResponderGrant).toHaveBeenCalledOnce();
-      // gesture end
-      act(() => {
-        target.pointerup({ pointerType });
-      });
-      // no responder should be set
-      expect(getResponderNode()).toBeNull();
-    });
+        // render
+        render(<Component />);
+        // gesture start & move
+        domEvent.pointerdown(targetRef.current, { pointerType });
+        domEvent.pointermove(targetRef.current, { pointerType });
+        // responder set (bubble phase)
+        expect(targetCallbacks.onMoveShouldSetResponder).toHaveBeenCalledOnce();
+        expect(parentCallbacks.onMoveShouldSetResponder).toHaveBeenCalledOnce();
+        expect(
+          grandParentCallbacks.onMoveShouldSetResponder
+        ).not.toHaveBeenCalled();
+        // responder grant
+        expect(getResponderNode()).toBe(parentRef.current);
+        expect(parentCallbacks.onResponderGrant).toHaveBeenCalledOnce();
+        // gesture end
+        domEvent.pointerup(targetRef.current, { pointerType });
+        // no responder should be set
+        expect(getResponderNode()).toBeNull();
+      }
+    );
 
-    testWithPointerType(
-      'move grants responder to grandParent',
+    test.for(pointerTypes)(
+      'move grants responder to grandParent: %s',
       (pointerType) => {
         const targetCallbacks = {
           onMoveShouldSetResponder: vi.fn(() => false)
@@ -863,12 +821,9 @@ describe('useResponderEvents', () => {
 
         // render
         render(<Component />);
-        const target = createEventTarget(targetRef.current);
         // gesture start & move
-        act(() => {
-          target.pointerdown({ pointerType });
-          target.pointermove({ pointerType });
-        });
+        domEvent.pointerdown(targetRef.current, { pointerType });
+        domEvent.pointermove(targetRef.current, { pointerType });
         // responder set (bubble phase)
         expect(targetCallbacks.onMoveShouldSetResponder).toHaveBeenCalled();
         expect(parentCallbacks.onMoveShouldSetResponder).toHaveBeenCalled();
@@ -879,9 +834,7 @@ describe('useResponderEvents', () => {
         expect(getResponderNode()).toBe(grandParentRef.current);
         expect(grandParentCallbacks.onResponderGrant).toHaveBeenCalledOnce();
         // gesture end
-        act(() => {
-          target.pointerup({ pointerType });
-        });
+        domEvent.pointerup(targetRef.current, { pointerType });
         // no responder should be set
         expect(getResponderNode()).toBeNull();
       }
@@ -901,8 +854,8 @@ describe('useResponderEvents', () => {
       parentRef = createRef<HTMLDivElement>();
     });
 
-    testWithPointerType(
-      'scroll grants responder to parent if a pointer is down',
+    test.for(pointerTypes)(
+      'scroll grants responder to parent if a pointer is down: %s',
       (pointerType) => {
         const parentCallbacks = {
           onScrollShouldSetResponderCapture: vi.fn(() => true),
@@ -924,12 +877,9 @@ describe('useResponderEvents', () => {
 
         // render
         render(<Component />);
-        const target = createEventTarget(targetRef.current);
         // gesture start
-        act(() => {
-          target.pointerdown({ pointerType });
-          target.scroll();
-        });
+        domEvent.pointerdown(targetRef.current, { pointerType });
+        domEvent.scroll(targetRef.current);
         // responder set (capture phase)
         expect(
           parentCallbacks.onScrollShouldSetResponderCapture
@@ -943,8 +893,8 @@ describe('useResponderEvents', () => {
       }
     );
 
-    testWithPointerType(
-      'scroll grants responder to target if a pointer is down',
+    test.for(pointerTypes)(
+      'scroll grants responder to target if a pointer is down: %s',
       (pointerType) => {
         const parentCallbacks = {
           onScrollShouldSetResponderCapture: vi.fn(() => false)
@@ -966,12 +916,9 @@ describe('useResponderEvents', () => {
 
         // render
         render(<Component />);
-        const target = createEventTarget(targetRef.current);
         // gesture start
-        act(() => {
-          target.pointerdown({ pointerType });
-          target.scroll();
-        });
+        domEvent.pointerdown(targetRef.current, { pointerType });
+        domEvent.scroll(targetRef.current);
         // responder set (capture phase)
         expect(
           parentCallbacks.onScrollShouldSetResponderCapture
@@ -1015,12 +962,9 @@ describe('useResponderEvents', () => {
 
       // render
       render(<Component />);
-      const target = createEventTarget(targetRef.current);
       // gesture start
-      act(() => {
-        target.pointerdown();
-        target.scroll();
-      });
+      domEvent.pointerdown(targetRef.current);
+      domEvent.scroll(targetRef.current);
       // no bubble
       expect(parentCallbacks.onScrollShouldSetResponder).toHaveBeenCalledTimes(
         0
@@ -1028,8 +972,8 @@ describe('useResponderEvents', () => {
       expect(getResponderNode()).toBeNull();
     });
 
-    testWithPointerType(
-      'scroll grants responder to target if a pointer is down',
+    test.for(pointerTypes)(
+      'scroll grants responder to target if a pointer is down: %s',
       (pointerType) => {
         const targetCallbacks = {
           onScrollShouldSetResponder: vi.fn(() => true),
@@ -1044,13 +988,10 @@ describe('useResponderEvents', () => {
 
         // render
         render(<Component />);
-        const target = createEventTarget(targetRef.current);
         // gesture start
-        act(() => {
-          target.pointerdown({ pointerType });
-          target.scroll();
-          target.scroll();
-        });
+        domEvent.pointerdown(targetRef.current, { pointerType });
+        domEvent.scroll(targetRef.current);
+        domEvent.scroll(targetRef.current);
         // responder set (bubble phase)
         expect(
           targetCallbacks.onScrollShouldSetResponder
@@ -1059,31 +1000,13 @@ describe('useResponderEvents', () => {
         expect(getResponderNode()).toBe(targetRef.current);
         expect(targetCallbacks.onResponderGrant).toHaveBeenCalledOnce();
         // gesture end
-        act(() => {
-          target.pointerup({ pointerType });
-        });
+        domEvent.pointerup(targetRef.current, { pointerType });
         // make sure release is called
         expect(getResponderNode()).toBeNull();
         expect(targetCallbacks.onResponderRelease).toHaveBeenCalledOnce();
       }
     );
   });
-
-  /**
-   * SET: onSelectionChangeShouldSetResponderCapture
-   * Not implemented. Expected behevior is not clear. Always terminate the responder
-   * and let the native system take over.
-   */
-
-  describe.skip('onSelectionChangeShouldSetResponderCapture', () => {});
-
-  /**
-   * SET: onSelectionChangeShouldSetResponder
-   * Not implemented. Expected behevior is not clear. Always terminate the responder
-   * and let the native system take over.
-   */
-
-  describe.skip('onSelectionChangeShouldSetResponder', () => {});
 
   /**
    * onResponderStart
@@ -1096,8 +1019,8 @@ describe('useResponderEvents', () => {
       targetRef = createRef<HTMLDivElement>();
     });
 
-    testWithPointerType(
-      'is called after "start" event on the view that became the responder',
+    test.for(pointerTypes)(
+      'is called after "start" event on the view that became the responder: %s',
       (pointerType) => {
         const targetCallbacks = {
           onStartShouldSetResponder: vi.fn(() => true),
@@ -1111,11 +1034,8 @@ describe('useResponderEvents', () => {
 
         // render
         render(<Component />);
-        const target = createEventTarget(targetRef.current);
         // gesture start
-        act(() => {
-          target.pointerdown({ pointerType });
-        });
+        domEvent.pointerdown(targetRef.current, { pointerType });
         // responder start
         expect(
           targetCallbacks.onResponderStart
@@ -1142,8 +1062,8 @@ describe('useResponderEvents', () => {
     // Assert that 'onResponderMove' after a move event, is called however the responder became active
     ['onStartShouldSetResponder', 'onMoveShouldSetResponder'].forEach(
       (shouldSetResponder) => {
-        testWithPointerType(
-          `is called after "move" event on responder (${shouldSetResponder})`,
+        test.for(pointerTypes)(
+          `is called after "move" event on responder (${shouldSetResponder}): %s`,
           (pointerType) => {
             const targetCallbacks = {
               [shouldSetResponder]: vi.fn(() => true),
@@ -1157,12 +1077,9 @@ describe('useResponderEvents', () => {
 
             // render
             render(<Component />);
-            const target = createEventTarget(targetRef.current);
             // gesture start & move
-            act(() => {
-              target.pointerdown({ pointerType });
-              target.pointermove({ pointerType });
-            });
+            domEvent.pointerdown(targetRef.current, { pointerType });
+            domEvent.pointermove(targetRef.current, { pointerType });
             // responder move
             expect(
               targetCallbacks.onResponderMove
@@ -1188,8 +1105,8 @@ describe('useResponderEvents', () => {
       targetRef = createRef<HTMLDivElement>();
     });
 
-    testWithPointerType(
-      'is called after "end" event on responder',
+    test.for(pointerTypes)(
+      'is called after "end" event on responder: %s',
       (pointerType) => {
         const targetCallbacks = {
           onStartShouldSetResponder: vi.fn(() => true),
@@ -1203,12 +1120,8 @@ describe('useResponderEvents', () => {
 
         // render
         render(<Component />);
-        const target = createEventTarget(targetRef.current);
         // gesture start & end
-        act(() => {
-          target.pointerdown({ pointerType });
-          target.pointerup({ pointerType });
-        });
+        domEvent.press(targetRef.current, { pointerType });
         // responder end
         expect(targetCallbacks.onResponderEnd).toHaveBeenCalledExactlyOnceWith(
           expect.objectContaining({
@@ -1230,8 +1143,8 @@ describe('useResponderEvents', () => {
       targetRef = createRef<HTMLDivElement>();
     });
 
-    testWithPointerType(
-      'is called after all touches with responder end',
+    test.for(pointerTypes)(
+      'is called after all touches with responder end: %s',
       (pointerType) => {
         const targetCallbacks = {
           onStartShouldSetResponder: vi.fn(() => true),
@@ -1245,14 +1158,10 @@ describe('useResponderEvents', () => {
 
         // render
         render(<Component />);
-        const target = createEventTarget(targetRef.current);
         // gesture
-        act(() => {
-          target.pointerdown({ pointerType, pointerId: 1 });
-          target.pointerdown({ pointerType, pointerId: 2 });
-          target.pointerup({ pointerType, pointerId: 2 });
-          target.pointerup({ pointerType, pointerId: 1 });
-        });
+        domEvent.pointerdown(targetRef.current, { pointerType, pointerId: 1 });
+        domEvent.press(targetRef.current, { pointerType, pointerId: 2 });
+        domEvent.pointerup(targetRef.current, { pointerType, pointerId: 1 });
         // responder release
         expect(
           targetCallbacks.onResponderRelease
@@ -1276,40 +1185,40 @@ describe('useResponderEvents', () => {
       targetRef = createRef<HTMLDivElement>();
     });
 
-    testWithPointerType('is called if pointer cancels', (pointerType) => {
-      const targetCallbacks = {
-        onStartShouldSetResponder: vi.fn(() => true),
-        onResponderEnd: vi.fn(),
-        onResponderTerminate: vi.fn(),
-        onResponderTerminationRequest: vi.fn(() => false)
-      };
+    test.for(pointerTypes)(
+      'is called if pointer cancels: %s',
+      (pointerType) => {
+        const targetCallbacks = {
+          onStartShouldSetResponder: vi.fn(() => true),
+          onResponderEnd: vi.fn(),
+          onResponderTerminate: vi.fn(),
+          onResponderTerminationRequest: vi.fn(() => false)
+        };
 
-      const Component = () => {
-        useResponderEvents(targetRef, targetCallbacks);
-        return <div ref={targetRef} />;
-      };
+        const Component = () => {
+          useResponderEvents(targetRef, targetCallbacks);
+          return <div ref={targetRef} />;
+        };
 
-      // render
-      render(<Component />);
-      const target = createEventTarget(targetRef.current);
-      // gesture start & cancel
-      act(() => {
-        target.pointerdown({ pointerType });
-        target.pointercancel({ pointerType });
-      });
-      // responder terminates
-      expect(targetCallbacks.onResponderEnd).toHaveBeenCalledOnce();
-      expect(
-        targetCallbacks.onResponderTerminate
-      ).toHaveBeenCalledExactlyOnceWith(
-        expect.objectContaining({
-          currentTarget: targetRef.current
-        })
-      );
-    });
+        // render
+        render(<Component />);
+        // gesture start & cancel
+        domEvent.pointerdown(targetRef.current, { pointerType });
+        domEvent.pointercancel(targetRef.current, { pointerType });
+        // responder terminates
+        expect(targetCallbacks.onResponderEnd).toHaveBeenCalledOnce();
+        expect(
+          targetCallbacks.onResponderTerminate
+        ).toHaveBeenCalledExactlyOnceWith(
+          expect.objectContaining({
+            currentTarget: targetRef.current
+          })
+        );
+      }
+    );
 
-    testWithPointerType(
-      'is called if input "select" occurs with non-collapsed selection',
+    test.for(pointerTypes)(
+      'is called if input "select" occurs with non-collapsed selection: %s',
       (pointerType) => {
         const targetCallbacks = {
           onStartShouldSetResponder: vi.fn(() => true),
@@ -1331,12 +1240,10 @@ describe('useResponderEvents', () => {
 
         // render
         render(<Component />);
-        const target = createEventTarget(targetRef.current);
-        const input = createEventTarget(inputRef.current);
         act(() => {
-          target.pointerdown({ pointerType });
+          domEvent.pointerdown(targetRef.current, { pointerType });
           inputRef.current?.setSelectionRange(0, 4);
-          input.select({});
+          domEvent.select(inputRef.current);
         });
         // responder terminates
         expect(targetCallbacks.onResponderTerminate).toHaveBeenCalledOnce();
@@ -1345,8 +1252,8 @@ describe('useResponderEvents', () => {
       }
     );
 
-    testWithPointerType(
-      'is not called if input "select" occurs with collapsed selection',
+    test.for(pointerTypes)(
+      'is not called if input "select" occurs with collapsed selection: %s',
       (pointerType) => {
         const targetCallbacks = {
           onStartShouldSetResponder: vi.fn(() => true),
@@ -1368,12 +1275,10 @@ describe('useResponderEvents', () => {
 
         // render
         render(<Component />);
-        const target = createEventTarget(targetRef.current);
-        const input = createEventTarget(inputRef.current);
         act(() => {
-          target.pointerdown({ pointerType });
+          domEvent.pointerdown(targetRef.current, { pointerType });
           inputRef.current?.setSelectionRange(2, 2);
-          input.select({});
+          domEvent.select(inputRef.current);
         });
         // responder does not terminate
         expect(targetCallbacks.onResponderTerminate).not.toHaveBeenCalled();
@@ -1382,8 +1287,8 @@ describe('useResponderEvents', () => {
       }
     );
 
-    testWithPointerType(
-      'is called if "select" occurs on input without numeric selection (e.g. type="email")',
+    test.for(pointerTypes)(
+      'is called if "select" occurs on input without numeric selection (e.g. type="email"): %s',
       (pointerType) => {
         const targetCallbacks = {
           onStartShouldSetResponder: vi.fn(() => true),
@@ -1405,11 +1310,9 @@ describe('useResponderEvents', () => {
 
         // render
         render(<Component />);
-        const target = createEventTarget(targetRef.current);
-        const input = createEventTarget(inputRef.current);
         act(() => {
-          target.pointerdown({ pointerType });
-          input.select({});
+          domEvent.pointerdown(targetRef.current, { pointerType });
+          domEvent.select(inputRef.current);
         });
         // responder terminates (fail-open)
         expect(targetCallbacks.onResponderTerminate).toHaveBeenCalledOnce();
@@ -1418,8 +1321,8 @@ describe('useResponderEvents', () => {
       }
     );
 
-    testWithPointerType(
-      'is called if "selectionchange" occurs',
+    test.for(pointerTypes)(
+      'is called if "selectionchange" occurs: %s',
       (pointerType) => {
         const targetCallbacks = {
           onStartShouldSetResponder: vi.fn(() => true),
@@ -1433,15 +1336,13 @@ describe('useResponderEvents', () => {
 
         // render
         render(<Component />);
-        const target = createEventTarget(targetRef.current);
-        const doc = createEventTarget(document);
         const text = targetRef.current?.firstChild;
         assert(text != null);
         act(() => {
           window.getSelection()?.setBaseAndExtent(text, 0, text, 4);
-          target.pointerdown({ pointerType });
-          target.pointermove({ pointerType });
-          doc.selectionchange({});
+          domEvent.pointerdown(targetRef.current, { pointerType });
+          domEvent.pointermove(targetRef.current, { pointerType });
+          domEvent.selectionchange();
         });
         // responder terminates
         expect(targetCallbacks.onResponderTerminate).toHaveBeenCalledOnce();
@@ -1470,14 +1371,10 @@ describe('useResponderEvents', () => {
 
       // render
       render(<Component />);
-      const target = createEventTarget(targetRef.current);
-      const parent = createEventTarget(parentRef.current);
       // gesture start & scroll
-      act(() => {
-        target.pointerdown({ pointerType });
-        // ancestor scrolls
-        parent.scroll();
-      });
+      domEvent.pointerdown(targetRef.current, { pointerType });
+      // ancestor scrolls
+      domEvent.scroll(parentRef.current);
       // responder terminates
       expect(targetCallbacks.onResponderTerminate).toHaveBeenCalledOnce();
       // no responder should be set
@@ -1504,14 +1401,10 @@ describe('useResponderEvents', () => {
 
       // render
       render(<Component />);
-      const target = createEventTarget(targetRef.current);
-      const doc = createEventTarget(document);
       // gesture start & scroll
-      act(() => {
-        target.pointerdown({ pointerType });
-        // document scrolls
-        doc.scroll();
-      });
+      domEvent.pointerdown(targetRef.current, { pointerType });
+      // document scrolls
+      domEvent.scroll(document);
       // responder end
       expect(targetCallbacks.onResponderTerminate).toHaveBeenCalledOnce();
       // no responder should be set
@@ -1539,14 +1432,10 @@ describe('useResponderEvents', () => {
 
       // render
       render(<Component />);
-      const target = createEventTarget(targetRef.current);
-      const sibling = createEventTarget(siblingRef.current);
       // gesture start & scroll
-      act(() => {
-        target.pointerdown({ pointerType });
-        // sibling scrolls
-        sibling.scroll();
-      });
+      domEvent.pointerdown(targetRef.current, { pointerType });
+      // sibling scrolls
+      domEvent.scroll(siblingRef.current);
       // responder doesn't terminate
       expect(targetCallbacks.onResponderTerminate).not.toHaveBeenCalled();
       // responder should still be set
@@ -1568,13 +1457,9 @@ describe('useResponderEvents', () => {
 
       // render
       render(<Component />);
-      const target = createEventTarget(targetRef.current);
-      const doc = createEventTarget(document);
       // gesture start & blur
-      act(() => {
-        target.pointerdown({ pointerType });
-        doc.focus({ relatedTarget: target.node });
-      });
+      domEvent.pointerdown(targetRef.current, { pointerType });
+      domEvent.focus(document, { relatedTarget: targetRef.current });
       // responder terminates
       expect(targetCallbacks.onResponderTerminate).toHaveBeenCalledOnce();
       // responder should still be set
@@ -1596,13 +1481,9 @@ describe('useResponderEvents', () => {
 
       // render
       render(<Component />);
-      const target = createEventTarget(targetRef.current);
-      const win = createEventTarget(window);
       // gesture start & blur
-      act(() => {
-        target.pointerdown({ pointerType });
-        win.blur({ relatedTarget: target.node });
-      });
+      domEvent.pointerdown(targetRef.current, { pointerType });
+      domEvent.blur(window, { relatedTarget: targetRef.current });
       // responder terminates
       expect(targetCallbacks.onResponderTerminate).toHaveBeenCalledOnce();
       // responder should not be set
@@ -1630,14 +1511,10 @@ describe('useResponderEvents', () => {
 
       // render
       render(<Component />);
-      const target = createEventTarget(targetRef.current);
-      const sibling = createEventTarget(siblingRef.current);
       // gesture start & blur
-      act(() => {
-        target.pointerdown({ pointerType });
-        // sibling blurs
-        sibling.blur({ relatedTarget: target.node });
-      });
+      domEvent.pointerdown(targetRef.current, { pointerType });
+      // sibling blurs
+      domEvent.blur(siblingRef.current, { relatedTarget: targetRef.current });
       // responder doesn't terminate
       expect(targetCallbacks.onResponderTerminate).not.toHaveBeenCalled();
       // responder should still be set
@@ -1661,11 +1538,8 @@ describe('useResponderEvents', () => {
 
       // render
       render(<Component />);
-      const target = createEventTarget(targetRef.current);
       // contextmenu sequence includes pointerdown "start"
-      act(() => {
-        target.contextmenu({ pointerType });
-      });
+      domEvent.contextmenu(targetRef.current, { pointerType });
       // responder terminates
       expect(targetCallbacks.onResponderTerminate).toHaveBeenCalledOnce();
       // responder should not be set
@@ -1688,29 +1562,23 @@ describe('useResponderEvents', () => {
         expect(targetCallbacks.onResponderTerminate).not.toHaveBeenCalled();
         expect(getResponderNode()).toBe(targetRef.current);
         terminateResponder();
-        clearPointers();
+        releasePointers();
         targetCallbacks.onResponderTerminate.mockClear();
       }
 
       // render
       render(<Component />);
-      const target = createEventTarget(targetRef.current);
-      const doc = createEventTarget(document);
       // contextmenu
-      act(() => {
-        target.contextmenu({ pointerType: 'touch' });
-      });
+      domEvent.contextmenu(targetRef.current, { pointerType: 'touch' });
       assertAndCleanUp();
       // scroll
-      act(() => {
-        target.pointerdown({ pointerType: 'touch' });
-        doc.scroll();
-      });
+      domEvent.pointerdown(targetRef.current, { pointerType: 'touch' });
+      domEvent.scroll(document);
       assertAndCleanUp();
       // selectionchange
       act(() => {
-        target.pointerdown({ pointerType: 'mouse' });
-        doc.selectionchange({});
+        domEvent.pointerdown(targetRef.current, { pointerType: 'mouse' });
+        domEvent.selectionchange();
       });
       assertAndCleanUp();
     });
@@ -1877,14 +1745,11 @@ describe('useResponderEvents', () => {
 
       // render
       render(<Component />);
-      const target = createEventTarget(targetRef.current);
 
       // gesture start
-      act(() => {
-        target.pointerdown({ pointerType, pointerId: 1 });
-        target.pointermove({ pointerType, pointerId: 1 });
-        target.pointermove({ pointerType, pointerId: 1 });
-      });
+      domEvent.pointerdown(targetRef.current, { pointerType, pointerId: 1 });
+      domEvent.pointermove(targetRef.current, { pointerType, pointerId: 1 });
+      domEvent.pointermove(targetRef.current, { pointerType, pointerId: 1 });
       expect(eventLog).toEqual([
         'grandParent: onStartShouldSetResponderCapture',
         'parent: onStartShouldSetResponderCapture',
@@ -2049,12 +1914,9 @@ describe('useResponderEvents', () => {
 
       // render
       render(<Component />);
-      const target = createEventTarget(targetRef.current);
 
       // gesture start
-      act(() => {
-        target.pointerdown({ pointerType, pointerId: 1 });
-      });
+      domEvent.pointerdown(targetRef.current, { pointerType, pointerId: 1 });
       // target becomes responder
       expect(getResponderNode()).toBe(targetRef.current);
       expect(eventLog).toEqual([
@@ -2067,9 +1929,7 @@ describe('useResponderEvents', () => {
       ]);
       eventLog = [];
       // second gesture start
-      act(() => {
-        target.pointerdown({ pointerType, pointerId: 2 });
-      });
+      domEvent.pointerdown(targetRef.current, { pointerType, pointerId: 2 });
       // target remains responder for start event
       expect(getResponderNode()).toBe(targetRef.current);
       expect(eventLog).toEqual([
@@ -2081,9 +1941,7 @@ describe('useResponderEvents', () => {
       ]);
       eventLog = [];
       // first move gesture
-      act(() => {
-        target.pointermove({ pointerType, pointerId: 1 });
-      });
+      domEvent.pointermove(targetRef.current, { pointerType, pointerId: 1 });
       // parent becomes responder, target terminates
       expect(getResponderNode()).toBe(parentRef.current);
       expect(eventLog).toEqual([
@@ -2097,10 +1955,8 @@ describe('useResponderEvents', () => {
       ]);
       eventLog = [];
       // second move gesture
-      act(() => {
-        target.pointermove({ pointerType, pointerId: 1 });
-        target.pointermove({ pointerType, pointerId: 2 });
-      });
+      domEvent.pointermove(targetRef.current, { pointerType, pointerId: 1 });
+      domEvent.pointermove(targetRef.current, { pointerType, pointerId: 2 });
       // grand parent becomes responder, parent terminates
       expect(getResponderNode()).toBe(grandParentRef.current);
       expect(eventLog).toEqual([
@@ -2114,10 +1970,8 @@ describe('useResponderEvents', () => {
       ]);
       eventLog = [];
       // end gestures
-      act(() => {
-        target.pointerup({ pointerType, pointerId: 2 });
-        target.pointerup({ pointerType, pointerId: 1 });
-      });
+      domEvent.pointerup(targetRef.current, { pointerType, pointerId: 2 });
+      domEvent.pointerup(targetRef.current, { pointerType, pointerId: 1 });
       expect(getResponderNode()).toBeNull();
       expect(eventLog).toEqual([
         'grandParent: onResponderEnd',
@@ -2212,13 +2066,9 @@ describe('useResponderEvents', () => {
 
       // render
       render(<Component />);
-      const parent = createEventTarget(parentRef.current);
-      const target = createEventTarget(targetRef.current);
 
       // gesture start on parent
-      act(() => {
-        parent.pointerdown({ pointerType, pointerId: 1 });
-      });
+      domEvent.pointerdown(parentRef.current, { pointerType, pointerId: 1 });
       // initially nothing wants to become the responder
       expect(getResponderNode()).toBeNull();
       expect(eventLog).toEqual([
@@ -2229,9 +2079,7 @@ describe('useResponderEvents', () => {
       ]);
       eventLog = [];
       // second gesture start on target
-      act(() => {
-        target.pointerdown({ pointerType, pointerId: 2 });
-      });
+      domEvent.pointerdown(targetRef.current, { pointerType, pointerId: 2 });
       // target should become responder
       expect(getResponderNode()).toBe(targetRef.current);
       expect(eventLog).toEqual([
@@ -2245,17 +2093,13 @@ describe('useResponderEvents', () => {
       eventLog = [];
       // remove first touch, keep second touch that
       // started within the current responder (target).
-      act(() => {
-        parent.pointerup({ pointerType, pointerId: 1 });
-      });
+      domEvent.pointerup(parentRef.current, { pointerType, pointerId: 1 });
       // responder doesn't change, "end" event called on responder
       expect(getResponderNode()).toBe(targetRef.current);
       expect(eventLog).toEqual(['target: onResponderEnd']);
       eventLog = [];
       // add touch back on parent
-      act(() => {
-        parent.pointerdown({ pointerType, pointerId: 1 });
-      });
+      domEvent.pointerdown(parentRef.current, { pointerType, pointerId: 1 });
       // responder doesn't change, "start" event called on responder
       expect(getResponderNode()).toBe(targetRef.current);
       expect(eventLog).toEqual([
@@ -2267,9 +2111,7 @@ describe('useResponderEvents', () => {
       ]);
       eventLog = [];
       // move touch on parent
-      act(() => {
-        parent.pointermove({ pointerType, pointerId: 1 });
-      });
+      domEvent.pointermove(parentRef.current, { pointerType, pointerId: 1 });
       // responder doesn't change, "move" event dispatched on responder
       expect(getResponderNode()).toBe(targetRef.current);
       expect(eventLog).toEqual([
@@ -2281,9 +2123,7 @@ describe('useResponderEvents', () => {
       ]);
       eventLog = [];
       // remove touch that started within current responder
-      act(() => {
-        target.pointerup({ pointerType, pointerId: 2 });
-      });
+      domEvent.pointerup(targetRef.current, { pointerType, pointerId: 2 });
       // responder is released
       expect(getResponderNode()).toBeNull();
       expect(eventLog).toEqual([
@@ -2379,12 +2219,8 @@ describe('useResponderEvents', () => {
 
       // render
       render(<Component />);
-      const target = createEventTarget(targetRef.current);
-      const sibling = createEventTarget(siblingRef.current);
       // gesture start on target
-      act(() => {
-        target.pointerdown({ pointerType, pointerId: 1 });
-      });
+      domEvent.pointerdown(targetRef.current, { pointerType, pointerId: 1 });
       expect(getResponderNode()).toBe(targetRef.current);
       expect(eventLog).toEqual([
         'parent: onStartShouldSetResponderCapture',
@@ -2395,9 +2231,7 @@ describe('useResponderEvents', () => {
       ]);
       eventLog = [];
       // second gesture start on sibling
-      act(() => {
-        sibling.pointerdown({ pointerType, pointerId: 2 });
-      });
+      domEvent.pointerdown(siblingRef.current, { pointerType, pointerId: 2 });
       // target remains responder
       expect(getResponderNode()).toBe(targetRef.current);
       // negotiates from first common ancestor of current responder and sibling (i.e., parent)
@@ -2408,9 +2242,7 @@ describe('useResponderEvents', () => {
       ]);
       eventLog = [];
       // gesture move on target
-      act(() => {
-        target.pointermove({ pointerType, pointerId: 1 });
-      });
+      domEvent.pointermove(targetRef.current, { pointerType, pointerId: 1 });
       // target remains responder
       expect(getResponderNode()).toBe(targetRef.current);
       // negotiates from first common ancestor
@@ -2421,9 +2253,7 @@ describe('useResponderEvents', () => {
       ]);
       eventLog = [];
       // gesture move on sibling
-      act(() => {
-        sibling.pointermove({ pointerType, pointerId: 2 });
-      });
+      domEvent.pointermove(siblingRef.current, { pointerType, pointerId: 2 });
       // target remains responder
       expect(getResponderNode()).toBe(targetRef.current);
       // negotiates from first common ancestor
@@ -2513,14 +2343,10 @@ describe('useResponderEvents', () => {
 
       // render
       render(<Component />);
-      const target = createEventTarget(targetRef.current);
-      const sibling = createEventTarget(siblingRef.current);
       // gesture start and move on target
-      act(() => {
-        target.pointerdown({ pointerType });
-        target.pointermove({ pointerType });
-        sibling.pointermove({ pointerType });
-      });
+      domEvent.pointerdown(targetRef.current, { pointerType });
+      domEvent.pointermove(targetRef.current, { pointerType });
+      domEvent.pointermove(siblingRef.current, { pointerType });
       // target remains responder, no negotation occurs
       expect(eventLog).toEqual([
         'target: onStartShouldSetResponderCapture',
@@ -2617,11 +2443,8 @@ describe('useResponderEvents', () => {
 
       // render
       render(<Component />);
-      const target = createEventTarget(targetRef.current);
       // first touch
-      act(() => {
-        target.pointerdown({ pointerType });
-      });
+      domEvent.pointerdown(targetRef.current, { pointerType });
       // target becomes responder
       expect(getResponderNode()).toBe(targetRef.current);
       expect(eventLog).toEqual([
@@ -2634,9 +2457,7 @@ describe('useResponderEvents', () => {
       ]);
       eventLog = [];
       // move first touch
-      act(() => {
-        target.pointermove({ pointerType });
-      });
+      domEvent.pointermove(targetRef.current, { pointerType });
       // target remains responder, parent was rejected
       expect(getResponderNode()).toBe(targetRef.current);
       expect(eventLog).toEqual([
@@ -2649,9 +2470,7 @@ describe('useResponderEvents', () => {
       ]);
       eventLog = [];
       // add second touch
-      act(() => {
-        target.pointerdown({ pointerType, pointerId: 2 });
-      });
+      domEvent.pointerdown(targetRef.current, { pointerType, pointerId: 2 });
       // target remains responder, parent was rejected
       expect(getResponderNode()).toBe(targetRef.current);
       expect(eventLog).toEqual([
@@ -2752,12 +2571,8 @@ describe('useResponderEvents', () => {
 
       // render
       render(<Component />);
-      const target = createEventTarget(targetRef.current);
-      const parent = createEventTarget(parentRef.current);
       // first touch
-      act(() => {
-        target.pointerdown({ pointerType });
-      });
+      domEvent.pointerdown(targetRef.current, { pointerType });
       // target becomes responder
       expect(getResponderNode()).toBe(targetRef.current);
       expect(eventLog).toEqual([
@@ -2770,9 +2585,7 @@ describe('useResponderEvents', () => {
       ]);
       eventLog = [];
       // then scroll
-      act(() => {
-        parent.scroll();
-      });
+      domEvent.scroll(parentRef.current);
       // target remains responder, parent rejected
       expect(getResponderNode()).toBe(targetRef.current);
       expect(eventLog).toEqual([
@@ -2789,9 +2602,7 @@ describe('useResponderEvents', () => {
         return true;
       };
       // scroll
-      act(() => {
-        parent.scroll();
-      });
+      domEvent.scroll(parentRef.current);
       expect(getResponderNode()).toBe(parentRef.current);
       expect(eventLog).toEqual([
         'grandParent: onScrollShouldSetResponderCapture',
@@ -2853,10 +2664,7 @@ describe('useResponderEvents', () => {
 
       // render
       render(<Component />);
-      const target = createEventTarget(targetRef.current);
-      act(() => {
-        target.pointerdown({ pointerType });
-      });
+      domEvent.pointerdown(targetRef.current, { pointerType });
       expect(eventLog).toEqual([
         'grandParent: onStartShouldSetResponderCapture',
         'parent: onStartShouldSetResponderCapture'

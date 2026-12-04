@@ -12,15 +12,10 @@ import {
   defaultPointerId,
   defaultPointerSize
 } from './constants';
-import { platform } from './domEnvironment';
-import type {
-  FocusEventPayload,
-  PointerEventPayload,
-  PointerType
-} from './domEvents';
+import type { FocusEventPayload, PointerEventPayload } from './domEvents';
 import * as domEvents from './domEvents';
-import type { TouchData } from './touchStore';
-import * as touchStore from './touchStore';
+import type { TouchData } from './pointerStore';
+import * as pointerStore from './pointerStore';
 
 /**
  * Converts a PointerEvent payload to a Touch
@@ -78,18 +73,10 @@ function createTouchEventPayload(
     metaKey,
     preventDefault,
     shiftKey,
-    targetTouches: touchStore.getTargetTouches(target),
+    targetTouches: pointerStore.getTargetTouches(target),
     timeStamp,
-    touches: touchStore.getTouches()
+    touches: pointerStore.getTouches()
   };
-}
-
-function getPointerType(payload?: PointerEventPayload) {
-  let pointerType: PointerType = 'mouse';
-  if (payload?.pointerType != null) {
-    pointerType = payload.pointerType;
-  }
-  return pointerType;
 }
 
 /**
@@ -118,7 +105,7 @@ export function contextmenu(
   defaultPayload: PointerEventPayload = {}
 ) {
   const dispatch = (arg: Event) => target.dispatchEvent(arg);
-  const pointerType = getPointerType(defaultPayload);
+  const { pointerType = 'mouse' } = defaultPayload;
 
   const {
     ctrlKey,
@@ -137,10 +124,10 @@ export function contextmenu(
 
   const preventDefault = payload.preventDefault;
 
-  if (pointerType === 'touch') {
+  if (pointerType !== 'mouse') {
     dispatch(domEvents.pointerdown(payload));
     const touch = createTouch(target, payload);
-    touchStore.addTouch(touch);
+    pointerStore.addTouch(touch);
     const touchEventPayload = createTouchEventPayload(target, touch, payload);
     dispatch(domEvents.touchstart(touchEventPayload));
     dispatch(
@@ -158,26 +145,40 @@ export function contextmenu(
         preventDefault
       })
     );
-    touchStore.removeTouch(touch);
-  } else if (pointerType === 'mouse') {
-    if (ctrlKey === true) {
-      const { button, buttons } = payload;
-      dispatch(domEvents.pointerdown({ ...payload, ctrlKey }));
-      dispatch(domEvents.mousedown({ ...payload, ctrlKey }));
-      if (platform.get() === 'mac') {
-        dispatch(
-          domEvents.contextmenu({ button, buttons, ctrlKey, preventDefault })
-        );
-      }
-    } else {
-      const button = buttonType.secondary;
-      const buttons = buttonsType.secondary;
-      dispatch(domEvents.pointerdown({ ...payload, button, buttons }));
-      dispatch(domEvents.mousedown({ ...payload, button, buttons }));
+    pointerStore.markGesture();
+  } else if (ctrlKey === true) {
+    const { button, buttons } = payload;
+    pointerStore.setMousePress(payload.pointerId, {
+      button,
+      contextMenu: navigator.platform === 'MacIntel'
+    });
+    dispatch(domEvents.pointerdown({ ...payload, ctrlKey }));
+    dispatch(domEvents.mousedown({ ...payload, ctrlKey }));
+    if (navigator.platform === 'MacIntel') {
       dispatch(
-        domEvents.contextmenu({ ...payload, button, buttons, preventDefault })
+        domEvents.contextmenu({ button, buttons, ctrlKey, preventDefault })
       );
     }
+  } else {
+    const button = buttonType.secondary;
+    const buttons = buttonsType.secondary;
+    pointerStore.setMousePress(payload.pointerId, {
+      button,
+      contextMenu: true
+    });
+    dispatch(domEvents.pointerdown({ ...payload, button, buttons }));
+    dispatch(domEvents.mousedown({ ...payload, button, buttons }));
+    dispatch(
+      domEvents.contextmenu({ ...payload, button, buttons, preventDefault })
+    );
+  }
+}
+
+export function blur(target: Node | Window, payload: FocusEventPayload = {}) {
+  // A window dispatches only blur, and an element then dispatches focusout
+  target.dispatchEvent(domEvents.blur(payload));
+  if (target instanceof Node) {
+    target.dispatchEvent(domEvents.focusout(payload));
   }
 }
 
@@ -189,57 +190,62 @@ export function focus(
   const { relatedTarget, ...payload } = defaultPayload;
   const blurPayload = { ...payload, relatedTarget: target };
   const focusPayload = { ...payload, relatedTarget };
-  if (relatedTarget) {
-    relatedTarget.dispatchEvent(domEvents.focusout(blurPayload));
-  }
-  dispatch(domEvents.focusin(focusPayload));
+  // Same order as browsers: blur and focusout on the element losing focus,
+  // then focus and focusin on the element gaining it
   if (relatedTarget) {
     relatedTarget.dispatchEvent(domEvents.blur(blurPayload));
+    relatedTarget.dispatchEvent(domEvents.focusout(blurPayload));
   }
   dispatch(domEvents.focus(focusPayload));
+  dispatch(domEvents.focusin(focusPayload));
 }
 
 export function pointercancel(
   target: Node | Window,
-  defaultPayload?: PointerEventPayload
+  defaultPayload: PointerEventPayload = {}
 ) {
-  const dispatchEvent = (arg: Event) => target.dispatchEvent(arg);
-  const pointerType = getPointerType(defaultPayload);
+  const dispatch = (arg: Event) => target.dispatchEvent(arg);
+  const { pointerType = 'mouse' } = defaultPayload;
 
   const payload = {
     pointerId: defaultPointerId,
-    pointerType,
-    ...defaultPayload
+    ...defaultPayload,
+    pointerType
   };
 
-  dispatchEvent(domEvents.pointercancel(payload));
+  dispatch(domEvents.pointercancel(payload));
 
   if (pointerType === 'mouse') {
-    dispatchEvent(domEvents.dragstart(payload));
+    pointerStore.takeMousePress(payload.pointerId);
+    dispatch(domEvents.dragstart(payload));
   } else {
     const touch = createTouch(target, payload);
-    touchStore.removeTouch(touch);
+    pointerStore.removeTouch(touch);
     const touchEventPayload = createTouchEventPayload(target, touch, payload);
-    dispatchEvent(domEvents.touchcancel(touchEventPayload));
+    dispatch(domEvents.touchcancel(touchEventPayload));
   }
 }
 
 export function pointerdown(
   target: Node | Window,
-  defaultPayload?: PointerEventPayload
+  defaultPayload: PointerEventPayload = {}
 ) {
   const dispatch = (arg: Event) => target.dispatchEvent(arg);
-  const pointerType = getPointerType(defaultPayload);
+  const { pointerType = 'mouse' } = defaultPayload;
 
   const payload = {
     button: buttonType.primary,
     buttons: buttonsType.primary,
     pointerId: defaultPointerId,
-    pointerType,
-    ...defaultPayload
+    ...defaultPayload,
+    pointerType
   };
 
   if (pointerType === 'mouse') {
+    pointerStore.setMousePress(payload.pointerId, {
+      button: payload.button,
+      contextMenu: navigator.platform === 'MacIntel' && payload.ctrlKey === true
+    });
     dispatch(domEvents.pointerover(payload));
     dispatch(domEvents.pointerenter(payload));
     dispatch(domEvents.mouseover(payload));
@@ -253,7 +259,7 @@ export function pointerdown(
     dispatch(domEvents.pointerdown(payload));
 
     const touch = createTouch(target, payload);
-    touchStore.addTouch(touch);
+    pointerStore.addTouch(touch);
     const touchEventPayload = createTouchEventPayload(target, touch, payload);
     dispatch(domEvents.touchstart(touchEventPayload));
     dispatch(domEvents.gotpointercapture(payload));
@@ -262,80 +268,75 @@ export function pointerdown(
 
 export function pointerover(
   target: Node | Window,
-  defaultPayload?: PointerEventPayload
+  defaultPayload: PointerEventPayload = {}
 ) {
   const dispatch = (arg: Event) => target.dispatchEvent(arg);
+  const { pointerType = 'mouse' } = defaultPayload;
 
   const payload = {
     pointerId: defaultPointerId,
-    ...defaultPayload
+    ...defaultPayload,
+    pointerType
   };
 
-  // Pointer must move before it can dispatch "over"
-  dispatch(domEvents.pointermove());
-  dispatch(domEvents.pointerover(payload));
-  dispatch(domEvents.pointerenter(payload));
-  dispatch(domEvents.mousemove());
-  dispatch(domEvents.mouseover(payload));
-  dispatch(domEvents.mouseenter(payload));
+  if (pointerType === 'mouse') {
+    // Pointer must move before it can dispatch "over"
+    dispatch(domEvents.pointermove());
+    dispatch(domEvents.pointerover(payload));
+    dispatch(domEvents.pointerenter(payload));
+    dispatch(domEvents.mousemove());
+    dispatch(domEvents.mouseover(payload));
+    dispatch(domEvents.mouseenter(payload));
+  } else {
+    dispatch(domEvents.pointerover(payload));
+    dispatch(domEvents.pointerenter(payload));
+  }
 }
 
 export function pointerout(
   target: Node | Window,
-  defaultPayload?: PointerEventPayload
+  defaultPayload: PointerEventPayload = {}
 ) {
   const dispatch = (arg: Event) => target.dispatchEvent(arg);
+  const { pointerType = 'mouse' } = defaultPayload;
 
   const payload = {
     pointerId: defaultPointerId,
-    ...defaultPayload
+    ...defaultPayload,
+    pointerType
   };
 
-  const { relatedTarget } = payload;
+  // Leave events only fire when the pointer exits the subtree
+  const leavesSubtree = !(target as Node).contains(
+    payload.relatedTarget as Node | null
+  );
 
   dispatch(domEvents.pointerout(payload));
-  // Only call the leave event if exiting the subtree
-  if (!(target as Node).contains(relatedTarget as Node | null)) {
+  if (leavesSubtree) {
     dispatch(domEvents.pointerleave(payload));
   }
 
-  dispatch(domEvents.mouseout(payload));
-  if (!(target as Node).contains(relatedTarget as Node | null)) {
-    // Only call the leave event if exiting the subtree
-    dispatch(domEvents.mouseleave(payload));
+  if (pointerType === 'mouse') {
+    dispatch(domEvents.mouseout(payload));
+    if (leavesSubtree) {
+      dispatch(domEvents.mouseleave(payload));
+    }
   }
 }
 
-// pointer is not down while moving
-export function pointerhover(
-  target: Node | Window,
-  defaultPayload?: PointerEventPayload
-) {
-  const dispatch = (arg: Event) => target.dispatchEvent(arg);
-
-  const payload = {
-    pointerId: defaultPointerId,
-    ...defaultPayload
-  };
-
-  dispatch(domEvents.pointermove(payload));
-  dispatch(domEvents.mousemove(payload));
-}
-
-// pointer is down while moving
 export function pointermove(
   target: Node | Window,
-  defaultPayload?: PointerEventPayload
+  defaultPayload: PointerEventPayload = {}
 ) {
   const dispatch = (arg: Event) => target.dispatchEvent(arg);
-  const pointerType = getPointerType(defaultPayload);
+  const { pointerType = 'mouse' } = defaultPayload;
 
   const payload: PointerEventPayload = {
     button: buttonType.primary,
     buttons: buttonsType.primary,
     pointerId: defaultPointerId,
-    pointerType,
-    ...defaultPayload
+    ...defaultPayload,
+    pointerType
   };
 
   if (pointerType === 'mouse') {
@@ -351,7 +352,7 @@ export function pointermove(
     );
 
     const touch = createTouch(target, payload);
-    touchStore.updateTouch(touch);
+    pointerStore.updateTouch(touch);
     const touchEventPayload = createTouchEventPayload(target, touch, payload);
     dispatch(domEvents.touchmove(touchEventPayload));
   }
@@ -359,20 +360,26 @@ export function pointermove(
 
 export function pointerup(
   target: Node | Window,
-  defaultPayload?: PointerEventPayload
+  defaultPayload: PointerEventPayload = {}
 ) {
   const dispatch = (arg: Event) => target.dispatchEvent(arg);
-  const pointerType = getPointerType(defaultPayload);
+  const { pointerType = 'mouse', pointerId = defaultPointerId } =
+    defaultPayload;
+
+  const press =
+    pointerType === 'mouse' ? pointerStore.takeMousePress(pointerId) : null;
 
   const payload = {
-    pointerId: defaultPointerId,
-    pointerType,
-    ...defaultPayload
+    button: press?.button ?? buttonType.primary,
+    pointerId,
+    ...defaultPayload,
+    pointerType
   };
 
   const isPrimaryButton = payload.button === buttonType.primary;
   const isContextMenuAction =
-    platform.get() === 'mac' && payload.ctrlKey === true;
+    press?.contextMenu === true ||
+    (navigator.platform === 'MacIntel' && payload.ctrlKey === true);
 
   if (pointerType === 'mouse') {
     dispatch(domEvents.pointerup(payload));
@@ -387,10 +394,10 @@ export function pointerup(
     dispatch(domEvents.pointerleave(payload));
 
     const touch = createTouch(target, payload);
-    const isGesture = touchStore.removeTouch(touch);
+    const isGesture = pointerStore.removeTouch(touch);
     const touchEventPayload = createTouchEventPayload(target, touch, payload);
     dispatch(domEvents.touchend(touchEventPayload));
-    // emulated mouse events don't occur for multi-touch or after 'touchmove'
+    // emulated mouse events and click only follow a single touch with no 'touchmove'
     if (!isGesture) {
       dispatch(domEvents.mouseover(payload));
       dispatch(domEvents.mousemove(payload));
@@ -400,17 +407,8 @@ export function pointerup(
     if (!isGesture) {
       dispatch(domEvents.mouseup(payload));
     }
-    if (isPrimaryButton && !isContextMenuAction) {
+    if (!isGesture && isPrimaryButton && !isContextMenuAction) {
       dispatch(domEvents.click(payload));
     }
   }
-}
-
-/**
- * This function should be called after each test to ensure the touchStore is cleared
- * in cases where the mock pointers weren't released before the test completed
- * (e.g., a test failed or ran a partial gesture).
- */
-export function clearPointers() {
-  touchStore.clear();
 }

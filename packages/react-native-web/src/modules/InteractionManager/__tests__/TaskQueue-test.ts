@@ -36,7 +36,7 @@ describe('TaskQueue', () => {
     sequenceId = 0;
   });
 
-  it('should run a basic task', () => {
+  test('should run a basic task', () => {
     const task1 = createSequenceTask(1);
     taskQueue.enqueue(task1);
     expect(taskQueue.hasTasksToProcess()).toBe(true);
@@ -44,7 +44,7 @@ describe('TaskQueue', () => {
     expectToHaveBeenCalledOnce(task1);
   });
 
-  it('should handle nested tasks', () => {
+  test('should handle nested tasks', () => {
     const task1 = vi.fn(() => {
       expect(++sequenceId).toBe(1);
       taskQueue.enqueue(task3);
@@ -61,7 +61,7 @@ describe('TaskQueue', () => {
     expectToHaveBeenCalledOnce(task3);
   });
 
-  it('should be able to cancel tasks', () => {
+  test('should be able to cancel tasks', () => {
     const task1 = vi.fn();
     const task2 = createSequenceTask(1);
     const task3 = vi.fn();
@@ -79,7 +79,7 @@ describe('TaskQueue', () => {
     expect(taskQueue.hasTasksToProcess()).toBe(false);
   });
 
-  it('should not crash when last task is cancelled', () => {
+  test('should not crash when last task is cancelled', () => {
     const task1 = vi.fn();
     taskQueue.enqueue(task1);
     taskQueue.cancelTasks([task1]);

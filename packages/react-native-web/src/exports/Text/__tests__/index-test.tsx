@@ -5,8 +5,8 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { act, render, type RenderResult } from '@testing-library/react';
-import { createEventTarget } from 'dom-event-testing-library';
+import { act, render } from '@testing-library/react';
+import { domEvent } from 'dom-event-testing-library';
 import { createRef } from 'react';
 
 import Text from '../';
@@ -184,15 +184,9 @@ describe('components/Text', () => {
     test('is called', () => {
       const onBlur = vi.fn();
       const ref = createRef<HostNode>();
-      act(() => {
-        render(<Text onBlur={onBlur} ref={ref} />);
-      });
-      const target = createEventTarget(ref.current);
-      const body = createEventTarget(document.body);
-      act(() => {
-        target.focus();
-        body.focus({ relatedTarget: target.node });
-      });
+      render(<Text onBlur={onBlur} ref={ref} />);
+      domEvent.focus(ref.current);
+      domEvent.focus(document.body, { relatedTarget: ref.current });
       expect(onBlur).toHaveBeenCalled();
     });
   });
@@ -201,26 +195,16 @@ describe('components/Text', () => {
     test('is called', () => {
       const onClick = vi.fn();
       const ref = createRef<HostNode>();
-      act(() => {
-        render(<Text onClick={onClick} ref={ref} />);
-      });
-      const target = createEventTarget(ref.current);
-      act(() => {
-        target.click();
-      });
+      render(<Text onClick={onClick} ref={ref} />);
+      domEvent.click(ref.current);
       expect(onClick).toHaveBeenCalled();
     });
 
     test('is still called if "onPress" is provided', () => {
       const onClick = vi.fn();
       const ref = createRef<HostNode>();
-      act(() => {
-        render(<Text onClick={onClick} onPress={() => {}} ref={ref} />);
-      });
-      const target = createEventTarget(ref.current);
-      act(() => {
-        target.click();
-      });
+      render(<Text onClick={onClick} onPress={() => {}} ref={ref} />);
+      domEvent.click(ref.current);
       expect(onClick).toHaveBeenCalled();
     });
   });
@@ -229,13 +213,8 @@ describe('components/Text', () => {
     test('is called', () => {
       const onFocus = vi.fn();
       const ref = createRef<HostNode>();
-      act(() => {
-        render(<Text onFocus={onFocus} ref={ref} />);
-      });
-      const target = createEventTarget(ref.current);
-      act(() => {
-        target.focus();
-      });
+      render(<Text onFocus={onFocus} ref={ref} />);
+      domEvent.focus(ref.current);
       expect(onFocus).toHaveBeenCalled();
     });
   });
@@ -244,13 +223,8 @@ describe('components/Text', () => {
     test('is called', () => {
       const onPointerDown = vi.fn();
       const ref = createRef<HostNode>();
-      act(() => {
-        render(<Text onPointerDown={onPointerDown} ref={ref} />);
-      });
-      const target = createEventTarget(ref.current);
-      act(() => {
-        target.pointerdown({ pointerType: 'touch' });
-      });
+      render(<Text onPointerDown={onPointerDown} ref={ref} />);
+      domEvent.pointerdown(ref.current, { pointerType: 'touch' });
       expect(onPointerDown).toHaveBeenCalled();
     });
   });
@@ -259,27 +233,16 @@ describe('components/Text', () => {
     test('is called', () => {
       const onPress = vi.fn();
       const ref = createRef<HostNode>();
-      act(() => {
-        render(<Text onPress={onPress} ref={ref} />);
-      });
-      const target = createEventTarget(ref.current);
-      act(() => {
-        target.pointerdown({ button: 0 });
-        target.pointerup({ button: 0 });
-      });
+      render(<Text onPress={onPress} ref={ref} />);
+      domEvent.press(ref.current);
       expect(onPress).toHaveBeenCalled();
     });
 
     test('is not called if "onClick" is provided', () => {
       const onPress = vi.fn();
       const ref = createRef<HostNode>();
-      act(() => {
-        render(<Text onClick={() => {}} onPress={onPress} ref={ref} />);
-      });
-      const target = createEventTarget(ref.current);
-      act(() => {
-        target.click();
-      });
+      render(<Text onClick={() => {}} onPress={onPress} ref={ref} />);
+      domEvent.click(ref.current);
       expect(onPress).not.toHaveBeenCalled();
     });
   });
@@ -348,7 +311,7 @@ describe('components/Text', () => {
       resize();
       resize();
 
-      expect(onTextLayout).toHaveBeenCalledTimes(1);
+      expect(onTextLayout).toHaveBeenCalledOnce();
       expect(onTextLayout.mock.calls[0][0].nativeEvent.lines).toEqual([
         expect.objectContaining({
           text: 'Hello ',
@@ -432,24 +395,17 @@ describe('components/Text', () => {
 
     test('is not called for prop changes', () => {
       const ref = vi.fn();
-      let rerender: RenderResult['rerender'];
-      act(() => {
-        ({ rerender } = render(
-          <Text nativeID="123" ref={ref} style={{ borderWidth: 5 }} />
-        ));
-      });
+      const { rerender } = render(
+        <Text nativeID="123" ref={ref} style={{ borderWidth: 5 }} />
+      );
       expect(ref).toHaveBeenCalledOnce();
-      act(() => {
-        rerender(<Text nativeID="1234" ref={ref} style={{ borderWidth: 6 }} />);
-      });
+      rerender(<Text nativeID="1234" ref={ref} style={{ borderWidth: 6 }} />);
       expect(ref).toHaveBeenCalledOnce();
     });
 
     test('node has imperative methods', () => {
       const ref = createRef<HostNode>();
-      act(() => {
-        render(<Text ref={ref} />);
-      });
+      render(<Text ref={ref} />);
       const node = ref.current;
       expect(node?.measure).toBeTypeOf('function');
       expect(node?.measureLayout).toBeTypeOf('function');

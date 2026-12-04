@@ -1,7 +1,0 @@
-// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
-
-exports[`testWithPointerType: mouse 1`] = `"mouse"`;
-
-exports[`testWithPointerType: pen 1`] = `"pen"`;
-
-exports[`testWithPointerType: touch 1`] = `"touch"`;

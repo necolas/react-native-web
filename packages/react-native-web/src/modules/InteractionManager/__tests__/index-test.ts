@@ -21,7 +21,7 @@ describe('InteractionManager', () => {
     InteractionManager = (await import('../index.js')).default;
   });
 
-  it('run tasks asynchronously when there are interactions', () => {
+  test('run tasks asynchronously when there are interactions', () => {
     const task = vi.fn();
     InteractionManager.runAfterInteractions(task);
     expect(task).not.toHaveBeenCalled();
@@ -30,7 +30,7 @@ describe('InteractionManager', () => {
     expect(task).toHaveBeenCalled();
   });
 
-  it('runs tasks when interactions complete', () => {
+  test('runs tasks when interactions complete', () => {
     const task = vi.fn();
     const handle = InteractionManager.createInteractionHandle();
     InteractionManager.runAfterInteractions(task);
@@ -43,7 +43,7 @@ describe('InteractionManager', () => {
     expect(task).toHaveBeenCalled();
   });
 
-  it('runs tasks when an interaction starts and ends before the update', () => {
+  test('runs tasks when an interaction starts and ends before the update', () => {
     const task = vi.fn();
     const handle = InteractionManager.createInteractionHandle();
     InteractionManager.runAfterInteractions(task);
@@ -53,7 +53,7 @@ describe('InteractionManager', () => {
     expect(task).toHaveBeenCalled();
   });
 
-  it('does not run tasks twice', () => {
+  test('does not run tasks twice', () => {
     const task1 = vi.fn();
     const task2 = vi.fn();
     InteractionManager.runAfterInteractions(task1);
@@ -65,7 +65,7 @@ describe('InteractionManager', () => {
     expectToHaveBeenCalledOnce(task1);
   });
 
-  it('runs tasks added while processing previous tasks', () => {
+  test('runs tasks added while processing previous tasks', () => {
     const task1 = vi.fn(() => {
       InteractionManager.runAfterInteractions(task2);
     });
@@ -80,7 +80,7 @@ describe('InteractionManager', () => {
     expect(task2).toHaveBeenCalled();
   });
 
-  it('allows tasks to be cancelled', () => {
+  test('allows tasks to be cancelled', () => {
     const task1 = vi.fn();
     const task2 = vi.fn();
     const pending1 = InteractionManager.runAfterInteractions(task1);

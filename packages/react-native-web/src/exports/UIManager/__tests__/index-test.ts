@@ -31,13 +31,14 @@ describe('apis/UIManager', () => {
       expect(node.getAttribute('tabIndex')).toEqual('0');
     });
 
-    test('doesn\'t set tabIndex="-1" on elements focusable by default', () => {
-      ['a', 'input', 'select', 'textarea'].forEach((name) => {
+    test.for(['a', 'input', 'select', 'textarea'])(
+      'doesn\'t set tabIndex="-1" on elements focusable by default: %s',
+      (name) => {
         const node = createStyledNode(name);
         UIManager.focus(node);
         expect(node.getAttribute('tabIndex')).toBeNull();
-      });
-    });
+      }
+    );
 
     test('doesn\'t set tabIndex="-1" in other cases', () => {
       // on body
@@ -102,12 +103,7 @@ describe('apis/UIManager', () => {
       return { scrollView, content, node };
     };
 
-    beforeEach(() => {
-      vi.useFakeTimers();
-    });
-
     afterEach(() => {
-      vi.useRealTimers();
       document.body.innerHTML = '';
     });
 

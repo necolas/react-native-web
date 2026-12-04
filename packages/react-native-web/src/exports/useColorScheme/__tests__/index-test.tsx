@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { act, render } from '@testing-library/react';
+import { act, render, renderHook } from '@testing-library/react';
 import { type ReactNode, useEffect } from 'react';
 
 import useColorScheme from '..';
@@ -22,16 +22,11 @@ describe('useColorScheme', () => {
       .spyOn(Appearance, 'addChangeListener')
       .mockReturnValue({ remove });
 
-    function Component({ label }: { label: string }): ReactNode {
-      const colorScheme = useColorScheme();
-      return <div>{`${label}:${colorScheme}`}</div>;
-    }
-
-    const { rerender, unmount } = render(<Component label="first" />);
+    const { rerender, unmount } = renderHook(() => useColorScheme());
     expect(addChangeListener).toHaveBeenCalledOnce();
     expect(remove).not.toHaveBeenCalled();
 
-    rerender(<Component label="second" />);
+    rerender();
     expect(addChangeListener).toHaveBeenCalledOnce();
     expect(remove).not.toHaveBeenCalled();
 

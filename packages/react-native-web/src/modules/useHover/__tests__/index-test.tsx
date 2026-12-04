@@ -5,8 +5,8 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { act, render } from '@testing-library/react';
-import { clearPointers, createEventTarget } from 'dom-event-testing-library';
+import { render } from '@testing-library/react';
+import { domEvent } from 'dom-event-testing-library';
 import { type RefObject, createRef } from 'react';
 import type { Mock } from 'vitest';
 
@@ -17,11 +17,6 @@ type HoverMock = Mock<(e: PointerEvent) => void>;
 type HoverChangeMock = Mock<(isHovered: boolean) => void>;
 
 describe('useHover', () => {
-  afterEach(() => {
-    // make sure all tests reset state machine tracking pointers on the mock surface
-    clearPointers();
-  });
-
   describe('nested targets', () => {
     let onHoverChange: HoverChangeMock,
       onHoverStart: HoverMock,
@@ -53,29 +48,25 @@ describe('useHover', () => {
 
     test('contains the hover gesture', () => {
       componentInit();
-      const target = createEventTarget(ref.current);
-      const child = createEventTarget(childRef.current);
-      act(() => {
-        target.pointerover();
-        target.pointerout();
-        child.pointerover();
-      });
+      domEvent.pointerover(ref.current);
+      domEvent.pointerout(ref.current);
+      domEvent.pointerover(childRef.current);
       expect(onHoverEnd).toHaveBeenCalled();
-      act(() => {
-        child.pointerout({ relatedTarget: target.node });
+      domEvent.pointerout(childRef.current, {
+        relatedTarget: ref.current
       });
       expect(onHoverStart).toHaveBeenCalledTimes(2);
     });
 
     test('does not restart the hover gesture when leaving the target and child together', () => {
       componentInit();
-      const target = createEventTarget(ref.current);
-      const child = createEventTarget(childRef.current);
-      act(() => {
-        target.pointerover();
-        target.pointerout({ relatedTarget: child.node });
-        child.pointerover();
-        child.pointerout({ relatedTarget: document.body });
+      domEvent.pointerover(ref.current);
+      domEvent.pointerout(ref.current, {
+        relatedTarget: childRef.current
+      });
+      domEvent.pointerover(childRef.current);
+      domEvent.pointerout(childRef.current, {
+        relatedTarget: document.body
       });
       expect(onHoverStart).toHaveBeenCalledOnce();
       expect(onHoverEnd).toHaveBeenCalledOnce();
@@ -100,16 +91,17 @@ describe('useHover', () => {
         );
       };
       render(<Component />);
-      const target = createEventTarget(ref.current);
-      const child = createEventTarget(childRef.current);
-      const grandchild = createEventTarget(grandchildRef.current);
-      act(() => {
-        target.pointerover();
-        target.pointerout({ relatedTarget: child.node });
-        child.pointerover();
-        child.pointerout({ relatedTarget: grandchild.node });
-        grandchild.pointerover();
-        grandchild.pointerout({ relatedTarget: child.node });
+      domEvent.pointerover(ref.current);
+      domEvent.pointerout(ref.current, {
+        relatedTarget: childRef.current
+      });
+      domEvent.pointerover(childRef.current);
+      domEvent.pointerout(childRef.current, {
+        relatedTarget: grandchildRef.current
+      });
+      domEvent.pointerover(grandchildRef.current);
+      domEvent.pointerout(grandchildRef.current, {
+        relatedTarget: childRef.current
       });
       expect(onHoverStart).toHaveBeenCalledOnce();
       expect(onHoverEnd).toHaveBeenCalledOnce();
@@ -141,11 +133,8 @@ describe('useHover', () => {
 
     test('does not call callbacks', () => {
       componentInit();
-      const target = createEventTarget(ref.current);
-      act(() => {
-        target.pointerover();
-        target.pointerout();
-      });
+      domEvent.pointerover(ref.current);
+      domEvent.pointerout(ref.current);
       expect(onHoverChange).not.toHaveBeenCalled();
       expect(onHoverStart).not.toHaveBeenCalled();
       expect(onHoverEnd).not.toHaveBeenCalled();
@@ -167,31 +156,20 @@ describe('useHover', () => {
 
     test('is called for mouse pointers', () => {
       componentInit();
-      const target = createEventTarget(ref.current);
-      act(() => {
-        target.pointerover({ pointerType: 'mouse' });
-      });
+      domEvent.pointerover(ref.current, { pointerType: 'mouse' });
       expect(onHoverStart).toHaveBeenCalledOnce();
     });
 
     test('is not called for touch pointers', () => {
       componentInit();
-      const target = createEventTarget(ref.current);
-      act(() => {
-        target.pointerdown({ pointerType: 'touch' });
-        target.pointerup({ pointerType: 'touch' });
-      });
+      domEvent.press(ref.current, { pointerType: 'touch' });
       expect(onHoverStart).not.toHaveBeenCalled();
     });
 
     test('is called if a mouse pointer is used after a touch pointer', () => {
       componentInit();
-      const target = createEventTarget(ref.current);
-      act(() => {
-        target.pointerdown({ pointerType: 'touch' });
-        target.pointerup({ pointerType: 'touch' });
-        target.pointerover({ pointerType: 'mouse' });
-      });
+      domEvent.press(ref.current, { pointerType: 'touch' });
+      domEvent.pointerover(ref.current, { pointerType: 'mouse' });
       expect(onHoverStart).toHaveBeenCalledOnce();
     });
   });
@@ -211,25 +189,16 @@ describe('useHover', () => {
 
     test('is called for mouse pointers', () => {
       componentInit();
-      const target = createEventTarget(ref.current);
-      act(() => {
-        target.pointerover();
-      });
+      domEvent.pointerover(ref.current);
       expect(onHoverChange).toHaveBeenCalledExactlyOnceWith(true);
-      act(() => {
-        target.pointerout();
-      });
+      domEvent.pointerout(ref.current);
       expect(onHoverChange).toHaveBeenCalledTimes(2);
       expect(onHoverChange).toHaveBeenCalledWith(false);
     });
 
     test('is not called for touch pointers', () => {
       componentInit();
-      const target = createEventTarget(ref.current);
-      act(() => {
-        target.pointerdown({ pointerType: 'touch' });
-        target.pointerup({ pointerType: 'touch' });
-      });
+      domEvent.press(ref.current, { pointerType: 'touch' });
       expect(onHoverChange).not.toHaveBeenCalled();
     });
   });
@@ -254,32 +223,25 @@ describe('useHover', () => {
 
     test('is called for mouse pointers', () => {
       componentInit();
-      const target = createEventTarget(ref.current);
-      act(() => {
-        target.pointerover();
-        target.pointerout();
-      });
+      domEvent.pointerover(ref.current);
+      domEvent.pointerout(ref.current);
       expect(onHoverEnd).toHaveBeenCalledOnce();
     });
 
     test('is not called for touch pointers', () => {
       componentInit();
-      const target = createEventTarget(ref.current);
-      act(() => {
-        target.pointerdown({ pointerType: 'touch' });
-        target.pointerup({ pointerType: 'touch' });
-      });
+      domEvent.press(ref.current, { pointerType: 'touch' });
       expect(onHoverEnd).not.toHaveBeenCalled();
     });
 
     test('is not called when entering children of the target', () => {
       componentInit();
-      const target = createEventTarget(ref.current);
-      const child = createEventTarget(childRef.current);
-      act(() => {
-        target.pointerover();
-        target.pointerout({ relatedTarget: childRef.current });
-        child.pointerover({ relatedTarget: target.node });
+      domEvent.pointerover(ref.current);
+      domEvent.pointerout(ref.current, {
+        relatedTarget: childRef.current
+      });
+      domEvent.pointerover(childRef.current, {
+        relatedTarget: ref.current
       });
       expect(onHoverEnd).not.toHaveBeenCalled();
     });
@@ -309,18 +271,13 @@ describe('useHover', () => {
 
     test('callbacks are called each time', () => {
       componentInit();
-      const target = createEventTarget(ref.current);
-      act(() => {
-        target.pointerover();
-        target.pointerout();
-      });
+      domEvent.pointerover(ref.current);
+      domEvent.pointerout(ref.current);
       expect(onHoverStart).toHaveBeenCalledOnce();
       expect(onHoverEnd).toHaveBeenCalledOnce();
       expect(onHoverChange).toHaveBeenCalledTimes(2);
-      act(() => {
-        target.pointerover();
-        target.pointerout();
-      });
+      domEvent.pointerover(ref.current);
+      domEvent.pointerout(ref.current);
       expect(onHoverStart).toHaveBeenCalledTimes(2);
       expect(onHoverEnd).toHaveBeenCalledTimes(2);
       expect(onHoverChange).toHaveBeenCalledTimes(4);

@@ -44,7 +44,7 @@ describe('Animated', () => {
       );
     });
 
-    it('should work with defaults', () => {
+    test('should work with defaults', () => {
       const interpolation = AnimatedInterpolation.__createInterpolation({
         inputRange: [0, 1],
         outputRange: [0, 1]
@@ -56,7 +56,7 @@ describe('Animated', () => {
       expect(interpolation(1)).toBe(1);
     });
 
-    it('should work with output range', () => {
+    test('should work with output range', () => {
       const interpolation = AnimatedInterpolation.__createInterpolation({
         inputRange: [0, 1],
         outputRange: [100, 200]
@@ -68,7 +68,7 @@ describe('Animated', () => {
       expect(interpolation(1)).toBe(200);
     });
 
-    it('should work with input range', () => {
+    test('should work with input range', () => {
       const interpolation = AnimatedInterpolation.__createInterpolation({
         inputRange: [100, 200],
         outputRange: [0, 1]
@@ -80,7 +80,7 @@ describe('Animated', () => {
       expect(interpolation(200)).toBe(1);
     });
 
-    it('should throw for non monotonic input ranges', () => {
+    test('should throw for non monotonic input ranges', () => {
       expect(() =>
         AnimatedInterpolation.__createInterpolation({
           inputRange: [0, 2, 1],
@@ -96,7 +96,7 @@ describe('Animated', () => {
       ).not.toThrow();
     });
 
-    it('should work with empty input range', () => {
+    test('should work with empty input range', () => {
       const interpolation = AnimatedInterpolation.__createInterpolation({
         inputRange: [0, 10, 10],
         outputRange: [1, 2, 3],
@@ -110,7 +110,7 @@ describe('Animated', () => {
       expect(interpolation(15)).toBe(3);
     });
 
-    it('should work with empty output range', () => {
+    test('should work with empty output range', () => {
       const interpolation = AnimatedInterpolation.__createInterpolation({
         inputRange: [1, 2, 3],
         outputRange: [0, 10, 10],
@@ -125,7 +125,7 @@ describe('Animated', () => {
       expect(interpolation(4)).toBe(10);
     });
 
-    it('should work with easing', () => {
+    test('should work with easing', () => {
       const interpolation = AnimatedInterpolation.__createInterpolation({
         inputRange: [0, 1],
         outputRange: [0, 1],
@@ -138,7 +138,7 @@ describe('Animated', () => {
       expect(interpolation(1)).toBe(1);
     });
 
-    it('should work with extrapolate', () => {
+    test('should work with extrapolate', () => {
       let interpolation = AnimatedInterpolation.__createInterpolation({
         inputRange: [0, 1],
         outputRange: [0, 1],
@@ -170,7 +170,7 @@ describe('Animated', () => {
       expect(interpolation(2)).toBe(2);
     });
 
-    it('should work with keyframes with extrapolate', () => {
+    test('should work with keyframes with extrapolate', () => {
       const interpolation = AnimatedInterpolation.__createInterpolation({
         inputRange: [0, 10, 100, 1000],
         outputRange: [0, 5, 50, 500],
@@ -189,7 +189,7 @@ describe('Animated', () => {
       expect(interpolation(2000)).toBe(1000);
     });
 
-    it('should work with keyframes without extrapolate', () => {
+    test('should work with keyframes without extrapolate', () => {
       const interpolation = AnimatedInterpolation.__createInterpolation({
         inputRange: [0, 1, 2],
         outputRange: [0.2, 1, 0.2],
@@ -199,7 +199,7 @@ describe('Animated', () => {
       expect(interpolation(5)).toBeCloseTo(0.2);
     });
 
-    it('should throw for an infinite input range', () => {
+    test('should throw for an infinite input range', () => {
       expect(() =>
         AnimatedInterpolation.__createInterpolation({
           inputRange: [-Infinity, Infinity],
@@ -215,7 +215,7 @@ describe('Animated', () => {
       ).not.toThrow();
     });
 
-    it('should work with negative infinite', () => {
+    test('should work with negative infinite', () => {
       const interpolation = AnimatedInterpolation.__createInterpolation({
         inputRange: [-Infinity, 0],
         outputRange: [-Infinity, 0],
@@ -231,7 +231,7 @@ describe('Animated', () => {
       expect(interpolation(100)).toBeCloseTo(100);
     });
 
-    it('should work with positive infinite', () => {
+    test('should work with positive infinite', () => {
       const interpolation = AnimatedInterpolation.__createInterpolation({
         inputRange: [5, Infinity],
         outputRange: [5, Infinity],
@@ -249,7 +249,7 @@ describe('Animated', () => {
       expect(interpolation(Infinity)).toBe(Infinity);
     });
 
-    it('should work with output ranges as string', () => {
+    test('should work with output ranges as string', () => {
       const interpolation = AnimatedInterpolation.__createInterpolation({
         inputRange: [0, 1],
         outputRange: ['rgba(0, 100, 200, 0)', 'rgba(50, 150, 250, 0.4)']
@@ -260,7 +260,7 @@ describe('Animated', () => {
       expect(interpolation(1)).toBe('rgba(50, 150, 250, 0.4)');
     });
 
-    it('should work with output ranges as short hex string', () => {
+    test('should work with output ranges as short hex string', () => {
       const interpolation = AnimatedInterpolation.__createInterpolation({
         inputRange: [0, 1],
         outputRange: ['#024', '#9BF']
@@ -271,7 +271,7 @@ describe('Animated', () => {
       expect(interpolation(1)).toBe('rgba(153, 187, 255, 1)');
     });
 
-    it('should work with output ranges as long hex string', () => {
+    test('should work with output ranges as long hex string', () => {
       const interpolation = AnimatedInterpolation.__createInterpolation({
         inputRange: [0, 1],
         outputRange: ['#FF9500', '#87FC70']
@@ -282,7 +282,7 @@ describe('Animated', () => {
       expect(interpolation(1)).toBe('rgba(135, 252, 112, 1)');
     });
 
-    it('should work with output ranges with mixed hex and rgba strings', () => {
+    test('should work with output ranges with mixed hex and rgba strings', () => {
       const interpolation = AnimatedInterpolation.__createInterpolation({
         inputRange: [0, 1],
         outputRange: ['rgba(100, 120, 140, .4)', '#87FC70']
@@ -293,7 +293,7 @@ describe('Animated', () => {
       expect(interpolation(1)).toBe('rgba(135, 252, 112, 1)');
     });
 
-    it('should work with negative and decimal values in string ranges', () => {
+    test('should work with negative and decimal values in string ranges', () => {
       const interpolation = AnimatedInterpolation.__createInterpolation({
         inputRange: [0, 1],
         outputRange: ['-100.5deg', '100deg']
@@ -304,7 +304,7 @@ describe('Animated', () => {
       expect(interpolation(1)).toBe('100deg');
     });
 
-    it('should crash when chaining an interpolation that returns a string', () => {
+    test('should crash when chaining an interpolation that returns a string', () => {
       const interpolation = AnimatedInterpolation.__createInterpolation({
         inputRange: [0, 1],
         outputRange: [0, 1]
@@ -315,7 +315,7 @@ describe('Animated', () => {
       }).toThrow();
     });
 
-    it('should support a mix of color patterns', () => {
+    test('should support a mix of color patterns', () => {
       const interpolation = AnimatedInterpolation.__createInterpolation({
         inputRange: [0, 1, 2],
         outputRange: ['rgba(0, 100, 200, 0)', 'rgb(50, 150, 250)', 'red']
@@ -327,7 +327,7 @@ describe('Animated', () => {
       expect(interpolation(2)).toBe('rgba(255, 0, 0, 1)');
     });
 
-    it('should crash when defining output range with different pattern', () => {
+    test('should crash when defining output range with different pattern', () => {
       expect(() =>
         AnimatedInterpolation.__createInterpolation({
           inputRange: [0, 1],
@@ -336,7 +336,7 @@ describe('Animated', () => {
       ).toThrow();
     });
 
-    it('should round the alpha channel of a color to the nearest thousandth', () => {
+    test('should round the alpha channel of a color to the nearest thousandth', () => {
       const interpolation = AnimatedInterpolation.__createInterpolation({
         inputRange: [0, 1],
         outputRange: ['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 1)']
@@ -348,7 +348,7 @@ describe('Animated', () => {
   });
 
   describe('sequence and loop', () => {
-    it('supports restarting sequence after it was stopped during execution', () => {
+    test('supports restarting sequence after it was stopped during execution', () => {
       const anim1 = createMockAnimation();
       const anim2 = createMockAnimation();
       const cb = vi.fn();
@@ -371,7 +371,7 @@ describe('Animated', () => {
       expect(anim2.start).toHaveBeenCalledTimes(2);
     });
 
-    it('supports restarting sequence after it was finished without a reset', () => {
+    test('supports restarting sequence after it was finished without a reset', () => {
       const anim1 = createMockAnimation();
       const anim2 = createMockAnimation();
       const cb = vi.fn();
@@ -392,7 +392,7 @@ describe('Animated', () => {
       expect(anim2.start).toHaveBeenCalledOnce();
     });
 
-    it('restarts sequence normally in a loop if resetBeforeIteration is false', () => {
+    test('restarts sequence normally in a loop if resetBeforeIteration is false', () => {
       const anim1 = createMockAnimation();
       const anim2 = createMockAnimation();
       const seq = AnimatedImplementation.sequence([anim1, anim2]);

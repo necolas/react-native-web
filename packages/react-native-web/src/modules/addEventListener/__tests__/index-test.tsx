@@ -6,7 +6,7 @@
  */
 
 import { act, render } from '@testing-library/react';
-import { createEventTarget } from 'dom-event-testing-library';
+import { domEvent } from 'dom-event-testing-library';
 import { createRef, useEffect } from 'react';
 import { assert } from 'vitest';
 
@@ -27,13 +27,7 @@ describe('addEventListener', () => {
       }
 
       render(<Component />);
-
-      const target = createEventTarget(targetRef.current);
-
-      act(() => {
-        target.click();
-      });
-
+      domEvent.click(targetRef.current);
       expect(listener).toHaveBeenCalledOnce();
     });
 
@@ -70,12 +64,7 @@ describe('addEventListener', () => {
       }
 
       render(<Component />);
-
-      const parent = createEventTarget(parentRef.current);
-
-      act(() => {
-        parent.click();
-      });
+      domEvent.click(parentRef.current);
 
       expect(listener).not.toHaveBeenCalled();
       expect(listenerCapture).not.toHaveBeenCalled();
@@ -119,12 +108,7 @@ describe('addEventListener', () => {
       }
 
       render(<Component />);
-
-      const child = createEventTarget(childRef.current);
-
-      act(() => {
-        child.click();
-      });
+      domEvent.click(childRef.current);
 
       expect(listenerCapture).toHaveBeenCalledOnce();
       expect(listener).toHaveBeenCalledOnce();
@@ -149,12 +133,7 @@ describe('addEventListener', () => {
       }
 
       render(<Component />);
-
-      const text = createEventTarget(childRef.current?.firstChild);
-
-      act(() => {
-        text.click();
-      });
+      domEvent.click(childRef.current?.firstChild);
 
       expect(listener).toHaveBeenCalledOnce();
     });
@@ -171,12 +150,7 @@ describe('addEventListener', () => {
       }
 
       render(<Component target={document} />);
-
-      const target = createEventTarget(targetRef.current);
-      act(() => {
-        target.click();
-      });
-
+      domEvent.click(targetRef.current);
       expect(listener).toHaveBeenCalledOnce();
     });
 
@@ -192,11 +166,7 @@ describe('addEventListener', () => {
       }
 
       render(<Component target={window} />);
-
-      const target = createEventTarget(targetRef.current);
-      act(() => {
-        target.click();
-      });
+      domEvent.click(targetRef.current);
 
       expect(listener).toHaveBeenCalledOnce();
     });
@@ -262,12 +232,7 @@ describe('addEventListener', () => {
       }
 
       render(<Component />);
-
-      const child = createEventTarget(childRef.current);
-
-      act(() => {
-        child.click();
-      });
+      domEvent.click(childRef.current);
 
       expect(listenerCapture).toHaveBeenCalledTimes(2);
       expect(listener).toHaveBeenCalledTimes(2);
@@ -316,12 +281,7 @@ describe('addEventListener', () => {
       }
 
       render(<Component />);
-
-      const child = createEventTarget(childRef.current);
-
-      act(() => {
-        child.click();
-      });
+      domEvent.click(childRef.current);
 
       expect(listenerCapture).toHaveBeenCalledOnce();
       expect(listenerCaptureAlt).toHaveBeenCalledOnce();
@@ -360,12 +320,7 @@ describe('addEventListener', () => {
       }
 
       render(<Component />);
-
-      const child = createEventTarget(childRef.current);
-
-      act(() => {
-        child.click();
-      });
+      domEvent.click(childRef.current);
 
       expect(childListener).toHaveBeenCalledOnce();
       expect(targetListener).not.toHaveBeenCalled();
@@ -388,12 +343,7 @@ describe('addEventListener', () => {
       }
 
       render(<Component />);
-
-      const target = createEventTarget(targetRef.current);
-
-      act(() => {
-        target.click();
-      });
+      domEvent.click(targetRef.current);
 
       expect(firstListener).toHaveBeenCalledOnce();
       expect(secondListener).not.toHaveBeenCalled();

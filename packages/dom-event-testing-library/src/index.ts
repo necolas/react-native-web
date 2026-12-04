@@ -5,9 +5,9 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { buttonType, buttonsType } from './constants';
+import { act } from 'react';
+
 import type { EventPayload } from './createEvent';
-import { platform } from './domEnvironment';
 import type {
   FocusEventPayload,
   KeyboardEventPayload,
@@ -16,136 +16,115 @@ import type {
 } from './domEvents';
 import * as domEvents from './domEvents';
 import * as domEventSequences from './domEventSequences';
-import { testWithPointerType } from './testHelpers';
+import * as pointerStore from './pointerStore';
 
-const createEventTarget = <T extends Node | Window>(
-  node: T | null | undefined
-) => {
-  if (node == null) {
-    throw new Error('createEventTarget: node is null or undefined');
+type Target = Node | Window | null | undefined;
+
+function dispatch(target: Target, fn: (node: Node | Window) => void) {
+  if (target == null) {
+    throw new Error('dom-event-testing-library: target is null or undefined');
   }
+  act(() => {
+    fn(target);
+  });
+}
 
-  return {
-    node,
-    /**
-     * Simple events abstraction.
-     */
-    blur(payload?: FocusEventPayload) {
-      node.dispatchEvent(domEvents.blur(payload));
-    },
-    click(payload?: MouseEventPayload) {
-      node.dispatchEvent(domEvents.click(payload));
-    },
-    contextmenu(payload?: PointerEventPayload) {
-      domEventSequences.contextmenu(node, payload);
-    },
-    error() {
-      node.dispatchEvent(domEvents.error());
-    },
-    focus(payload?: FocusEventPayload) {
-      domEventSequences.focus(node, payload);
-    },
-    keydown(payload?: KeyboardEventPayload) {
-      node.dispatchEvent(domEvents.keydown(payload));
-    },
-    keyup(payload?: KeyboardEventPayload) {
-      node.dispatchEvent(domEvents.keyup(payload));
-    },
-    load(payload?: EventPayload) {
-      node.dispatchEvent(domEvents.load(payload));
-    },
-    /**
-     * PointerEvent abstraction.
-     * Dispatches the expected sequence of PointerEvents, MouseEvents, and
-     * TouchEvents for a given environment.
-     */
-    // node no longer receives events for the pointer
-    pointercancel(payload?: PointerEventPayload) {
-      domEventSequences.pointercancel(node, payload);
-    },
-    // node dispatches down events
-    pointerdown(payload?: PointerEventPayload) {
-      domEventSequences.pointerdown(node, payload);
-    },
-    // node dispatches move events (pointer is not down)
-    pointerhover(payload?: PointerEventPayload) {
-      domEventSequences.pointerhover(node, payload);
-    },
-    // node dispatches move events (pointer is down)
-    pointermove(payload?: PointerEventPayload) {
-      domEventSequences.pointermove(node, payload);
-    },
-    // node dispatches enter & over events
-    pointerover(payload?: PointerEventPayload) {
-      domEventSequences.pointerover(node, payload);
-    },
-    // node dispatches exit & leave events
-    pointerout(payload?: PointerEventPayload) {
-      domEventSequences.pointerout(node, payload);
-    },
-    // node dispatches up events
-    pointerup(payload?: PointerEventPayload) {
-      domEventSequences.pointerup(node, payload);
-    },
-    scroll(payload?: EventPayload) {
-      node.dispatchEvent(domEvents.scroll());
-    },
-    select(payload?: EventPayload) {
-      node.dispatchEvent(domEvents.select());
-    },
-    // selectionchange is only dispatched on 'document'
-    selectionchange(payload?: EventPayload) {
-      document.dispatchEvent(domEvents.selectionchange());
-    },
-    /**
-     * Gesture abstractions.
-     * Helpers for event sequences expected in a gesture.
-     * target.tap({ pointerType: 'touch' })
-     */
-    tap(payload?: PointerEventPayload) {
-      domEventSequences.pointerdown(node, payload);
-      domEventSequences.pointerup(node, payload);
-    },
-    virtualclick(payload?: MouseEventPayload) {
-      node.dispatchEvent(domEvents.virtualclick(payload));
-    },
-    /**
-     * Utilities
-     */
-    setBoundingClientRect({
-      x,
-      y,
-      width,
-      height
-    }: {
-      x: number;
-      y: number;
-      width: number;
-      height: number;
-    }) {
-      (node as T & Element).getBoundingClientRect = function () {
-        return {
-          width,
-          height,
-          left: x,
-          right: x + width,
-          top: y,
-          bottom: y + height,
-          x,
-          y
-        } as DOMRect;
-      };
-    }
-  };
+function blur(target: Target, payload?: FocusEventPayload) {
+  dispatch(target, (node) => domEventSequences.blur(node, payload));
+}
+
+function click(target: Target, payload?: MouseEventPayload) {
+  dispatch(target, (node) => node.dispatchEvent(domEvents.click(payload)));
+}
+
+function contextmenu(target: Target, payload?: PointerEventPayload) {
+  dispatch(target, (node) => domEventSequences.contextmenu(node, payload));
+}
+
+// Dispatches the complete sequence of focus-related events
+function focus(target: Target, payload?: FocusEventPayload) {
+  dispatch(target, (node) => domEventSequences.focus(node, payload));
+}
+
+function keydown(target: Target, payload?: KeyboardEventPayload) {
+  dispatch(target, (node) => node.dispatchEvent(domEvents.keydown(payload)));
+}
+
+function keyup(target: Target, payload?: KeyboardEventPayload) {
+  dispatch(target, (node) => node.dispatchEvent(domEvents.keyup(payload)));
+}
+
+/**
+ * The pointer functions dispatch the sequence of PointerEvents, MouseEvents
+ * and TouchEvents that browsers produce for the given pointer type.
+ */
+
+// Target no longer receives events for the pointer
+function pointercancel(target: Target, payload?: PointerEventPayload) {
+  dispatch(target, (node) => domEventSequences.pointercancel(node, payload));
+}
+
+function pointerdown(target: Target, payload?: PointerEventPayload) {
+  dispatch(target, (node) => domEventSequences.pointerdown(node, payload));
+}
+
+// Moves while the pointer is down
+function pointermove(target: Target, payload?: PointerEventPayload) {
+  dispatch(target, (node) => domEventSequences.pointermove(node, payload));
+}
+
+// Dispatches enter and over events
+function pointerover(target: Target, payload?: PointerEventPayload) {
+  dispatch(target, (node) => domEventSequences.pointerover(node, payload));
+}
+
+// Dispatches out and leave events
+function pointerout(target: Target, payload?: PointerEventPayload) {
+  dispatch(target, (node) => domEventSequences.pointerout(node, payload));
+}
+
+function pointerup(target: Target, payload?: PointerEventPayload) {
+  dispatch(target, (node) => domEventSequences.pointerup(node, payload));
+}
+
+function press(target: Target, payload?: PointerEventPayload) {
+  dispatch(target, (node) => domEventSequences.pointerdown(node, payload));
+  dispatch(target, (node) => domEventSequences.pointerup(node, payload));
+}
+
+function scroll(target: Target, payload?: EventPayload) {
+  dispatch(target, (node) => node.dispatchEvent(domEvents.scroll(payload)));
+}
+
+function select(target: Target, payload?: EventPayload) {
+  dispatch(target, (node) => node.dispatchEvent(domEvents.select(payload)));
+}
+
+// Browsers dispatch selectionchange on the document
+function selectionchange(target: Target = document, payload?: EventPayload) {
+  dispatch(target, (node) =>
+    node.dispatchEvent(domEvents.selectionchange(payload))
+  );
+}
+
+export const domEvent = {
+  blur,
+  click,
+  contextmenu,
+  focus,
+  keydown,
+  keyup,
+  pointercancel,
+  pointerdown,
+  pointermove,
+  pointerover,
+  pointerout,
+  pointerup,
+  press,
+  scroll,
+  select,
+  selectionchange
 };
 
-const clearPointers = domEventSequences.clearPointers;
-
-export {
-  buttonType,
-  buttonsType,
-  clearPointers,
-  createEventTarget,
-  platform,
-  testWithPointerType
-};
+// Releases the pointers a test left down, e.g., after a failure or a partial gesture
+export const releasePointers = pointerStore.clear;

@@ -7,5 +7,12 @@
   "license": "MIT",
   "author": "Nicolas Gallagher",
   "type": "module",
-  "main": "src/index.ts"
+  "main": "src/index.ts",
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "react": "catalog:"
+  },
+  "peerDependencies": {
+    "react": "catalog:"
+  }
 }

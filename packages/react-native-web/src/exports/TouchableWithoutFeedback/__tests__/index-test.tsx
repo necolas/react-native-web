@@ -1,5 +1,5 @@
 import { act, render } from '@testing-library/react';
-import { createEventTarget } from 'dom-event-testing-library';
+import { domEvent } from 'dom-event-testing-library';
 import { createRef } from 'react';
 
 import TouchableWithoutFeedback from '../';
@@ -67,24 +67,19 @@ describe('components/TouchableWithoutFeedback', () => {
   test('prop "disabled" disables press', () => {
     const onPress = vi.fn();
     const ref = createRef<HostNode>();
-    let container!: HTMLElement;
+
+    const { container } = render(
+      <TouchableWithoutFeedback disabled={true} onPress={onPress}>
+        <View ref={ref} />
+      </TouchableWithoutFeedback>
+    );
 
     act(() => {
-      ({ container } = render(
-        <TouchableWithoutFeedback disabled={true} onPress={onPress}>
-          <View ref={ref} />
-        </TouchableWithoutFeedback>
-      ));
-    });
-
-    const target = createEventTarget(ref.current);
-
-    act(() => {
-      target.pointerdown({ button: 0 });
+      domEvent.pointerdown(ref.current);
       vi.runAllTimers();
     });
     act(() => {
-      target.pointerup({ button: 0 });
+      domEvent.pointerup(ref.current);
       vi.runAllTimers();
     });
 

@@ -6,7 +6,7 @@
  */
 
 import { act, render } from '@testing-library/react';
-import { createEventTarget } from 'dom-event-testing-library';
+import { domEvent } from 'dom-event-testing-library';
 import { Profiler, createRef, useState } from 'react';
 
 import Pressable from '../';
@@ -84,34 +84,25 @@ describe('components/Pressable', () => {
   });
 
   test('focus interaction', () => {
-    let container!: HTMLElement;
     const onBlur = vi.fn();
     const onFocus = vi.fn();
     const ref = createRef<HostNode>();
-    act(() => {
-      ({ container } = render(
-        <Pressable
-          children={({ focused }) =>
-            focused ? <div data-testid="focus-content" /> : null
-          }
-          onBlur={onBlur}
-          onFocus={onFocus}
-          ref={ref}
-          style={({ focused }) => [focused && { outlineColor: 'red' }]}
-        />
-      ));
-    });
-    const target = createEventTarget(ref.current);
-    const body = createEventTarget(document.body);
+    const { container } = render(
+      <Pressable
+        children={({ focused }) =>
+          focused ? <div data-testid="focus-content" /> : null
+        }
+        onBlur={onBlur}
+        onFocus={onFocus}
+        ref={ref}
+        style={({ focused }) => [focused && { outlineColor: 'red' }]}
+      />
+    );
     expect(container.firstChild).toMatchSnapshot();
-    act(() => {
-      target.focus();
-    });
+    domEvent.focus(ref.current);
     expect(onFocus).toHaveBeenCalled();
     expect(container.firstChild).toMatchSnapshot();
-    act(() => {
-      body.focus({ relatedTarget: target.node });
-    });
+    domEvent.focus(document.body, { relatedTarget: ref.current });
     expect(onBlur).toHaveBeenCalled();
     expect(container.firstChild).toMatchSnapshot();
   });
@@ -120,56 +111,35 @@ describe('components/Pressable', () => {
     const onBlur = vi.fn();
     const onFocus = vi.fn();
     const ref = createRef<HostNode>();
-    act(() => {
-      render(
-        <Pressable
-          disabled={true}
-          onBlur={onBlur}
-          onFocus={onFocus}
-          ref={ref}
-        />
-      );
-    });
-    const target = createEventTarget(ref.current);
-    const body = createEventTarget(document.body);
-    act(() => {
-      target.focus();
-    });
+    render(
+      <Pressable disabled={true} onBlur={onBlur} onFocus={onFocus} ref={ref} />
+    );
+    domEvent.focus(ref.current);
     expect(onFocus).toHaveBeenCalled();
-    act(() => {
-      body.focus({ relatedTarget: target.node });
-    });
+    domEvent.focus(document.body, { relatedTarget: ref.current });
     expect(onBlur).toHaveBeenCalled();
   });
 
   test('hover interaction', () => {
-    let container!: HTMLElement;
     const onHoverIn = vi.fn();
     const onHoverOut = vi.fn();
     const ref = createRef<HostNode>();
-    act(() => {
-      ({ container } = render(
-        <Pressable
-          children={({ hovered }) =>
-            hovered ? <div data-testid="hover-content" /> : null
-          }
-          onHoverIn={onHoverIn}
-          onHoverOut={onHoverOut}
-          ref={ref}
-          style={({ hovered }) => [hovered && { outlineColor: 'green' }]}
-        />
-      ));
-    });
-    const target = createEventTarget(ref.current);
+    const { container } = render(
+      <Pressable
+        children={({ hovered }) =>
+          hovered ? <div data-testid="hover-content" /> : null
+        }
+        onHoverIn={onHoverIn}
+        onHoverOut={onHoverOut}
+        ref={ref}
+        style={({ hovered }) => [hovered && { outlineColor: 'green' }]}
+      />
+    );
     expect(container.firstChild).toMatchSnapshot();
-    act(() => {
-      target.pointerover();
-    });
+    domEvent.pointerover(ref.current);
     expect(onHoverIn).toHaveBeenCalled();
     expect(container.firstChild).toMatchSnapshot();
-    act(() => {
-      target.pointerout();
-    });
+    domEvent.pointerout(ref.current);
     expect(onHoverOut).toHaveBeenCalled();
     expect(container.firstChild).toMatchSnapshot();
   });
@@ -180,23 +150,16 @@ describe('components/Pressable', () => {
     const onRender = vi.fn();
     const ref = createRef<HostNode>();
 
-    act(() => {
-      render(
-        <Profiler id="pressable" onRender={onRender}>
-          <Pressable onHoverIn={onHoverIn} onHoverOut={onHoverOut} ref={ref} />
-        </Profiler>
-      );
-    });
+    render(
+      <Profiler id="pressable" onRender={onRender}>
+        <Pressable onHoverIn={onHoverIn} onHoverOut={onHoverOut} ref={ref} />
+      </Profiler>
+    );
 
-    const target = createEventTarget(ref.current);
     onRender.mockClear();
 
-    act(() => {
-      target.pointerover();
-    });
-    act(() => {
-      target.pointerout();
-    });
+    domEvent.pointerover(ref.current);
+    domEvent.pointerout(ref.current);
 
     expect(onHoverIn).toHaveBeenCalled();
     expect(onHoverOut).toHaveBeenCalled();
@@ -204,51 +167,44 @@ describe('components/Pressable', () => {
   });
 
   test('press interaction (pointer)', () => {
-    let container!: HTMLElement;
     const onContextMenu = vi.fn();
     const onPress = vi.fn();
     const onPressIn = vi.fn();
     const onPressOut = vi.fn();
     const ref = createRef<HostNode>();
-    act(() => {
-      ({ container } = render(
-        <Pressable
-          children={({ pressed }) =>
-            pressed ? <div data-testid="press-content" /> : null
-          }
-          onContextMenu={onContextMenu}
-          onPress={onPress}
-          onPressIn={onPressIn}
-          onPressOut={onPressOut}
-          ref={ref}
-          style={({ pressed }) => [pressed && { outlineColor: 'blue' }]}
-        />
-      ));
-    });
-    const target = createEventTarget(ref.current);
+    const { container } = render(
+      <Pressable
+        children={({ pressed }) =>
+          pressed ? <div data-testid="press-content" /> : null
+        }
+        onContextMenu={onContextMenu}
+        onPress={onPress}
+        onPressIn={onPressIn}
+        onPressOut={onPressOut}
+        ref={ref}
+        style={({ pressed }) => [pressed && { outlineColor: 'blue' }]}
+      />
+    );
     expect(container.firstChild).toMatchSnapshot();
     act(() => {
-      target.pointerdown({ button: 0 });
+      domEvent.pointerdown(ref.current);
       vi.runAllTimers();
     });
     expect(onPressIn).toHaveBeenCalled();
     expect(container.firstChild).toMatchSnapshot();
     act(() => {
-      target.pointerup({ button: 0 });
+      domEvent.pointerup(ref.current);
       vi.runAllTimers();
     });
     expect(onPressOut).toHaveBeenCalled();
     expect(onPress).toHaveBeenCalled();
     expect(container.firstChild).toMatchSnapshot();
-    act(() => {
-      target.contextmenu({});
-    });
+    domEvent.contextmenu(ref.current);
     expect(onContextMenu).toHaveBeenCalled();
   });
 
   describe('press interaction (keyboard)', () => {
     test('trigger press when keyup is on the same element', () => {
-      let container!: HTMLElement;
       const onPress = vi.fn();
       const onPressIn = vi.fn();
       const onPressOut = vi.fn();
@@ -273,19 +229,16 @@ describe('components/Pressable', () => {
         ) : null;
       }
 
-      act(() => {
-        ({ container } = render(<TestCase />));
-      });
-      const target = createEventTarget(ref.current);
+      const { container } = render(<TestCase />);
       expect(container.firstChild).toMatchSnapshot();
       act(() => {
-        target.keydown({ key: 'Enter' });
+        domEvent.keydown(ref.current, { key: 'Enter' });
         vi.runAllTimers();
       });
       expect(onPressIn).toHaveBeenCalled();
       expect(container.firstChild).toMatchSnapshot();
       act(() => {
-        target.keyup({ key: 'Enter' });
+        domEvent.keyup(ref.current, { key: 'Enter' });
         vi.runAllTimers();
       });
       expect(onPressOut).toHaveBeenCalled();
@@ -308,14 +261,10 @@ describe('components/Pressable', () => {
         );
       }
 
+      render(<TestCase />);
       act(() => {
-        render(<TestCase />);
-      });
-      const target = createEventTarget(firstRef.current);
-      const body = createEventTarget(document.body);
-      act(() => {
-        target.keydown({ key: 'Enter' });
-        body.keyup({ key: 'Enter' });
+        domEvent.keydown(firstRef.current, { key: 'Enter' });
+        domEvent.keyup(document.body, { key: 'Enter' });
         vi.runAllTimers();
       });
       expect(onPress).not.toHaveBeenCalled();
@@ -325,15 +274,11 @@ describe('components/Pressable', () => {
       const onPress = vi.fn();
       const ref = createRef<HostNode>();
 
-      act(() => {
-        render(<Pressable onPress={onPress} ref={ref} role="link" />);
-      });
-
-      const target = createEventTarget(ref.current);
+      render(<Pressable onPress={onPress} ref={ref} role="link" />);
 
       act(() => {
-        target.keydown({ key: 'Enter' });
-        target.keyup({ key: 'Enter' });
+        domEvent.keydown(ref.current, { key: 'Enter' });
+        domEvent.keyup(ref.current, { key: 'Enter' });
         vi.runAllTimers();
       });
 
@@ -345,23 +290,20 @@ describe('components/Pressable', () => {
       const onPress = vi.fn();
       const ref = createRef<HostNode>();
 
-      act(() => {
-        render(
-          <Pressable
-            href="https://example.com"
-            onPress={onPress}
-            ref={ref}
-            role="link"
-          />
-        );
-      });
+      render(
+        <Pressable
+          href="https://example.com"
+          onPress={onPress}
+          ref={ref}
+          role="link"
+        />
+      );
 
       expect(ref.current?.tagName).toBe('A');
-      const target = createEventTarget(ref.current);
 
       act(() => {
-        target.keydown({ key: 'Enter' });
-        target.keyup({ key: 'Enter' });
+        domEvent.keydown(ref.current, { key: 'Enter' });
+        domEvent.keyup(ref.current, { key: 'Enter' });
         vi.runAllTimers();
       });
 
@@ -375,15 +317,11 @@ describe('components/Pressable', () => {
         const preventDefault = vi.fn();
         const ref = createRef<HostNode>();
 
-        act(() => {
-          render(<Pressable onPress={onPress} ref={ref} role={role} />);
-        });
-
-        const target = createEventTarget(ref.current);
+        render(<Pressable onPress={onPress} ref={ref} role={role} />);
 
         act(() => {
-          target.keydown({ key: ' ', preventDefault });
-          target.keyup({ key: ' ' });
+          domEvent.keydown(ref.current, { key: ' ', preventDefault });
+          domEvent.keyup(ref.current, { key: ' ' });
           vi.runAllTimers();
         });
 
@@ -398,19 +336,15 @@ describe('components/Pressable', () => {
       const preventDefault = vi.fn();
       const ref = createRef<HostNode>();
 
-      act(() => {
-        render(
-          <Pressable onPress={onPress} onPressIn={onPressIn}>
-            <Switch ref={ref} />
-          </Pressable>
-        );
-      });
-
-      const target = createEventTarget(ref.current);
+      render(
+        <Pressable onPress={onPress} onPressIn={onPressIn}>
+          <Switch ref={ref} />
+        </Pressable>
+      );
 
       act(() => {
-        target.keydown({ key: ' ', preventDefault });
-        target.keyup({ key: ' ' });
+        domEvent.keydown(ref.current, { key: ' ', preventDefault });
+        domEvent.keyup(ref.current, { key: ' ' });
         vi.runAllTimers();
       });
 
@@ -437,12 +371,9 @@ describe('components/Pressable', () => {
       );
     }
 
+    render(<TestCase />);
     act(() => {
-      render(<TestCase />);
-    });
-    const target = createEventTarget(ref.current);
-    act(() => {
-      target.keydown({ key: ' ', preventDefault });
+      domEvent.keydown(ref.current, { key: ' ', preventDefault });
       vi.runAllTimers();
     });
     // Calling preventDefault prevents native 'click' event dispatch
@@ -469,20 +400,15 @@ describe('components/Pressable', () => {
       );
     }
 
-    act(() => {
-      render(<TestCase />);
-    });
-
-    const input = createEventTarget(inputRef.current);
-    const textArea = createEventTarget(textAreaRef.current);
+    render(<TestCase />);
 
     act(() => {
-      input.keydown({ key: 'Enter' });
-      input.keyup({ key: 'Enter' });
-      input.keydown({ key: ' ' });
-      input.keyup({ key: ' ' });
-      textArea.keydown({ key: 'Enter' });
-      textArea.keyup({ key: 'Enter' });
+      domEvent.keydown(inputRef.current, { key: 'Enter' });
+      domEvent.keyup(inputRef.current, { key: 'Enter' });
+      domEvent.keydown(inputRef.current, { key: ' ' });
+      domEvent.keyup(inputRef.current, { key: ' ' });
+      domEvent.keydown(textAreaRef.current, { key: 'Enter' });
+      domEvent.keyup(textAreaRef.current, { key: 'Enter' });
       vi.runAllTimers();
     });
 
@@ -500,9 +426,7 @@ describe('components/Pressable', () => {
 
     test('node has imperative methods', () => {
       const ref = createRef<HostNode>();
-      act(() => {
-        render(<Pressable ref={ref} />);
-      });
+      render(<Pressable ref={ref} />);
       const node = ref.current;
       expect(node?.measure).toBeTypeOf('function');
       expect(node?.measureLayout).toBeTypeOf('function');

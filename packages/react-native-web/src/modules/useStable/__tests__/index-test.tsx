@@ -5,53 +5,33 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { render } from '@testing-library/react';
-import type { ReactNode } from 'react';
+import { renderHook } from '@testing-library/react';
 
 import useStable from '..';
 
 describe('useStable', () => {
-  let spy: { value?: number | null } = {};
-
-  const TestComponent = ({
-    initialValueCallback
-  }: {
-    initialValueCallback: () => number | null;
-  }): ReactNode => {
-    const value = useStable(initialValueCallback);
-    spy.value = value;
-    return null;
-  };
-
-  beforeEach(() => {
-    spy = {};
-  });
-
   test('correctly sets the initial value', () => {
-    const initialValueCallback = () => 5;
-    render(<TestComponent initialValueCallback={initialValueCallback} />);
-    expect(spy.value).toBe(5);
+    const { result } = renderHook(() => useStable(() => 5));
+    expect(result.current).toBe(5);
   });
 
   test('does not change the value', () => {
     let counter = 0;
     const initialValueCallback = () => counter++;
-    const { rerender } = render(
-      <TestComponent initialValueCallback={initialValueCallback} />
+    const { result, rerender } = renderHook(() =>
+      useStable(initialValueCallback)
     );
-    expect(spy.value).toBe(0);
-    rerender(<TestComponent initialValueCallback={initialValueCallback} />);
-    expect(spy.value).toBe(0);
+    expect(result.current).toBe(0);
+    rerender();
+    expect(result.current).toBe(0);
   });
 
   test('only calls the callback once', () => {
     let counter = 0;
     const initialValueCallback = () => counter++;
-    const { rerender } = render(
-      <TestComponent initialValueCallback={initialValueCallback} />
-    );
+    const { rerender } = renderHook(() => useStable(initialValueCallback));
     expect(counter).toBe(1);
-    rerender(<TestComponent initialValueCallback={initialValueCallback} />);
+    rerender();
     expect(counter).toBe(1);
   });
 
@@ -64,11 +44,11 @@ describe('useStable', () => {
       }
       return counter++;
     };
-    const { rerender } = render(
-      <TestComponent initialValueCallback={initialValueCallback} />
+    const { result, rerender } = renderHook(() =>
+      useStable(initialValueCallback)
     );
-    expect(spy.value).toBeNull();
-    rerender(<TestComponent initialValueCallback={initialValueCallback} />);
-    expect(spy.value).toBeNull();
+    expect(result.current).toBeNull();
+    rerender();
+    expect(result.current).toBeNull();
   });
 });

@@ -5,8 +5,8 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { act, render } from '@testing-library/react';
-import { createEventTarget } from 'dom-event-testing-library';
+import { render } from '@testing-library/react';
+import { domEvent } from 'dom-event-testing-library';
 import { createRef } from 'react';
 
 import ActivityIndicator from '..';
@@ -83,15 +83,9 @@ describe('components/ActivityIndicator', () => {
     test('is called', () => {
       const onBlur = vi.fn();
       const ref = createRef<HostNode>();
-      act(() => {
-        render(<ActivityIndicator onBlur={onBlur} ref={ref} />);
-      });
-      const target = createEventTarget(ref.current);
-      const body = createEventTarget(document.body);
-      act(() => {
-        target.focus();
-        body.focus({ relatedTarget: target.node });
-      });
+      render(<ActivityIndicator onBlur={onBlur} ref={ref} />);
+      domEvent.focus(ref.current);
+      domEvent.focus(document.body, { relatedTarget: ref.current });
       expect(onBlur).toHaveBeenCalled();
     });
   });
@@ -100,13 +94,8 @@ describe('components/ActivityIndicator', () => {
     test('is called', () => {
       const onFocus = vi.fn();
       const ref = createRef<HostNode>();
-      act(() => {
-        render(<ActivityIndicator onFocus={onFocus} ref={ref} />);
-      });
-      const target = createEventTarget(ref.current);
-      act(() => {
-        target.focus();
-      });
+      render(<ActivityIndicator onFocus={onFocus} ref={ref} />);
+      domEvent.focus(ref.current);
       expect(onFocus).toHaveBeenCalled();
     });
   });

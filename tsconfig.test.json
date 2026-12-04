@@ -8,8 +8,7 @@
     "*.ts",
     "packages/react-native-web/tsdown.config.ts",
     "packages/*/src/**/__tests__",
-    "packages/dom-event-testing-library/src",
-    "types"
+    "packages/dom-event-testing-library/src"
   ],
   "references": [{ "path": "./tsconfig.lib.json" }]
 }

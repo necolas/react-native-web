@@ -5,12 +5,15 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import { releasePointers } from 'dom-event-testing-library';
+
 // Jest's 'fakeTimers.enableGlobally' has no Vitest equivalent
 beforeEach(() => {
   vi.useFakeTimers();
 });
 
 afterEach(() => {
+  releasePointers();
   vi.useRealTimers();
 });
 

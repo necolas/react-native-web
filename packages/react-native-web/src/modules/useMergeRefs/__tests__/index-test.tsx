@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { act, render, type RenderResult } from '@testing-library/react';
+import { render } from '@testing-library/react';
 import { createRef, type Ref } from 'react';
 
 import useMergeRefs from '..';
@@ -24,9 +24,7 @@ describe('modules/useMergeRefs', () => {
   }
 
   test('handles no refs', () => {
-    act(() => {
-      render(<TestComponent refs={[]} />);
-    });
+    render(<TestComponent refs={[]} />);
   });
 
   test('merges any number of varying refs', () => {
@@ -36,13 +34,11 @@ describe('modules/useMergeRefs', () => {
     const objectRef2 = createRef<HTMLDivElement>();
     const nullRef = null;
 
-    act(() => {
-      render(
-        <TestComponent
-          refs={[callbackRef1, callbackRef2, objectRef1, objectRef2, nullRef]}
-        />
-      );
-    });
+    render(
+      <TestComponent
+        refs={[callbackRef1, callbackRef2, objectRef1, objectRef2, nullRef]}
+      />
+    );
 
     expect(callbackRef1).toHaveBeenCalledOnce();
     expect(callbackRef2).toHaveBeenCalledOnce();
@@ -53,43 +49,28 @@ describe('modules/useMergeRefs', () => {
   test('ref is called when ref changes', () => {
     const ref = vi.fn();
     const nextRef = vi.fn();
-    let rerender: RenderResult['rerender'];
 
-    act(() => {
-      ({ rerender } = render(<TestComponent refs={[ref]} />));
-    });
+    const { rerender } = render(<TestComponent refs={[ref]} />);
     expect(ref).toHaveBeenCalled();
-    act(() => {
-      rerender(<TestComponent refs={[nextRef]} />);
-    });
+    rerender(<TestComponent refs={[nextRef]} />);
     expect(nextRef).toHaveBeenCalled();
   });
 
   test('ref is not called for each rerender', () => {
     const ref = vi.fn();
-    let rerender: RenderResult['rerender'];
 
-    act(() => {
-      ({ rerender } = render(<TestComponent refs={[ref]} />));
-    });
+    const { rerender } = render(<TestComponent refs={[ref]} />);
     expect(ref).toHaveBeenCalledOnce();
-    act(() => {
-      rerender(<TestComponent refs={[ref]} />);
-    });
+    rerender(<TestComponent refs={[ref]} />);
     expect(ref).toHaveBeenCalledOnce();
   });
 
   test('ref is not called for props changes', () => {
     const ref = vi.fn();
-    let rerender: RenderResult['rerender'];
 
-    act(() => {
-      ({ rerender } = render(<TestComponent id="foo" refs={[ref]} />));
-    });
+    const { rerender } = render(<TestComponent id="foo" refs={[ref]} />);
     expect(ref).toHaveBeenCalledOnce();
-    act(() => {
-      rerender(<TestComponent id="bar" refs={[ref]} />);
-    });
+    rerender(<TestComponent id="bar" refs={[ref]} />);
     expect(ref).toHaveBeenCalledOnce();
   });
 });

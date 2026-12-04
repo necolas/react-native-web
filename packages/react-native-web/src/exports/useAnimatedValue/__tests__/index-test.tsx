@@ -5,42 +5,26 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { render } from '@testing-library/react';
-import type { ReactNode } from 'react';
+import { renderHook } from '@testing-library/react';
 
 import useAnimatedValue from '..';
 import Animated from '../../Animated';
 
 describe('useAnimatedValue', () => {
   test('returns an Animated.Value with the initial value', () => {
-    let value: ReturnType<typeof useAnimatedValue> | undefined;
-
-    function Component(): ReactNode {
-      value = useAnimatedValue(5);
-      return null;
-    }
-
-    render(<Component />);
-    expect(value).toBeInstanceOf(Animated.Value);
-    expect(value && value.__getValue()).toBe(5);
+    const { result } = renderHook(() => useAnimatedValue(5));
+    expect(result.current).toBeInstanceOf(Animated.Value);
+    expect(result.current.__getValue()).toBe(5);
   });
 
   test('returns the same instance across rerenders', () => {
-    const values: Array<ReturnType<typeof useAnimatedValue>> = [];
-
-    function Component({
-      initialValue
-    }: {
-      initialValue: Parameters<typeof useAnimatedValue>[0];
-    }): ReactNode {
-      values.push(useAnimatedValue(initialValue));
-      return null;
-    }
-
-    const { rerender } = render(<Component initialValue={0} />);
-    rerender(<Component initialValue={10} />);
-    expect(values).toHaveLength(2);
-    expect(values[0]).toBe(values[1]);
-    expect(values[1].__getValue()).toBe(0);
+    const { result, rerender } = renderHook(
+      ({ initialValue }) => useAnimatedValue(initialValue),
+      { initialProps: { initialValue: 0 } }
+    );
+    const first = result.current;
+    rerender({ initialValue: 10 });
+    expect(result.current).toBe(first);
+    expect(result.current.__getValue()).toBe(0);
   });
 });

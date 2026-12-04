@@ -5,8 +5,8 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { act, render } from '@testing-library/react';
-import { createEventTarget } from 'dom-event-testing-library';
+import { act, fireEvent, render } from '@testing-library/react';
+import { domEvent } from 'dom-event-testing-library';
 import { type ComponentProps, createRef } from 'react';
 
 import TextInput from '..';
@@ -26,14 +26,6 @@ function findInput(container: HTMLElement) {
 function findTextArea(container: HTMLElement) {
   return container.querySelector('textarea') as HTMLTextAreaElement;
 }
-
-const testIfDocumentIsFocused = (message: string, fn: () => void) => {
-  if (document.hasFocus && document.hasFocus()) {
-    test(message, fn);
-  } else {
-    test.skip(`${message} – document is not focused`, () => {});
-  }
-};
 
 function createEvent(type: string, data: Record<string, unknown> = {}) {
   const event = new CustomEvent(type, { bubbles: true, cancelable: true });
@@ -155,14 +147,14 @@ describe('components/TextInput', () => {
   describe('prop "clearTextOnFocus"', () => {
     const defaultValue = 'defaultValue';
 
-    testIfDocumentIsFocused('value "false"', () => {
+    test('value "false"', () => {
       const { container } = render(<TextInput defaultValue={defaultValue} />);
       const input = findInput(container);
       input.focus();
       expect(input.value).toEqual(defaultValue);
     });
 
-    testIfDocumentIsFocused('value "true"', () => {
+    test('value "true"', () => {
       const { container } = render(
         <TextInput clearTextOnFocus defaultValue={defaultValue} />
       );
@@ -356,51 +348,37 @@ describe('components/TextInput', () => {
   test('prop "onBlur"', () => {
     const onBlur = vi.fn();
     const ref = createRef<TextInputNode>();
-    act(() => {
-      render(<TextInput onBlur={onBlur} ref={ref} />);
-    });
-    const target = createEventTarget(ref.current);
-    const body = createEventTarget(document.body);
-    act(() => {
-      target.focus();
-      body.focus({ relatedTarget: target.node });
-    });
+    render(<TextInput onBlur={onBlur} ref={ref} />);
+    domEvent.focus(ref.current);
+    domEvent.focus(document.body, { relatedTarget: ref.current });
     expect(onBlur).toHaveBeenCalledOnce();
     expect(TextInput.State.currentlyFocusedField()).toBeNull();
   });
 
-  test.skip('prop "onChange"', () => {
+  test('prop "onChange"', () => {
     const onChange = vi.fn();
     const { container } = render(<TextInput onChange={onChange} />);
     const input = findInput(container);
-    // This doesn't cause ReactDOM to trigger 'change' event... ¯\_(ツ)_/¯
-    input.dispatchEvent(new window.Event('change', { bubbles: true }));
+    fireEvent.change(input, { target: { value: 'a' } });
     expect(onChange).toHaveBeenCalledOnce();
   });
 
-  test.skip('prop "onChangeText"', () => {
+  test('prop "onChangeText"', () => {
     const onChangeText = vi.fn();
     const { container } = render(<TextInput onChangeText={onChangeText} />);
     const input = findInput(container);
-    // This doesn't cause ReactDOM to trigger 'change' event... ¯\_(ツ)_/¯
-    input.dispatchEvent(keydown({ key: 'a' }));
-    input.dispatchEvent(new window.Event('change', { bubbles: true }));
+    fireEvent.change(input, { target: { value: 'a' } });
     expect(onChangeText).toHaveBeenCalledExactlyOnceWith('a');
   });
 
   test('prop "onFocus"', () => {
     const onFocus = vi.fn();
     const ref = createRef<TextInputNode>();
-    act(() => {
-      render(<TextInput onFocus={onFocus} ref={ref} />);
-    });
-    const target = createEventTarget(ref.current);
-    act(() => {
-      target.focus();
-    });
+    render(<TextInput onFocus={onFocus} ref={ref} />);
+    domEvent.focus(ref.current);
     expect(onFocus).toHaveBeenCalledOnce();
-    target.node.focus();
-    expect(TextInput.State.currentlyFocusedField()).toBe(target.node);
+    ref.current?.focus();
+    expect(TextInput.State.currentlyFocusedField()).toBe(ref.current);
   });
 
   test('keydown events bubble to ancestors', () => {
@@ -611,32 +589,31 @@ describe('components/TextInput', () => {
 
   describe('prop "onSelectionChange"', () => {
     test('is called on select', () => {
+      const onSelectionChange = vi.fn();
       const { container } = render(
         <TextInput defaultValue="12345" onSelectionChange={onSelectionChange} />
       );
       const input = findInput(container);
-      input.selectionStart = 0;
-      input.selectionEnd = 3;
-      input.dispatchEvent(new window.Event('select', {}));
-      function onSelectionChange(e: {
-        nativeEvent: {
-          selection: { start: number | null; end: number | null };
-        };
-      }) {
-        expect(e.nativeEvent.selection.end).toEqual(3);
-        expect(e.nativeEvent.selection.start).toEqual(0);
-      }
+      input.focus();
+      input.setSelectionRange(0, 3);
+      domEvent.selectionchange();
+      expect(onSelectionChange).toHaveBeenCalledOnce();
+      const [e] = onSelectionChange.mock.calls[0];
+      expect(e.nativeEvent.selection).toEqual({ start: 0, end: 3 });
     });
 
-    test.skip('is called on change', () => {
+    test('is called on change', () => {
       const onSelectionChange = vi.fn();
       const { container } = render(
         <TextInput onSelectionChange={onSelectionChange} />
       );
       const input = findInput(container);
-      // This doesn't cause ReactDOM to trigger 'change' event... ¯\_(ツ)_/¯
-      input.dispatchEvent(new window.Event('input', { bubbles: true }));
+      input.focus();
+      fireEvent.change(input, { target: { value: 'a' } });
+      domEvent.selectionchange();
       expect(onSelectionChange).toHaveBeenCalledOnce();
+      const [e] = onSelectionChange.mock.calls[0];
+      expect(e.nativeEvent.selection).toEqual({ start: 1, end: 1 });
     });
   });
 
@@ -672,7 +649,6 @@ describe('components/TextInput', () => {
     });
 
     test('multi-line input', () => {
-      vi.useFakeTimers();
       const onSubmitEditing = vi.fn();
       const preventDefault = vi.fn();
       const { container } = render(
@@ -691,7 +667,6 @@ describe('components/TextInput', () => {
       expect(onSubmitEditing).not.toHaveBeenCalled();
       expect(preventDefault).not.toHaveBeenCalled();
       expect(blur).not.toHaveBeenCalled();
-      vi.useRealTimers();
     });
 
     test('multi-line input with "submitBehavior" triggers "onSubmitEditing"', () => {
@@ -721,14 +696,6 @@ describe('components/TextInput', () => {
   });
 
   describe('prop "submitBehavior"', () => {
-    beforeEach(() => {
-      vi.useFakeTimers();
-    });
-
-    afterEach(() => {
-      vi.useRealTimers();
-    });
-
     function renderAndSubmit(props: ComponentProps<typeof TextInput>) {
       const onSubmitEditing = vi.fn();
       const preventDefault = vi.fn();
@@ -751,20 +718,19 @@ describe('components/TextInput', () => {
       return { blur, onSubmitEditing, preventDefault };
     }
 
-    test('value "submit"', () => {
-      [false, true].forEach((multiline) => {
-        const { blur, onSubmitEditing, preventDefault } = renderAndSubmit({
-          multiline,
-          submitBehavior: 'submit'
-        });
-        expect(onSubmitEditing).toHaveBeenCalledOnce();
-        expect(preventDefault).toHaveBeenCalledOnce();
-        expect(blur).not.toHaveBeenCalled();
+    test.for([false, true])('value "submit", multiline: %s', (multiline) => {
+      const { blur, onSubmitEditing, preventDefault } = renderAndSubmit({
+        multiline,
+        submitBehavior: 'submit'
       });
+      expect(onSubmitEditing).toHaveBeenCalledOnce();
+      expect(preventDefault).toHaveBeenCalledOnce();
+      expect(blur).not.toHaveBeenCalled();
     });
 
-    test('value "blurAndSubmit"', () => {
-      [false, true].forEach((multiline) => {
+    test.for([false, true])(
+      'value "blurAndSubmit", multiline: %s',
+      (multiline) => {
         const { blur, onSubmitEditing, preventDefault } = renderAndSubmit({
           multiline,
           submitBehavior: 'blurAndSubmit'
@@ -772,8 +738,8 @@ describe('components/TextInput', () => {
         expect(onSubmitEditing).toHaveBeenCalledOnce();
         expect(preventDefault).toHaveBeenCalledOnce();
         expect(blur).toHaveBeenCalledOnce();
-      });
-    });
+      }
+    );
 
     test('value "newline" on single-line input is "blurAndSubmit"', () => {
       const { blur, onSubmitEditing, preventDefault } = renderAndSubmit({
@@ -821,7 +787,7 @@ describe('components/TextInput', () => {
   });
 
   describe('prop "selectTextOnFocus"', () => {
-    testIfDocumentIsFocused('value "false"', () => {
+    test('value "false"', () => {
       const { container } = render(<TextInput defaultValue="text" />);
       const input = findInput(container);
       input.focus();
