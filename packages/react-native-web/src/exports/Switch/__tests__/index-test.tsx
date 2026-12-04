@@ -39,25 +39,11 @@ describe('components/Switch', () => {
       expect(findCheckbox(container)?.disabled).toBe(true);
     });
 
-    test('when "true" and value="true", a disabled checkbox is rendered with provided activeTrackColor', () => {
+    test('when "true" and value="true", a disabled checkbox is rendered with provided thumbColor', () => {
       const { container } = render(
-        <Switch activeTrackColor="#E0245E" disabled value={true} />
-      );
-      expect(findSwitchTrack(container)).toMatchSnapshot();
-    });
-
-    test('when "true" and value="true", a disabled checkbox is rendered with provided activeThumbColor', () => {
-      const { container } = render(
-        <Switch activeThumbColor="#fff" disabled value={true} />
+        <Switch disabled thumbColor="#fff" value={true} />
       );
       expect(findSwitchThumb(container)).toMatchSnapshot();
-    });
-
-    test('when "true" and value="false", a disabled checkbox is rendered with provided trackColor', () => {
-      const { container } = render(
-        <Switch disabled trackColor="#E0245E" value={false} />
-      );
-      expect(findSwitchTrack(container)).toMatchSnapshot();
     });
 
     test('when "true" and value="false", a disabled checkbox is rendered with provided thumbColor', () => {
@@ -87,6 +73,22 @@ describe('components/Switch', () => {
         />
       );
       expect(findSwitchTrack(container)).toMatchSnapshot();
+    });
+  });
+
+  describe('colors', () => {
+    test.for([false, true])('thumbColor applies when value is %s', (value) => {
+      const { container } = render(<Switch thumbColor="#fff" value={value} />);
+      const thumb = findSwitchThumb(container) as HTMLElement;
+      expect(thumb.style.backgroundColor).toBe('rgb(255, 255, 255)');
+    });
+
+    test('trackColor uses the default color for a missing key', () => {
+      const { container } = render(
+        <Switch trackColor={{ true: '#E0245E' }} value={false} />
+      );
+      const track = findSwitchTrack(container) as HTMLElement;
+      expect(track.style.backgroundColor).toBe('rgb(147, 147, 147)');
     });
   });
 

@@ -31,14 +31,6 @@ import { Switch } from 'react-native';
 All the props supported by [View]({{ '/docs/view' | url }}).
 {% endcall %}
 
-{% call macro.prop('activeThumbColor?', 'ColorValue = "#009688"') %}
-The color of the thumb grip when the switch is turned on. (Web-only)
-{% endcall %}
-
-{% call macro.prop('activeTrackColor?', 'ColorValue = "#A3D3CF"') %}
-The color of the track when the switch is turned on. (Web-only)
-{% endcall %}
-
 {% call macro.prop('disabled?', 'boolean') %}
 Disables interactions with the element. If `true`, the user won't be able to interact with the switch.
 {% endcall %}
@@ -47,12 +39,12 @@ Disables interactions with the element. If `true`, the user won't be able to int
 Invoked with the new value when the value changes.
 {% endcall %}
 
-{% call macro.prop('thumbColor?', 'ColorValue = "#FAFAFA"') %}
-The color of the thumb grip when the switch is turned off.
+{% call macro.prop('thumbColor?', 'ColorValue') %}
+The color of the thumb grip. Defaults to `#FAFAFA` when the switch is turned off and `#009688` when it is turned on.
 {% endcall %}
 
-{% call macro.prop('trackColor?', 'ColorValue | { false: ColorValue; true: ColorValue } = "#939393"') %}
-The color of the track when the switch is turned off. In the object form, `false` sets the color when the switch is turned off and `true` sets the color when it is turned on (instead of `activeTrackColor`).
+{% call macro.prop('trackColor?', '{ false?: ColorValue; true?: ColorValue }') %}
+The color of the track. `false` sets the color when the switch is turned off (default `#939393`), and `true` sets the color when it is turned on (default `#A3D3CF`).
 {% endcall %}
 
 {% call macro.prop('value?', 'boolean = false') %}

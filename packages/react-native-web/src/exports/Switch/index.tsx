@@ -23,13 +23,11 @@ import View, { type ViewProps } from '../View';
 import type { ViewStyle } from '../View/types';
 
 type SwitchProps = ViewProps & {
-  activeThumbColor?: ColorValue;
-  activeTrackColor?: ColorValue;
   disabled?: boolean;
   onValueChange?: (value: boolean) => void;
   ref?: Ref<HostNode>;
   thumbColor?: ColorValue;
-  trackColor?: ColorValue | { false: ColorValue; true: ColorValue };
+  trackColor?: { false?: ColorValue | null; true?: ColorValue | null };
   value?: boolean;
 };
 
@@ -49,8 +47,6 @@ const Switch = (props: SwitchProps): ReactNode => {
   const {
     'aria-label': ariaLabel,
     accessibilityLabel,
-    activeThumbColor,
-    activeTrackColor,
     disabled = false,
     onValueChange,
     ref,
@@ -86,25 +82,13 @@ const Switch = (props: SwitchProps): ReactNode => {
     (styleWidth as number) > (minWidth as number) ? styleWidth : minWidth;
   const trackBorderRadius = multiplyStyleLengthValue(height, 0.5);
 
-  const trackCurrentColor = (function () {
-    if (value === true) {
-      if (trackColor != null && typeof trackColor === 'object') {
-        return trackColor.true;
-      } else {
-        return activeTrackColor ?? defaultActiveTrackColor;
-      }
-    } else {
-      if (trackColor != null && typeof trackColor === 'object') {
-        return trackColor.false;
-      } else {
-        return trackColor ?? defaultTrackColor;
-      }
-    }
-  })();
+  const customTrackColor = value ? trackColor?.true : trackColor?.false;
 
-  const thumbCurrentColor = value
-    ? (activeThumbColor ?? defaultActiveThumbColor)
-    : (thumbColor ?? defaultThumbColor);
+  const trackCurrentColor =
+    customTrackColor ?? (value ? defaultActiveTrackColor : defaultTrackColor);
+
+  const thumbCurrentColor =
+    thumbColor ?? (value ? defaultActiveThumbColor : defaultThumbColor);
 
   const thumbHeight = height;
   const thumbWidth = thumbHeight;
@@ -116,43 +100,8 @@ const Switch = (props: SwitchProps): ReactNode => {
     { height, width }
   ];
 
-  const disabledTrackColor = (function () {
-    if (value === true) {
-      if (
-        (typeof activeTrackColor === 'string' && activeTrackColor != null) ||
-        (typeof trackColor === 'object' && trackColor?.true)
-      ) {
-        return trackCurrentColor;
-      } else {
-        return defaultDisabledTrackColor;
-      }
-    } else {
-      if (
-        (typeof trackColor === 'string' && trackColor != null) ||
-        (typeof trackColor === 'object' && trackColor?.false)
-      ) {
-        return trackCurrentColor;
-      } else {
-        return defaultDisabledTrackColor;
-      }
-    }
-  })();
-
-  const disabledThumbColor = (function () {
-    if (value === true) {
-      if (activeThumbColor == null) {
-        return defaultDisabledThumbColor;
-      } else {
-        return thumbCurrentColor;
-      }
-    } else {
-      if (thumbColor == null) {
-        return defaultDisabledThumbColor;
-      } else {
-        return thumbCurrentColor;
-      }
-    }
-  })();
+  const disabledTrackColor = customTrackColor ?? defaultDisabledTrackColor;
+  const disabledThumbColor = thumbColor ?? defaultDisabledThumbColor;
 
   const trackStyle = [
     styles.track,

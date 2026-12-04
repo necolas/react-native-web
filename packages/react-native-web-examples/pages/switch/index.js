@@ -27,8 +27,8 @@ export default function SwitchPage() {
         <Switch disabled={true} value={true} />
         <Divider />
         <Switch
-          activeThumbColor="#fff"
-          activeTrackColor="#E0245E"
+          thumbColor="#fff"
+          trackColor={{ true: '#E0245E' }}
           disabled={true}
           value={true}
         />
@@ -36,7 +36,7 @@ export default function SwitchPage() {
         <Switch
           disabled={true}
           thumbColor="#fff"
-          trackColor="#E0245E"
+          trackColor={{ false: '#E0245E' }}
           value={false}
         />
         <Divider />
@@ -59,103 +59,151 @@ export default function SwitchPage() {
       </View>
       <View style={styles.row}>
         <Switch
-          activeThumbColor="#1DA1F2"
-          activeTrackColor="#ccc"
+          thumbColor="#1DA1F2"
+          trackColor={{ true: '#ccc' }}
           value={true}
         />
         <Divider />
         <Switch
-          activeThumbColor="#17BF63"
-          activeTrackColor="#ccc"
+          thumbColor="#17BF63"
+          trackColor={{ true: '#ccc' }}
           value={true}
         />
         <Divider />
         <Switch
-          activeThumbColor="#FFAD1F"
-          activeTrackColor="#ccc"
+          thumbColor="#FFAD1F"
+          trackColor={{ true: '#ccc' }}
           value={true}
         />
         <Divider />
         <Switch
-          activeThumbColor="#F45D22"
-          activeTrackColor="#ccc"
+          thumbColor="#F45D22"
+          trackColor={{ true: '#ccc' }}
           value={true}
         />
         <Divider />
         <Switch
-          activeThumbColor="#794BC4"
-          activeTrackColor="#ccc"
+          thumbColor="#794BC4"
+          trackColor={{ true: '#ccc' }}
           value={true}
         />
         <Divider />
         <Switch
-          activeThumbColor="#E0245E"
-          activeTrackColor="#ccc"
+          thumbColor="#E0245E"
+          trackColor={{ true: '#ccc' }}
           value={true}
         />
       </View>
       <View style={styles.row}>
         <Switch
-          activeThumbColor="#fff"
-          activeTrackColor="#1DA1F2"
+          thumbColor="#fff"
+          trackColor={{ true: '#1DA1F2' }}
           value={true}
         />
         <Divider />
         <Switch
-          activeThumbColor="#fff"
-          activeTrackColor="#17BF63"
+          thumbColor="#fff"
+          trackColor={{ true: '#17BF63' }}
           value={true}
         />
         <Divider />
         <Switch
-          activeThumbColor="#fff"
-          activeTrackColor="#FFAD1F"
+          thumbColor="#fff"
+          trackColor={{ true: '#FFAD1F' }}
           value={true}
         />
         <Divider />
         <Switch
-          activeThumbColor="#fff"
-          activeTrackColor="#F45D22"
+          thumbColor="#fff"
+          trackColor={{ true: '#F45D22' }}
           value={true}
         />
         <Divider />
         <Switch
-          activeThumbColor="#fff"
-          activeTrackColor="#794BC4"
+          thumbColor="#fff"
+          trackColor={{ true: '#794BC4' }}
           value={true}
         />
         <Divider />
         <Switch
-          activeThumbColor="#fff"
-          activeTrackColor="#E0245E"
+          thumbColor="#fff"
+          trackColor={{ true: '#E0245E' }}
           value={true}
         />
       </View>
       <View style={styles.row}>
-        <Switch activeTrackColor="#ccc" thumbColor="#1DA1F2" value={false} />
+        <Switch
+          trackColor={{ true: '#ccc' }}
+          thumbColor="#1DA1F2"
+          value={false}
+        />
         <Divider />
-        <Switch activeTrackColor="#ccc" thumbColor="#17BF63" value={false} />
+        <Switch
+          trackColor={{ true: '#ccc' }}
+          thumbColor="#17BF63"
+          value={false}
+        />
         <Divider />
-        <Switch activeTrackColor="#ccc" thumbColor="#FFAD1F" value={false} />
+        <Switch
+          trackColor={{ true: '#ccc' }}
+          thumbColor="#FFAD1F"
+          value={false}
+        />
         <Divider />
-        <Switch activeTrackColor="#ccc" thumbColor="#F45D22" value={false} />
+        <Switch
+          trackColor={{ true: '#ccc' }}
+          thumbColor="#F45D22"
+          value={false}
+        />
         <Divider />
-        <Switch activeTrackColor="#ccc" thumbColor="#794BC4" value={false} />
+        <Switch
+          trackColor={{ true: '#ccc' }}
+          thumbColor="#794BC4"
+          value={false}
+        />
         <Divider />
-        <Switch activeTrackColor="#ccc" thumbColor="#E0245E" value={false} />
+        <Switch
+          trackColor={{ true: '#ccc' }}
+          thumbColor="#E0245E"
+          value={false}
+        />
       </View>
       <View style={styles.row}>
-        <Switch thumbColor="#fff" trackColor="#1DA1F2" value={false} />
+        <Switch
+          thumbColor="#fff"
+          trackColor={{ false: '#1DA1F2' }}
+          value={false}
+        />
         <Divider />
-        <Switch thumbColor="#fff" trackColor="#17BF63" value={false} />
+        <Switch
+          thumbColor="#fff"
+          trackColor={{ false: '#17BF63' }}
+          value={false}
+        />
         <Divider />
-        <Switch thumbColor="#fff" trackColor="#FFAD1F" value={false} />
+        <Switch
+          thumbColor="#fff"
+          trackColor={{ false: '#FFAD1F' }}
+          value={false}
+        />
         <Divider />
-        <Switch thumbColor="#fff" trackColor="#F45D22" value={false} />
+        <Switch
+          thumbColor="#fff"
+          trackColor={{ false: '#F45D22' }}
+          value={false}
+        />
         <Divider />
-        <Switch thumbColor="#fff" trackColor="#794BC4" value={false} />
+        <Switch
+          thumbColor="#fff"
+          trackColor={{ false: '#794BC4' }}
+          value={false}
+        />
         <Divider />
-        <Switch thumbColor="#fff" trackColor="#E0245E" value={false} />
+        <Switch
+          thumbColor="#fff"
+          trackColor={{ false: '#E0245E' }}
+          value={false}
+        />
       </View>
 
       <View style={styles.row}>
