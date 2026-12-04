@@ -5,11 +5,7 @@ import eleventySvgContentsPlugin from 'eleventy-plugin-svg-contents';
 import { minify } from 'html-minifier-terser';
 import markdown from 'markdown-it';
 import markdownAnchor from 'markdown-it-anchor';
-import markdownAttrs from 'markdown-it-attrs';
 import markdownContainer from 'markdown-it-container';
-import * as markdownEmoji from 'markdown-it-emoji';
-import markdownFootnote from 'markdown-it-footnote';
-import markdownTasks from 'markdown-it-task-lists';
 import * as terser from 'terser';
 
 export default function (eleventyConfig) {
@@ -119,25 +115,10 @@ export default function (eleventyConfig) {
       // permalinkClass: "direct-link",
       permalinkSymbol: '#'
     })
-    // Syntax for adding attributes {.class decode=async}
-    // https://github.com/arve0/markdown-it-attrs
-    .use(markdownAttrs, {
-      allowedAttributes: ['class', 'decode', 'height', 'lazy', 'width']
-    })
     // Custom containers (::: name)
     // https://github.com/markdown-it/markdown-it-container
     .use(markdownContainer, 'callout')
-    .use(markdownContainer, 'lead')
-    .use(markdownContainer, 'warning')
-    // Emoji replacement
-    // https://github.com/markdown-it/markdown-it-emoji
-    .use(markdownEmoji.full)
-    // Add footnotes
-    // https://github.com/markdown-it/markdown-it-footnote
-    .use(markdownFootnote)
-    // Render a task list
-    // https://github.com/revin/markdown-it-task-lists
-    .use(markdownTasks);
+    .use(markdownContainer, 'lead');
 
   eleventyConfig.setLibrary('md', markdownLib);
 

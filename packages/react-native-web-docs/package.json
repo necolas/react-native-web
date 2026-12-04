@@ -6,9 +6,9 @@
   "homepage": "https://github.com/necolas/react-native-web",
   "type": "module",
   "scripts": {
-    "build:examples": "BASE_PATH=/react-native-web/examples npm run export -w react-native-web-examples",
-    "dev": "npm run build:examples && eleventy --serve",
-    "build": "npm run build:examples && ELEVENTY_PRODUCTION=true eleventy",
+    "prebuild": "BASE_PATH=/react-native-web/examples pnpm --filter react-native-web-examples build",
+    "dev": "pnpm prebuild && eleventy --serve",
+    "build": "ELEVENTY_PRODUCTION=true eleventy",
     "debug": "DEBUG=* eleventy"
   },
   "devDependencies": {
@@ -20,11 +20,8 @@
     "html-minifier-terser": "^7.2.0",
     "markdown-it": "^15.0.3",
     "markdown-it-anchor": "^10.1.0",
-    "markdown-it-attrs": "^5.0.1",
     "markdown-it-container": "^4.0.0",
-    "markdown-it-emoji": "^3.1.0",
-    "markdown-it-footnote": "^4.0.0",
-    "markdown-it-task-lists": "^2.1.1",
+    "react-native-web-examples": "workspace:*",
     "terser": "^5.51.2"
   }
 }

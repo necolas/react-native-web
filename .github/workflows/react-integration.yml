@@ -8,13 +8,16 @@ on:
 jobs:
   react-next:
     runs-on: ubuntu-latest
+    env:
+      # Use react@next and react-dom@next in every package
+      pnpm_config_overrides: '{"react":"next","react-dom":"next"}'
     steps:
       - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
-      - run: npm install
-      # Update react-native-web to use react@next
-      - run: npm install --force react@next react-dom@next -w react-native-web
+          node-version: 24
+          cache: 'pnpm'
+      - run: pnpm install --no-frozen-lockfile
       # Run the unit tests
-      - run: npm run unit
+      - run: pnpm unit

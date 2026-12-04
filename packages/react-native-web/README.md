@@ -62,7 +62,7 @@ React Native for Web is [MIT licensed](./LICENSE). By contributing to React Nati
 
 [package-badge]: https://img.shields.io/npm/v/react-native-web.svg?style=flat
 [package-url]: https://www.npmjs.com/package/react-native-web
-[ci-badge]: https://github.com/necolas/react-native-web/workflows/tests/badge.svg
+[ci-badge]: https://github.com/necolas/react-native-web/actions/workflows/test.yml/badge.svg
 [ci-url]: https://github.com/necolas/react-native-web/actions
 [react-native-url]: https://reactnative.dev/
 [contributing-url]: https://github.com/necolas/react-native-web/blob/master/.github/CONTRIBUTING.md

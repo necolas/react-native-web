@@ -1,7 +1,3 @@
-import packageJson from '../package.json';
-
-const { dependencies } = packageJson;
-
 const context = import.meta.webpackContext('./implementations/', {
   recursive: true,
   regExp: /index\.js$/
@@ -19,7 +15,6 @@ const context = import.meta.webpackContext('./implementations/', {
  * @typedef {Object} ImplementationType
  * @property {ComponentsType} components
  * @property {string} name
- * @property {string} version
  */
 
 /**
@@ -30,8 +25,7 @@ const toImplementations = (context) =>
   context.keys().map((path) => {
     const components = context(path).default;
     const name = path.split('/')[1];
-    const version = dependencies[name] || '';
-    return { components, name, version };
+    return { components, name };
   });
 
 /**

@@ -44,7 +44,7 @@ You can also add a reference to `react-native-web/types` in a `.d.ts` file of yo
 
 ## Usage
 
-Now you can use `react-native` components in your project with TS support to `react-native-web` props and styles :tada:
+Now you can use `react-native` components in your project with TS support to `react-native-web` props and styles 🎉
 
 ```tsx
 import { View, type ViewStyle } from 'react-native';

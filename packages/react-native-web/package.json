@@ -42,7 +42,7 @@
   "scripts": {
     "clean": "del-cli ./dist",
     "watch": "tsdown --no-clean --watch",
-    "dev": "npm run clean && npm run watch",
+    "dev": "pnpm clean && pnpm watch",
     "build": "tsdown"
   },
   "dependencies": {
@@ -51,10 +51,15 @@
     "memoize-one": "^6.0.0",
     "nullthrows": "^1.1.1",
     "postcss-value-parser": "^4.2.0",
-    "styleq": "^0.2.1"
+    "styleq": "catalog:"
   },
   "devDependencies": {
-    "del-cli": "^8.0.1",
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "del-cli": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
     "react-native": "0.88.1",
     "tsdown": "^0.23.7"
   },

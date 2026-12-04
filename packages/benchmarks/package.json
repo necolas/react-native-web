@@ -5,24 +5,26 @@
   "type": "module",
   "scripts": {
     "clean": "del-cli ./dist",
-    "bundle": "npm run clean && mkdir -p dist && cp -f index.html dist/index.html && webpack-cli --config ./webpack.config.js",
-    "dev": "npm run bundle",
-    "build": "NODE_ENV=production npm run bundle"
+    "prebuild": "pnpm clean && mkdir -p dist && cp -f index.html dist/index.html",
+    "build": "NODE_ENV=production webpack-cli --config ./webpack.config.js",
+    "watch": "webpack-cli --config ./webpack.config.js --watch",
+    "predev": "pnpm --filter react-native-web build && pnpm prebuild",
+    "dev": "pnpm --parallel --filter react-native-web --filter benchmarks watch"
   },
   "dependencies": {
     "classnames": "^2.5.1",
     "d3-scale-chromatic": "^3.1.1",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "react-native-web": "0.21.4",
-    "styleq": "^0.2.1"
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "react-native-web": "workspace:*",
+    "styleq": "catalog:"
   },
   "devDependencies": {
-    "@babel/core": "^7.29.16",
+    "@babel/core": "catalog:",
     "@babel/preset-react": "^7.29.7",
     "babel-loader": "^10.1.1",
     "css-loader": "^7.1.5",
-    "del-cli": "^8.0.1",
+    "del-cli": "catalog:",
     "style-loader": "^4.0.0",
     "webpack": "^5.112.2",
     "webpack-bundle-analyzer": "^5.4.3",

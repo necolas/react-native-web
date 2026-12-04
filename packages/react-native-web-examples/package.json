@@ -5,15 +5,17 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "export": "next build --webpack",
-    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "watch": "next dev --webpack",
+    "predev": "pnpm --filter react-native-web build",
+    "dev": "pnpm --parallel --filter react-native-web --filter react-native-web-examples watch",
     "start": "next start"
   },
   "dependencies": {
-    "babel-plugin-react-native-web": "0.22.0-rc.0",
+    "babel-plugin-react-native-web": "workspace:*",
     "next": "^16.4.6",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "react-native-web": "0.22.0-rc.0"
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "react-native-web": "workspace:*"
   }
 }

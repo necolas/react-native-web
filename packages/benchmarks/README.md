@@ -5,8 +5,12 @@ Try the [benchmarks app](https://necolas.github.io/react-native-web/benchmarks) 
 To work on the benchmarks locally from monorepo root:
 
 ```
-npm run dev -w react-native-web
-npm run build -w benchmarks
+pnpm --filter benchmarks dev
+```
+
+Then, in another terminal, open the app:
+
+```
 open ./packages/benchmarks/dist/index.html
 ```
 
