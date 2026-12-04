@@ -7,6 +7,7 @@
 
 import { act, render, renderHook } from '@testing-library/react';
 import { type ReactNode, useEffect } from 'react';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import useColorScheme from '..';
 import Appearance from '../../Appearance';

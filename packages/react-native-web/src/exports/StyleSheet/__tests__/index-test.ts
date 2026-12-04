@@ -5,6 +5,8 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import { describe, expect, test } from 'vitest';
+
 import AnimatedStyle from '../../../vendor/react-native/Animated/nodes/AnimatedStyle';
 import AnimatedValue from '../../../vendor/react-native/Animated/nodes/AnimatedValue';
 import StyleSheet from '../index';

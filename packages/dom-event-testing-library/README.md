@@ -8,6 +8,7 @@ Release the pointers that a test leaves down, from a Vitest setup file:
 
 ```js
 import { releasePointers } from 'dom-event-testing-library';
+import { afterEach } from 'vitest';
 
 afterEach(() => {
   releasePointers();
@@ -19,6 +20,7 @@ afterEach(() => {
 ```js
 import { render } from '@testing-library/react';
 import { domEvent } from 'dom-event-testing-library';
+import { expect, test, vi } from 'vitest';
 
 test.for(['mouse', 'touch', 'pen'])('press: %s', (pointerType) => {
   const onClick = vi.fn();
@@ -53,5 +55,7 @@ Methods that dispatch a single event:
 - A mouse `contextmenu` with `ctrlKey: true` follows macOS when `navigator.platform` is `'MacIntel'`:
 
   ```js
+  import { vi } from 'vitest';
+
   vi.spyOn(navigator, 'platform', 'get').mockReturnValue('MacIntel');
   ```

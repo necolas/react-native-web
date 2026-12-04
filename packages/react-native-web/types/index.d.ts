@@ -11,6 +11,7 @@
 
 import type {
   ComponentType,
+  CSSProperties,
   MouseEventHandler,
   ReactElement,
   ReactNode,
@@ -21,7 +22,11 @@ import type {
   ColorValue,
   DimensionValue,
   GestureResponderEvent,
-  Role
+  ImageStyle,
+  Role,
+  StyleProp,
+  TextStyle,
+  ViewStyle
 } from 'react-native';
 
 // Like `Pick`, but ignores keys that `T` doesn't have. `Pick` would add them as
@@ -363,6 +368,13 @@ declare module 'react-native' {
           id: string;
           textContent: string;
         })
+      | undefined;
+
+    const resolve:
+      | ((
+          styles?: StyleProp<ViewStyle | TextStyle | ImageStyle>,
+          options?: { writingDirection?: 'auto' | 'ltr' | 'rtl' }
+        ) => [string, CSSProperties | null, string])
       | undefined;
   }
 

@@ -70,3 +70,13 @@ Flatten an array of styles into a single style object. **This is not recommended
 {% call macro.prop('getSheet', '() => { id: string; textContent: string }') %}
 Returns the ID and the CSS text of the style sheet that {{ site.name }} generates. Use it to render the styles in your own server rendering setup. (Web-only)
 {% endcall %}
+
+{% call macro.prop('resolve', '(styles: StyleProp<Style>, options?: { writingDirection?: "auto" | "ltr" | "rtl" }) => [string, CSSProperties | null, string]') %}
+Resolves styles to the `className` and `style` props of a DOM element. Styles from `StyleSheet.create` become class names, and the other styles become an inline style object. Use it to style elements that you render without {{ site.name }} components. (Web-only)
+
+```js
+const [className, style] = StyleSheet.resolve([styles.root, { width }]);
+return <div className={className} style={style} />;
+```
+
+{% endcall %}

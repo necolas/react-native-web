@@ -7,6 +7,7 @@
 
 import { render } from '@testing-library/react';
 import { type RefObject, createRef, useRef } from 'react';
+import { describe, expect, test } from 'vitest';
 
 import mergeRefs from '..';
 

@@ -6,6 +6,7 @@
  */
 
 import { renderHook } from '@testing-library/react';
+import { describe, expect, test } from 'vitest';
 
 import useAnimatedValue from '..';
 import Animated from '../../Animated';

@@ -7,6 +7,7 @@
 
 import { render } from '@testing-library/react';
 import { createRef, type Ref } from 'react';
+import { describe, expect, test, vi } from 'vitest';
 
 import useMergeRefs from '..';
 import type { Nullable } from '../../../types';

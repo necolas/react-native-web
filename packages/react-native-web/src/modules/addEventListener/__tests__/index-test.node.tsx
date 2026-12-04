@@ -7,7 +7,7 @@
 
 import { createRef, useEffect } from 'react';
 import * as ReactDOMServer from 'react-dom/server';
-import { assert } from 'vitest';
+import { assert, describe, expect, test, vi } from 'vitest';
 
 import { addEventListener } from '..';
 

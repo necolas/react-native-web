@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { assert } from 'vitest';
+import { assert, describe, expect, onTestFinished, test } from 'vitest';
 
 import { createSheet } from '../dom';
 

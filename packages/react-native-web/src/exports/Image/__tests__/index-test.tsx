@@ -6,6 +6,7 @@
  */
 
 import { act, render } from '@testing-library/react';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 import Image from '../';
 import {

@@ -6,9 +6,8 @@
   "homepage": "https://github.com/necolas/react-native-web",
   "type": "module",
   "scripts": {
-    "prebuild": "BASE_PATH=/react-native-web/examples pnpm --filter react-native-web-examples build",
-    "dev": "pnpm prebuild && eleventy --serve",
-    "build": "ELEVENTY_PRODUCTION=true eleventy",
+    "dev": "BASE_PATH=/react-native-web/examples pnpm --filter react-native-web-examples build && eleventy --serve",
+    "build": "BASE_PATH=/react-native-web/examples pnpm --filter react-native-web-examples build && ELEVENTY_PRODUCTION=true eleventy",
     "debug": "DEBUG=* eleventy"
   },
   "devDependencies": {

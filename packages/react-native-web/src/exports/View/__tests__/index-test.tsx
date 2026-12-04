@@ -8,6 +8,7 @@
 import { render } from '@testing-library/react';
 import { domEvent } from 'dom-event-testing-library';
 import { createRef } from 'react';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 import View from '../';
 import type { HostNode } from '../../../types';

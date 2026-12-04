@@ -5,6 +5,8 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import { beforeEach, describe, expect, test, vi } from 'vitest';
+
 import { firstThatWorks } from '../compiler/fallbackValue';
 import { validate } from '../validate';
 

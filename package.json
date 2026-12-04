@@ -7,7 +7,7 @@
   "type": "module",
   "scripts": {
     "clean": "del-cli ./packages/*/dist",
-    "build": "pnpm clean && pnpm --recursive --if-present --filter '!react-native-web-examples' build",
+    "build": "pnpm clean && pnpm --filter react-native-web-docs build && pnpm --filter benchmarks build",
     "dev": "pnpm --filter react-native-web-examples dev",
     "format": "oxfmt --check",
     "format:fix": "oxfmt",
@@ -15,8 +15,6 @@
     "lint:fix": "oxlint --fix",
     "module-map": "node ./scripts/createModuleMap.ts --write",
     "release": "node ./scripts/releasePackages.ts",
-    "release:benchmarks": "git checkout gh-pages && rm -rf ./docs/benchmarks && mv packages/benchmarks/dist ./docs/benchmarks && git add -A && git commit -m \"Deploy benchmarks\" && git push origin gh-pages && git checkout -",
-    "release:react-native-web-docs": "git checkout gh-pages && rm -rf ./docs && mv packages/react-native-web-docs/dist ./docs && git add ./docs && git commit -m \"Deploy documentation\" && git push origin gh-pages && git checkout -",
     "prepare": "husky",
     "typecheck": "tsc -b",
     "test": "pnpm typecheck && pnpm format && pnpm lint && pnpm unit",
@@ -25,11 +23,12 @@
     "unit:node": "vitest run --project node"
   },
   "devDependencies": {
+    "@types/node": "^24.19.4",
     "del-cli": "catalog:",
     "dom-event-testing-library": "workspace:*",
     "husky": "^9.1.7",
     "jsdom": "^30.1.3",
-    "lint-staged": "^17.6.1",
+    "lint-staged": "^17.6.3",
     "oxfmt": "0.81.0",
     "oxlint": "1.96.0",
     "oxlint-tsgolint": "7.0.2009",

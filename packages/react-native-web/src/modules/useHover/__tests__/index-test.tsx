@@ -8,7 +8,7 @@
 import { render } from '@testing-library/react';
 import { domEvent } from 'dom-event-testing-library';
 import { type RefObject, createRef } from 'react';
-import type { Mock } from 'vitest';
+import { type Mock, describe, expect, test, vi } from 'vitest';
 
 import useHover from '..';
 

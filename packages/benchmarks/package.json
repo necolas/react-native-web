@@ -5,11 +5,10 @@
   "type": "module",
   "scripts": {
     "clean": "del-cli ./dist",
-    "prebuild": "pnpm clean && mkdir -p dist && cp -f index.html dist/index.html",
-    "build": "NODE_ENV=production webpack-cli --config ./webpack.config.js",
-    "watch": "webpack-cli --config ./webpack.config.js --watch",
-    "predev": "pnpm --filter react-native-web build && pnpm prebuild",
-    "dev": "pnpm --parallel --filter react-native-web --filter benchmarks watch"
+    "build": "pnpm --filter react-native-web build && vite build",
+    "dev": "pnpm --filter react-native-web build && pnpm --parallel --filter react-native-web --filter benchmarks watch",
+    "watch": "vite",
+    "preview": "vite preview"
   },
   "dependencies": {
     "classnames": "^2.5.1",
@@ -20,14 +19,12 @@
     "styleq": "catalog:"
   },
   "devDependencies": {
-    "@babel/core": "catalog:",
-    "@babel/preset-react": "^7.29.7",
-    "babel-loader": "^10.1.1",
-    "css-loader": "^7.1.5",
+    "@types/d3-scale-chromatic": "^3.1.0",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "^6.3.1",
     "del-cli": "catalog:",
-    "style-loader": "^4.0.0",
-    "webpack": "^5.112.2",
-    "webpack-bundle-analyzer": "^5.4.3",
-    "webpack-cli": "^7.3.1"
+    "react-native": "catalog:",
+    "vite": "^8.4.1"
   }
 }

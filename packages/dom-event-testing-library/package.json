@@ -9,7 +9,7 @@
   "type": "module",
   "main": "src/index.ts",
   "devDependencies": {
-    "@types/react": "^19.3.0",
+    "@types/react": "catalog:",
     "react": "catalog:"
   },
   "peerDependencies": {

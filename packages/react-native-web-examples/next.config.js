@@ -15,11 +15,15 @@ export default {
   distDir: 'dist',
   output: 'export',
   trailingSlash: true,
+  typescript: {
+    // `pnpm typecheck` checks the types
+    ignoreBuildErrors: true
+  },
   env: {
     basePath,
     pages: JSON.stringify(pages)
   },
-  webpack: (config, options) => {
+  webpack: (config) => {
     config.resolve.alias['react-native'] = 'react-native-web';
     return config;
   }

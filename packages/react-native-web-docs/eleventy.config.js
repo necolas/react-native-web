@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+
 import eleventyNavigationPlugin from '@11ty/eleventy-navigation';
 import eleventySyntaxHighlightPlugin from '@11ty/eleventy-plugin-syntaxhighlight';
 import * as csso from 'csso';
@@ -68,10 +70,22 @@ export default function (eleventyConfig) {
 
   // PASSTHROUGH -----
 
+  const examplesDir = '../react-native-web-examples/dist';
+
+  // The docs embed the examples app, so a build without it fails
+  if (
+    process.env.ELEVENTY_RUN_MODE === 'build' &&
+    !fs.existsSync(examplesDir)
+  ) {
+    throw new Error(
+      'Build the examples app first: run `pnpm build` in packages/react-native-web-docs.'
+    );
+  }
+
   eleventyConfig.addPassthroughCopy('src/static');
   eleventyConfig.addPassthroughCopy({
     'src/.nojekyll': '.nojekyll',
-    '../react-native-web-examples/dist': 'examples'
+    [examplesDir]: 'examples'
   });
 
   // COLLECTIONS -----

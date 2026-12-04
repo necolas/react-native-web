@@ -1,21 +1,24 @@
 #!/usr/bin/env node
 
-import { execSync } from 'node:child_process';
+import childProcess, { type ExecSyncOptions } from 'node:child_process';
 import fs from 'node:fs';
-import path from 'node:path';
 import { stdin, stdout } from 'node:process';
 import { createInterface } from 'node:readline/promises';
-
-type PackageJson = {
-  name: string;
-  private?: boolean;
-  version: string;
-};
 
 type InputOptions = {
   hidden?: boolean;
   validate?: (value: string) => string | undefined;
 };
+
+const execSync = (
+  command: string,
+  options: Omit<ExecSyncOptions, 'encoding'> = {}
+) =>
+  childProcess.execSync(command, {
+    stdio: 'inherit',
+    ...options,
+    encoding: 'utf-8'
+  });
 
 try {
   execSync('pnpm whoami', { stdio: 'ignore' });
@@ -24,35 +27,16 @@ try {
   process.exit(1);
 }
 
-if (execSync('git status --porcelain', { encoding: 'utf-8' }).trim() !== '') {
+if (execSync('git status --porcelain', { stdio: 'pipe' }).trim() !== '') {
   console.error('A release needs a clean git working tree.');
   process.exit(1);
 }
 
-// Collect 'react-native-web' workspaces (see pnpm-workspace.yaml)
-const workspacePaths = fs
-  .globSync('packages/*')
-  .filter((dir) => dir.includes('react-native-web'));
-
-const workspaces = workspacePaths.map((dir) => {
-  const directory = path.resolve(dir);
-  const packageJsonPath = path.join(directory, 'package.json');
-
-  const packageJson: PackageJson = JSON.parse(
-    fs.readFileSync(packageJsonPath, { encoding: 'utf-8' })
-  );
-
-  return { directory, packageJson, packageJsonPath };
-});
-
-const currentVersion = workspaces.find(
-  ({ packageJson }) => packageJson.name === 'react-native-web'
-)?.packageJson.version;
-
-if (currentVersion == null) {
-  console.error('Could not find the current react-native-web version.');
-  process.exit(1);
-}
+const { version: currentVersion }: { version: string } = JSON.parse(
+  fs.readFileSync('packages/react-native-web/package.json', {
+    encoding: 'utf-8'
+  })
+);
 
 const releaseTypes = {
   canary: {
@@ -70,10 +54,11 @@ const releaseTypes = {
   }
 };
 
+type ReleaseType = keyof typeof releaseTypes;
+
 const readLine = async (message: string, hidden: boolean): Promise<string> => {
   if (!hidden) {
-    // One interface per question: an open interface keeps the terminal in raw
-    // mode, and Ctrl+C then can't stop the commands run between questions
+    // An open interface blocks Ctrl+C in the commands run between questions
     const readline = createInterface({ input: stdin, output: stdout });
 
     try {
@@ -94,7 +79,7 @@ const readLine = async (message: string, hidden: boolean): Promise<string> => {
     };
 
     const onData = (chunk: string) => {
-      // oxlint-disable-next-line no-control-regex - removes escape sequences, like the arrow keys
+      // oxlint-disable-next-line no-control-regex - strips arrow keys
       for (const char of chunk.replace(/\u001b\[[\d;]*[A-Za-z~]/g, '')) {
         if (char >= ' ' && char !== '\u007f') {
           value += char;
@@ -168,11 +153,13 @@ const prompt = {
 const main = async () => {
   console.log(`Current version: ${currentVersion}`);
 
-  const type = await prompt.select('Release type', [
-    { value: 'canary', label: 'canary (npm tag: canary)' },
-    { value: 'rc', label: 'rc (npm tag: next)' },
-    { value: 'stable', label: 'stable (npm tag: latest)' }
-  ]);
+  const type = await prompt.select(
+    'Release type',
+    Object.entries(releaseTypes).map(([value, { distTag }]) => ({
+      value: value as ReleaseType,
+      label: `${value} (npm tag: ${distTag})`
+    }))
+  );
 
   const { distTag } = releaseTypes[type];
   let version: string;
@@ -183,9 +170,9 @@ const main = async () => {
     const base = `${major}.${Number(minor) + 1}.0`;
     const date = new Date().toISOString().slice(0, 10).replaceAll('-', '');
 
-    const sha = execSync('git rev-parse HEAD', { encoding: 'utf-8' })
-      .trim()
-      .slice(0, 7);
+    const sha = execSync('git rev-parse --short=7 HEAD', {
+      stdio: 'pipe'
+    }).trim();
 
     version = `${base}-canary-${date}-${sha}`;
   } else {
@@ -209,31 +196,23 @@ const main = async () => {
     process.exit(0);
   }
 
-  execSync('pnpm test', { stdio: 'inherit' });
+  execSync('pnpm test');
 
-  const publicWorkspaces = workspaces.filter(
-    ({ packageJson }) => !packageJson.private
-  );
-
-  const publishedNames: string[] = [];
-
-  // Ctrl+C still stops the running command, which makes execSync throw, so
-  // the finally block can restore the files
+  // Ctrl+C makes execSync throw, so the finally block still runs
   process.on('SIGINT', () => {});
 
+  let publishStarted = false;
+
   try {
-    // Workspace dependencies use 'workspace:*', so only the versions change
-    for (const { packageJson, packageJsonPath } of workspaces) {
-      packageJson.version = version;
+    execSync(
+      `pnpm -r --filter './packages/*react-native-web*' version ${version} --no-git-checks`
+    );
 
-      fs.writeFileSync(
-        packageJsonPath,
-        JSON.stringify(packageJson, null, 2) + '\n'
-      );
-    }
+    // The docs show the version, so build after the version change
+    execSync('pnpm clean');
 
-    // The docs show the package version, so build after the version change
-    execSync('pnpm build', { stdio: 'inherit' });
+    // Also builds react-native-web and the examples app
+    execSync('pnpm --filter react-native-web-docs build');
 
     const oneTimeCode = await prompt.input('npm one-time password:', {
       hidden: true,
@@ -244,32 +223,23 @@ const main = async () => {
       }
     });
 
-    for (const { directory, packageJson } of publicWorkspaces) {
-      execSync(
-        `cd ${directory} && pnpm publish --tag ${distTag} --otp ${oneTimeCode} --no-git-checks`
-      );
+    publishStarted = true;
 
-      publishedNames.push(packageJson.name);
+    execSync(
+      `pnpm -r publish --tag ${distTag} --otp ${oneTimeCode} --no-git-checks`
+    );
+  } catch (error) {
+    if (publishStarted && type !== 'canary') {
+      console.error(
+        `The version changes are kept. Run \`pnpm -r publish --tag ${distTag} --no-git-checks\` to publish the missing packages, then commit and tag ${version}.`
+      );
     }
+
+    throw error;
   } finally {
-    const missingNames = publicWorkspaces
-      .map(({ packageJson }) => packageJson.name)
-      .filter((name) => !publishedNames.includes(name));
-
-    if (publishedNames.length > 0 && missingNames.length > 0) {
-      console.error(
-        `Published: ${publishedNames.join(', ')}. Not published: ${missingNames.join(', ')}.`
-      );
-    }
-
-    // Once a package is on npm, keep the version changes
-    if (type === 'canary' || publishedNames.length === 0) {
-      const paths = workspaces.map(({ packageJsonPath }) => packageJsonPath);
-      execSync(`git checkout -- ${paths.join(' ')}`);
-    } else if (missingNames.length > 0) {
-      console.error(
-        `The version changes are kept. Publish the missing packages with \`pnpm publish --tag ${distTag} --no-git-checks\`, then commit and tag ${version}.`
-      );
+    // Once the publish starts, keep the rc and stable versions
+    if (type === 'canary' || !publishStarted) {
+      execSync('git checkout -- .');
     }
   }
 
@@ -281,9 +251,21 @@ const main = async () => {
     execSync('git push --tags origin master');
   }
 
+  // Deploy the docs to GitHub Pages
   if (type === 'stable') {
-    execSync('pnpm release:react-native-web-docs', { stdio: 'inherit' });
-    execSync('pnpm release:benchmarks', { stdio: 'inherit' });
+    execSync('git fetch origin gh-pages');
+    execSync('git checkout -B gh-pages FETCH_HEAD');
+
+    try {
+      fs.rmSync('docs', { recursive: true, force: true });
+      fs.renameSync('packages/react-native-web-docs/dist', 'docs');
+
+      execSync('git add docs');
+      execSync('git commit -m "Deploy documentation"');
+      execSync('git push origin gh-pages');
+    } finally {
+      execSync('git checkout -');
+    }
   }
 };
 

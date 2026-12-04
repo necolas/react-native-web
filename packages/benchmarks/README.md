@@ -8,12 +8,6 @@ To work on the benchmarks locally from monorepo root:
 pnpm --filter benchmarks dev
 ```
 
-Then, in another terminal, open the app:
-
-```
-open ./packages/benchmarks/dist/index.html
-```
-
 ## Notes
 
 These benchmarks are approximations of extreme cases that libraries may

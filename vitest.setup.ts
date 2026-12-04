@@ -6,6 +6,7 @@
  */
 
 import { releasePointers } from 'dom-event-testing-library';
+import { afterEach, beforeEach, vi } from 'vitest';
 
 // Jest's 'fakeTimers.enableGlobally' has no Vitest equivalent
 beforeEach(() => {

@@ -5,6 +5,8 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import { beforeEach, describe, expect, test } from 'vitest';
+
 import createOrderedCSSStyleSheet from '../dom/createOrderedCSSStyleSheet';
 
 const insertStyleElement = () => {

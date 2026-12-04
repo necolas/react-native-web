@@ -1,6 +1,7 @@
 import { act, render } from '@testing-library/react';
 import { domEvent } from 'dom-event-testing-library';
 import { type ComponentRef, createRef } from 'react';
+import { describe, expect, test, vi } from 'vitest';
 
 import ScrollView, { type ScrollViewNode } from '../';
 import TextInput from '../../TextInput';

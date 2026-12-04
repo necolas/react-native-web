@@ -7,6 +7,7 @@
 
 import { act, render } from '@testing-library/react';
 import { type ComponentRef, createRef } from 'react';
+import { describe, expect, test, vi } from 'vitest';
 
 import Animated from '..';
 import AnimatedImplementation, {

@@ -2,7 +2,6 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "composite": true,
-    "emitDeclarationOnly": true,
     "noEmit": false,
     "outDir": "./node_modules/.tmp/tsconfig.lib",
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.lib.tsbuildinfo",

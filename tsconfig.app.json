@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "composite": true,
+    "noEmit": false,
+    "outDir": "./node_modules/.tmp/tsconfig.app",
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
+    "types": []
+  },
+  "include": [
+    "packages/benchmarks/src",
+    "packages/react-native-web-examples/src",
+    "types"
+  ]
+}

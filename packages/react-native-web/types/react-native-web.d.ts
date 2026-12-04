@@ -1,7 +1,16 @@
-import type { ComponentType, ReactElement, ReactNode } from 'react';
+import type {
+  ComponentType,
+  CSSProperties,
+  ReactElement,
+  ReactNode
+} from 'react';
 import type {
   AppRegistry as AppRegistryRN,
-  StyleSheet as StyleSheetRN
+  ImageStyle,
+  StyleProp,
+  StyleSheet as StyleSheetRN,
+  TextStyle,
+  ViewStyle
 } from 'react-native';
 
 // See src/exports/AppRegistry/renderApplication.tsx
@@ -16,6 +25,11 @@ type Root = {
 // See src/exports/StyleSheet/compiler/fallbackValue.ts
 type NonEmptyReadonlyArray<T> = readonly [T, ...T[]];
 type FallbackItem = string | number | object;
+
+// See src/exports/StyleSheet/index.ts
+type StyleSheetOptions = {
+  writingDirection?: 'auto' | 'ltr' | 'rtl';
+};
 
 export {
   AccessibilityInfo,
@@ -116,6 +130,10 @@ export const StyleSheet: Omit<
     id: string;
     textContent: string;
   };
+  resolve(
+    styles?: StyleProp<ViewStyle | TextStyle | ImageStyle>,
+    options?: StyleSheetOptions
+  ): [string, CSSProperties | null, string];
 };
 
 export function render(element: ReactNode, root: Element): Root;

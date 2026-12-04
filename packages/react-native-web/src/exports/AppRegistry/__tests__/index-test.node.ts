@@ -7,6 +7,7 @@
 
 import { type ReactNode, createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, test } from 'vitest';
 
 import AppRegistry from '..';
 import StyleSheet from '../../StyleSheet';

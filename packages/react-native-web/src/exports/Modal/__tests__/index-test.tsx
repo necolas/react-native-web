@@ -7,6 +7,7 @@
 
 import { fireEvent, render } from '@testing-library/react';
 import { StrictMode, useEffect, useState } from 'react';
+import { describe, expect, test, vi } from 'vitest';
 
 import Modal from '..';
 import ModalPortal from '../ModalPortal';

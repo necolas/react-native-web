@@ -5,6 +5,8 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import { describe, expect, test, vi } from 'vitest';
+
 import Appearance from '..';
 
 describe('Appearance', () => {

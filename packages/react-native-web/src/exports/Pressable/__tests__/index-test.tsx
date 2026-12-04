@@ -8,6 +8,7 @@
 import { act, render } from '@testing-library/react';
 import { domEvent } from 'dom-event-testing-library';
 import { Profiler, createRef, useState } from 'react';
+import { describe, expect, test, vi } from 'vitest';
 
 import Pressable from '../';
 import type { HostNode } from '../../../types';

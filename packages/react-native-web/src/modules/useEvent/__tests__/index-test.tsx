@@ -8,7 +8,7 @@
 import { act, render } from '@testing-library/react';
 import { domEvent } from 'dom-event-testing-library';
 import { createRef, useEffect } from 'react';
-import { assert } from 'vitest';
+import { assert, describe, expect, test, vi } from 'vitest';
 
 import useEvent from '..';
 

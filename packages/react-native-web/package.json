@@ -55,13 +55,13 @@
   },
   "devDependencies": {
     "@testing-library/react": "^16.3.3",
-    "@types/react": "^19.3.0",
-    "@types/react-dom": "^19.3.0",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
     "del-cli": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "react-native": "0.89.0-rc.5",
-    "tsdown": "^0.23.7"
+    "react-native": "catalog:",
+    "tsdown": "^0.23.8"
   },
   "peerDependencies": {
     "@types/react": "^19.0.0",

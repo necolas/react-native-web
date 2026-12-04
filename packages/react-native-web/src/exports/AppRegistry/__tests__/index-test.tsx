@@ -7,6 +7,7 @@
 
 import { act } from '@testing-library/react';
 import { createElement, useEffect } from 'react';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import AppRegistry from '..';
 import type { Application } from '../renderApplication';

@@ -5,6 +5,8 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+
 import { defaultBrowserChromeSize } from '../constants';
 import { domEvent } from '../index';
 

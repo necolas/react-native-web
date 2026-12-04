@@ -8,6 +8,7 @@
 import { act, fireEvent, render } from '@testing-library/react';
 import { domEvent } from 'dom-event-testing-library';
 import { type ComponentProps, createRef } from 'react';
+import { describe, expect, test, vi } from 'vitest';
 
 import TextInput from '..';
 import type { PlatformMethods } from '../../../types';

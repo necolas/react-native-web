@@ -1,3 +1,5 @@
+import { afterEach, describe, expect, test, vi } from 'vitest';
+
 import Linking from '..';
 
 describe('apis/Linking', () => {

@@ -1,4 +1,5 @@
 import { fireEvent, render } from '@testing-library/react';
+import { describe, expect, test } from 'vitest';
 
 import VirtualizedList from '../';
 

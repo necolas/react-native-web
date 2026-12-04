@@ -7,6 +7,8 @@
 
 import { setImmediate } from 'node:timers';
 
+import { beforeEach, describe, expect, test, vi } from 'vitest';
+
 import ImageLoader from '..';
 
 const uri = 'https://test.com/img.jpg';

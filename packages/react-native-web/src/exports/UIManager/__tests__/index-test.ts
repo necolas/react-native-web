@@ -5,6 +5,8 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import { afterEach, describe, expect, test, vi } from 'vitest';
+
 import UIManager from '..';
 
 const createStyledNode = (name = 'div', style: Record<string, string> = {}) => {

@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import type { Mock } from 'vitest';
+import { type Mock, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import type InteractionManagerType from '..';
 

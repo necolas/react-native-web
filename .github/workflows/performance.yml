@@ -12,6 +12,7 @@ jobs:
         env:
           MINIFY: 'true'
         with:
+          build-script: '--filter react-native-web build'
           omit-unchanged: 'true'
           pattern: './packages/react-native-web/dist/{index.js,**/*.js}'
           repo-token: '${{ secrets.GITHUB_TOKEN }}'

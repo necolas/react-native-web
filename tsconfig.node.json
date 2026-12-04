@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "composite": true,
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
+    "types": ["node"]
+  },
+  "include": ["**/*.ts", "**/*.tsx"],
+  "exclude": ["**/dist", "packages/*/src/env.d.ts", "packages/*/types"],
+  "references": [
+    { "path": "./tsconfig.app.json" },
+    { "path": "./tsconfig.lib.json" }
+  ]
+}

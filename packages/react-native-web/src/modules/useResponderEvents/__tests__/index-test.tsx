@@ -8,7 +8,15 @@
 import { act, render } from '@testing-library/react';
 import { domEvent, releasePointers } from 'dom-event-testing-library';
 import { type RefObject, createRef } from 'react';
-import { assert } from 'vitest';
+import {
+  assert,
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  test,
+  vi
+} from 'vitest';
 
 import useResponderEvents from '..';
 import type { ResponderEvent } from '../createResponderEvent';

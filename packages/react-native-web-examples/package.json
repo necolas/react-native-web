@@ -5,10 +5,9 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "build": "next build --webpack",
+    "build": "pnpm --filter react-native-web build && next build --webpack",
+    "dev": "pnpm --filter react-native-web build && pnpm --parallel --filter react-native-web --filter react-native-web-examples watch",
     "watch": "next dev --webpack",
-    "predev": "pnpm --filter react-native-web build",
-    "dev": "pnpm --parallel --filter react-native-web --filter react-native-web-examples watch",
     "start": "next start"
   },
   "dependencies": {
