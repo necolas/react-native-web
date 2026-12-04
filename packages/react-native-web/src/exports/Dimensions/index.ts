@@ -30,7 +30,7 @@ type DimensionKey = 'window' | 'screen';
 
 type DimensionEventListenerType = 'change';
 
-const dimensions = {
+let dimensions: DimensionsValue = {
   window: {
     fontScale: 1,
     height: 0,
@@ -81,18 +81,19 @@ function update() {
     width = docEl.clientWidth;
   }
 
-  dimensions.window = {
-    fontScale: 1,
-    height,
-    scale: win.devicePixelRatio || 1,
-    width
-  };
-
-  dimensions.screen = {
-    fontScale: 1,
-    height: win.screen.height,
-    scale: win.devicePixelRatio || 1,
-    width: win.screen.width
+  dimensions = {
+    window: {
+      fontScale: 1,
+      height,
+      scale: win.devicePixelRatio || 1,
+      width
+    },
+    screen: {
+      fontScale: 1,
+      height: win.screen.height,
+      scale: win.devicePixelRatio || 1,
+      width: win.screen.width
+    }
   };
 }
 
@@ -118,12 +119,10 @@ export default class Dimensions {
       if (canUseDOM) {
         invariant(false, 'Dimensions cannot be set in the browser');
       } else {
-        if (initialDimensions.screen != null) {
-          dimensions.screen = initialDimensions.screen;
-        }
-        if (initialDimensions.window != null) {
-          dimensions.window = initialDimensions.window;
-        }
+        dimensions = {
+          window: initialDimensions.window ?? dimensions.window,
+          screen: initialDimensions.screen ?? dimensions.screen
+        };
       }
     }
   }

@@ -51,6 +51,16 @@ describe('apis/Dimensions', () => {
     expect(handler).toHaveBeenCalledOnce();
   });
 
+  test('addEventListener passes a new object on each change', () => {
+    const handler = vi.fn();
+    const subscription = Dimensions.addEventListener('change', handler);
+    window.dispatchEvent(new Event('resize'));
+    window.dispatchEvent(new Event('resize'));
+    expect(handler).toHaveBeenCalledTimes(2);
+    expect(handler.mock.calls[0][0]).not.toBe(handler.mock.calls[1][0]);
+    subscription.remove();
+  });
+
   test('removeEventListener', () => {
     const handler = vi.fn();
     Dimensions.removeEventListener('change', handler);
