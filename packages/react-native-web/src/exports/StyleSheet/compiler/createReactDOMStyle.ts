@@ -21,7 +21,7 @@ type Style = Record<string, unknown>;
  * gives giving precedence to the more specific style property. For example,
  * the value of `paddingTop` takes precedence over that of `padding`.
  *
- * This module creates mutally exclusive style declarations by expanding all of
+ * This module creates mutually exclusive style declarations by expanding all of
  * React Native's supported shortform properties (e.g. `padding`) to their
  * longfrom equivalents.
  */

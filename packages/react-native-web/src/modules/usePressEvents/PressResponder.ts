@@ -33,7 +33,7 @@ export type PressResponderConfig = Readonly<{
   delayPressEnd?: Nullable<number>;
   // Called when a long press gesture has been triggered.
   onLongPress?: Nullable<(event: PressStartEvent) => void>;
-  // Called when a press gestute has been triggered.
+  // Called when a press gesture has been triggered.
   onPress?: Nullable<(event: ClickEvent | KeyUpEvent) => void>;
   // Called when the press is activated to provide visual feedback.
   onPressChange?: Nullable<(isPressed: boolean) => void>;
@@ -188,7 +188,7 @@ const DEFAULT_PRESS_DELAY_MS = 50;
  *
  * - When a press has activated (e.g. highlight an element)
  * - When a press has deactivated (e.g. un-highlight an element)
- * - When a press sould trigger an action, meaning it activated and deactivated
+ * - When a press should trigger an action, meaning it activated and deactivated
  *   while within the geometry of the element without the lock being stolen.
  *
  * A high quality interaction isn't as simple as you might think. There should

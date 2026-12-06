@@ -242,7 +242,7 @@ export default function createEvent(type: string, init?: EventPayload) {
   if (data != null) {
     Object.keys(data).forEach((key) => {
       const value = data[key];
-      // Ensure that mocks for 'preventDefault' can be called without interferring with
+      // Ensure that mocks for 'preventDefault' can be called without interfering with
       // the native behavior of 'preventDefault' (inc for passive events)
       if (key === 'preventDefault' && typeof value === 'function') {
         const originalPreventDefault = event.preventDefault.bind(event);
