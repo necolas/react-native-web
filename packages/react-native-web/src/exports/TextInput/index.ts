@@ -363,7 +363,7 @@ const TextInput = (
 
     if (
       e.key === 'Enter' &&
-      // Do not call submit if composition is occuring.
+      // Do not call submit if composition is occurring.
       !isComposing &&
       !e.isDefaultPrevented()
     ) {
