@@ -149,27 +149,73 @@ describe('useResponderEvents', () => {
 
   // NOTE: this is only needed for performance reasons while the
   // `touchBank` is an array.
-  test('normalizes touch identifiers', () => {
+  test.for([123456, -1, -123456])(
+    'normalizes touch identifiers: %s',
+    (pointerId) => {
+      const targetRef = createRef<HTMLDivElement>();
+      let identifier!: number;
+      const Component = () => {
+        useResponderEvents(targetRef, {
+          onStartShouldSetResponder: () => true,
+          onResponderStart: vi.fn((e: ResponderEvent) => {
+            identifier = e.nativeEvent.identifier;
+          })
+        });
+        return <div ref={targetRef} />;
+      };
+
+      // render
+      render(<Component />);
+      // gesture
+      domEvent.pointerdown(targetRef.current, {
+        pointerId,
+        pointerType: 'touch'
+      });
+      expect(identifier).toBeGreaterThanOrEqual(0);
+      expect(identifier).toBeLessThanOrEqual(20);
+      domEvent.pointerup(targetRef.current, {
+        pointerId,
+        pointerType: 'touch'
+      });
+    }
+  );
+
+  test('finds the single active touch with negative identifiers', () => {
     const targetRef = createRef<HTMLDivElement>();
-    let identifier!: number;
+    const consoleError = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => {});
     const Component = () => {
       useResponderEvents(targetRef, {
-        onStartShouldSetResponder: () => true,
-        onResponderStart: vi.fn((e: ResponderEvent) => {
-          identifier = e.nativeEvent.identifier;
-        })
+        onStartShouldSetResponder: () => true
       });
       return <div ref={targetRef} />;
     };
 
-    // render
-    render(<Component />);
-    // gesture
-    domEvent.pointerdown(targetRef.current, {
-      pointerId: 123456,
-      pointerType: 'touch'
-    });
-    expect(identifier <= 20).toBe(true);
+    try {
+      // render
+      render(<Component />);
+      // gesture
+      domEvent.pointerdown(targetRef.current, {
+        pointerId: -1,
+        pointerType: 'touch'
+      });
+      domEvent.pointerdown(targetRef.current, {
+        pointerId: -2,
+        pointerType: 'touch'
+      });
+      domEvent.pointerup(targetRef.current, {
+        pointerId: -1,
+        pointerType: 'touch'
+      });
+      expect(consoleError).not.toHaveBeenCalled();
+      domEvent.pointerup(targetRef.current, {
+        pointerId: -2,
+        pointerType: 'touch'
+      });
+    } finally {
+      consoleError.mockRestore();
+    }
   });
 
   /**

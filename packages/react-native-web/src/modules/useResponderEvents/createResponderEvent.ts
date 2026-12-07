@@ -51,10 +51,18 @@ const emptyArray: Array<Touch> = [];
 /**
  * Safari produces very large identifiers that would cause the `touchBank` array
  * length to be so large as to crash the browser, if not normalized like this.
+ * Firefox for iOS produces negative identifiers, which the `touchBank` array
+ * cannot iterate over, so they are mapped to the 1-20 range.
  * In the future the `touchBank` should use an object/map instead.
  */
 function normalizeIdentifier(identifier: number): number {
-  return identifier > 20 ? identifier % 20 : identifier;
+  if (identifier > 20) {
+    return identifier % 20;
+  }
+  if (identifier < 0) {
+    return (identifier % 20) + 20;
+  }
+  return identifier;
 }
 
 /**
