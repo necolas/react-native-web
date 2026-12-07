@@ -157,7 +157,7 @@ const ScrollViewBase = (props: Props): ReactNode => {
 
   function handleScrollEnd(e: UIEvent<HTMLElement>) {
     scrollState.current.isScrolling = false;
-    if (onScroll) {
+    if (onScroll && scrollRef.current != null) {
       onScroll(normalizeScrollEvent(e as typeof e & { target: HTMLElement }));
     }
   }

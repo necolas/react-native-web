@@ -80,6 +80,35 @@ describe('components/ScrollView', () => {
       expect(onScroll).toHaveBeenCalled();
     });
 
+    test('is called when scrolling ends', () => {
+      const onScroll = vi.fn();
+      const ref = createRef<ScrollViewNode>();
+      render(
+        <ScrollView onScroll={onScroll} ref={ref} scrollEventThrottle={16} />
+      );
+      domEvent.scroll(ref.current);
+      expect(onScroll).toHaveBeenCalledTimes(1);
+      act(() => {
+        vi.advanceTimersByTime(100);
+      });
+      expect(onScroll).toHaveBeenCalledTimes(2);
+    });
+
+    test('is not called after unmount', () => {
+      const onScroll = vi.fn();
+      const ref = createRef<ScrollViewNode>();
+      const { unmount } = render(
+        <ScrollView onScroll={onScroll} ref={ref} scrollEventThrottle={16} />
+      );
+      domEvent.scroll(ref.current);
+      expect(onScroll).toHaveBeenCalledTimes(1);
+      unmount();
+      act(() => {
+        vi.advanceTimersByTime(100);
+      });
+      expect(onScroll).toHaveBeenCalledTimes(1);
+    });
+
     test('is not called when descendant scrolls', () => {
       const onScroll = vi.fn();
       const ref = createRef<HTMLDivElement>();
