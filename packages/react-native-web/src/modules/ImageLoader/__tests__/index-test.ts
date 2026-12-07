@@ -46,10 +46,12 @@ describe('modules/ImageLoader', () => {
     );
   });
 
-  test('load resolves and releases the image', async () => {
+  test('load resolves with the image source and releases the image', async () => {
     const promise = ImageLoader.load(uri, ImageLoader.generateRequestId());
-    const image = loadImage();
-    await expect(promise).resolves.toEqual({ nativeEvent: {} });
+    const image = loadImage({ width: 100, height: 50 });
+    await expect(promise).resolves.toEqual({
+      nativeEvent: { source: { height: 50, uri, width: 100 } }
+    });
     expect(image.onload).toBeNull();
     expect(image.onerror).toBeNull();
   });

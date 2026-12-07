@@ -13,12 +13,15 @@ import {
   registerAsset,
   type PackagerAsset
 } from '../../../modules/AssetRegistry';
-import ImageLoader, { ImageUriCache } from '../../../modules/ImageLoader';
+import ImageLoader, {
+  ImageUriCache,
+  type ImageLoadEvent
+} from '../../../modules/ImageLoader';
 import PixelRatio from '../../PixelRatio';
 
 function mockLoad() {
   vi.spyOn(ImageLoader, 'load').mockImplementation(() =>
-    Promise.resolve({} as { nativeEvent: Event })
+    Promise.resolve({} as ImageLoadEvent)
   );
 }
 
@@ -30,12 +33,12 @@ function mockPendingLoad() {
   });
   vi.spyOn(ImageLoader, 'load').mockImplementation(
     (uri: string, requestId: number) =>
-      new Promise<{ nativeEvent: Event }>((resolve) => {
+      new Promise<ImageLoadEvent>((resolve) => {
         resolveLoad[uri] = () => {
           return act(async () => {
             // Same as ImageLoader: an aborted request never settles
             if (!abortedRequests.has(requestId)) {
-              resolve({} as { nativeEvent: Event });
+              resolve({} as ImageLoadEvent);
             }
           });
         };

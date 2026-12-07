@@ -6,6 +6,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import type { ImageLoadEvent } from '../../modules/ImageLoader';
 import type { ColorValue, GenericStyleProp, LayoutEvent } from '../../types';
 import type { ViewProps, ViewStyle } from '../View/types';
 
@@ -87,7 +88,7 @@ export type ImageProps = Omit<ViewProps, 'style'> & {
   draggable?: boolean;
   onError?: (e: { nativeEvent: { error: string } }) => void;
   onLayout?: (e: LayoutEvent) => void;
-  onLoad?: (e: { nativeEvent: Event }) => void;
+  onLoad?: (e: ImageLoadEvent) => void;
   onLoadEnd?: () => void;
   onLoadStart?: () => void;
   onProgress?: (e: unknown) => void;

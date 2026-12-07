@@ -86,6 +86,16 @@ export type ImageSize = {
   height: number;
 };
 
+type ImageLoadEventData = {
+  source: {
+    height: number;
+    width: number;
+    uri: string;
+  };
+};
+
+export type ImageLoadEvent = { nativeEvent: Event & ImageLoadEventData };
+
 let id = 0;
 const requests: Record<string, HTMLImageElement> = {};
 
@@ -141,7 +151,7 @@ const ImageLoader = {
   has(uri: string): boolean {
     return ImageUriCache.has(uri);
   },
-  load(uri: string, requestId: number): Promise<{ nativeEvent: Event }> {
+  load(uri: string, requestId: number): Promise<ImageLoadEvent> {
     return new Promise((resolve, reject) => {
       const image = new window.Image();
 
@@ -155,7 +165,13 @@ const ImageLoader = {
         const onDecode = () => {
           if (requests[`${requestId}`] === image) {
             ImageLoader.abort(requestId);
-            resolve({ nativeEvent: e });
+            const nativeEvent = e as Event & ImageLoadEventData;
+            nativeEvent.source = {
+              height: image.naturalHeight,
+              width: image.naturalWidth,
+              uri
+            };
+            resolve({ nativeEvent });
           }
         };
 
