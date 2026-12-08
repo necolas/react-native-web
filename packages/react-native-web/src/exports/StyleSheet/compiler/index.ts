@@ -193,14 +193,17 @@ export function atomic(style: Style): CompilerOutput {
     value: StyleValue
   ): string {
     const valueString = stringifyValueWithProperty(value, prop);
-    const cacheKey = prop + valueString;
+    const valueKey = prop + valueString;
+    // Logical properties compile to physical properties with a different
+    // order, so they can't share a class name with the physical property
+    const cacheKey = srcProp !== prop ? srcProp + valueKey : valueKey;
     const cachedResult = cache.get(cacheKey);
     let identifier;
     if (cachedResult != null) {
       identifier = cachedResult[0];
       compiledRules.push(cachedResult[1]);
     } else {
-      const v = srcProp !== prop ? cacheKey : valueString;
+      const v = srcProp !== prop ? valueKey : valueString;
       identifier = createIdentifier('r', srcProp, v);
       const order = customGroup[srcProp] || atomicGroup;
       const rules = createAtomicRules(identifier, prop, value);

@@ -379,6 +379,22 @@ describe('StyleSheet/compile', () => {
       expect(a.height).toBe(b.height);
     });
 
+    test('logical and physical properties do not share class names', () => {
+      // Logical first
+      const [logical, logicalRules] = atomic({ marginInlineStart: 13 });
+      const [physical, physicalRules] = atomic({ marginLeft: 13 });
+      expect(logical.marginInlineStart).not.toContain(physical.marginLeft);
+      expect(logicalRules.map(([, order]) => order)).toEqual([2.2, 2.2]);
+      expect(physicalRules.map(([, order]) => order)).toEqual([3]);
+
+      // Physical first
+      const [physical2, physicalRules2] = atomic({ paddingRight: 17 });
+      const [logical2, logicalRules2] = atomic({ paddingInlineEnd: 17 });
+      expect(logical2.paddingInlineEnd).not.toContain(physical2.paddingRight);
+      expect(physicalRules2.map(([, order]) => order)).toEqual([3]);
+      expect(logicalRules2.map(([, order]) => order)).toEqual([2.2, 2.2]);
+    });
+
     test('hides the scrollbar with a firstThatWorks value', () => {
       const [, rules] = atomic({
         scrollbarWidth: firstThatWorks('none', 'thin')
