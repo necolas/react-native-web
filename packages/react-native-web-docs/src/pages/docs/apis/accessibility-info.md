@@ -54,7 +54,7 @@ Always resolves to `true` on web.
 {% endcall %}
 
 {% call macro.prop('isBoldTextEnabled', '() => Promise<boolean>') %}
-Always resolves to `false` on web. The same is true of `isDarkerSystemColorsEnabled`, `isGrayscaleEnabled`, `isInvertColorsEnabled` and `prefersCrossFadeTransitions`.
+Always resolves to `false` on web. The same is true of `isDarkerSystemColorsEnabled`, `isGrayscaleEnabled`, `isInvertColorsEnabled`, `isShowBordersEnabled` and `prefersCrossFadeTransitions`.
 {% endcall %}
 
 {% call macro.prop('sendAccessibilityEvent', '(node: HTMLElement, eventType: "click" | "focus" | "viewHoverEnter" | "windowStateChange") => void') %}

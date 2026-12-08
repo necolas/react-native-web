@@ -84,6 +84,7 @@ const AccessibilityInfo = {
   isGrayscaleEnabled: (): Promise<boolean> => Promise.resolve(false),
   isInvertColorsEnabled: (): Promise<boolean> => Promise.resolve(false),
   isScreenReaderEnabled: (): Promise<boolean> => Promise.resolve(true),
+  isShowBordersEnabled: (): Promise<boolean> => Promise.resolve(false),
   prefersCrossFadeTransitions: (): Promise<boolean> => Promise.resolve(false),
 
   isHighTextContrastEnabled: (): Promise<boolean> =>
