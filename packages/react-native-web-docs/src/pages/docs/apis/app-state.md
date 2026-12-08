@@ -34,7 +34,7 @@ const AppStateHookExample = () => {
 };
 ```
 
-The hook returns `"active"` or `"background"`. During server rendering and hydration, it returns `"active"`.
+The hook returns `"active"` or `"background"`. During server rendering and hydration, it returns `"active"`, then re-renders with the actual state if it differs.
 
 ---
 
