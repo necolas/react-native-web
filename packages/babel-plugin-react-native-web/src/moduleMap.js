@@ -58,6 +58,7 @@ module.exports = {
   useAnimatedColor: true,
   useAnimatedValue: true,
   useAnimatedValueXY: true,
+  useAppState: true,
   useColorScheme: true,
   useLocaleContext: true,
   useWindowDimensions: true

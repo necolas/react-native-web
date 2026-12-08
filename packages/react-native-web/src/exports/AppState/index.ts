@@ -18,7 +18,7 @@ import EventEmitter, {
 
 const EVENT_TYPES = ['change', 'memoryWarning'];
 
-type AppStateStatus = 'active' | 'background';
+export type AppStateStatus = 'active' | 'background';
 
 type AppStateEvents = {
   change: [AppStateStatus];

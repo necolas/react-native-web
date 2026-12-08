@@ -79,5 +79,6 @@ Visit the [React Native Directory](https://reactnative.directory/?web=true) to f
 | useAnimatedColor    | ✓      |                                                                                                                   |
 | useAnimatedValue    | ✓      |                                                                                                                   |
 | useAnimatedValueXY  | ✓      |                                                                                                                   |
+| useAppState         | ✓      |                                                                                                                   |
 | useColorScheme      | ✓      |                                                                                                                   |
 | useWindowDimensions | ✓      |                                                                                                                   |

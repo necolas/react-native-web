@@ -21,6 +21,23 @@ import { AppState } from 'react-native';
 
 ---
 
+## Hook
+
+The `useAppState` hook returns the current app state and subscribes to state changes. When the state changes, the component that calls this hook re-renders.
+
+```js
+import { Text, useAppState } from 'react-native';
+
+const AppStateHookExample = () => {
+  const appState = useAppState();
+  return <Text>Current state is: {appState}</Text>;
+};
+```
+
+The hook returns `"active"` or `"background"`. During server rendering and hydration, it returns `"active"`.
+
+---
+
 ## API
 
 ### Static properties
