@@ -82,6 +82,7 @@ export {
   useAnimatedColor,
   useAnimatedValue,
   useAnimatedValueXY,
+  useAppState,
   useColorScheme,
   useWindowDimensions,
   Vibration,

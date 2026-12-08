@@ -64,6 +64,7 @@ export { default as DeviceEventEmitter } from './exports/DeviceEventEmitter';
 export { default as useAnimatedColor } from './exports/useAnimatedColor';
 export { default as useAnimatedValue } from './exports/useAnimatedValue';
 export { default as useAnimatedValueXY } from './exports/useAnimatedValueXY';
+export { default as useAppState } from './exports/useAppState';
 export { default as useColorScheme } from './exports/useColorScheme';
 export { default as useLocaleContext } from './exports/useLocaleContext';
 export { default as useWindowDimensions } from './exports/useWindowDimensions';
