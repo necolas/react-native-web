@@ -138,7 +138,7 @@ class VirtualizedSectionList<
   SectionT extends SectionBase<Item>
 > extends PureComponent<Props<SectionT>, State> {
   scrollToLocation(params: ScrollToLocationParamsType) {
-    let index = params.itemIndex;
+    let index = params.itemIndex + 1;
     for (let i = 0; i < params.sectionIndex; i++) {
       index += this.props.getItemCount(this.props.sections[i].data) + 2;
     }
@@ -147,9 +147,9 @@ class VirtualizedSectionList<
     if (listRef == null) {
       return;
     }
-    if (params.itemIndex > 0 && this.props.stickySectionHeadersEnabled) {
+    if (this.props.stickySectionHeadersEnabled) {
       const frame = listRef.__getFrameMetricsApprox(
-        index - params.itemIndex,
+        index - params.itemIndex - 1,
         listRef.props
       );
       viewOffset += frame.length;
