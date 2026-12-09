@@ -84,6 +84,7 @@ export {
   useAnimatedValueXY,
   useAppState,
   useColorScheme,
+  useVerticalBarEdgeIOS,
   useWindowDimensions,
   Vibration,
   View,

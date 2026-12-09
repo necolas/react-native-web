@@ -61,5 +61,6 @@ module.exports = {
   useAppState: true,
   useColorScheme: true,
   useLocaleContext: true,
+  useVerticalBarEdgeIOS: true,
   useWindowDimensions: true
 };

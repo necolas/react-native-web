@@ -46,39 +46,40 @@ Visit the [React Native Directory](https://reactnative.directory/?web=true) to f
 
 ## APIs
 
-| Name                | Status | Notes                                                                                                             |
-| :------------------ | :----- | :---------------------------------------------------------------------------------------------------------------- |
-| AccessibilityInfo   | (✓)    | Uses media queries for contrast, motion, and transparency. Focus calls `focus()`. Other methods are mocks.        |
-| Alert               | ✘      | Not implemented ([#1026](https://github.com/necolas/react-native-web/issues/1026)). `Alert.alert()` does nothing. |
-| Animated            | ✓      | Missing `useNativeDriver` support.                                                                                |
-| Appearance          | ✓      |                                                                                                                   |
-| AppRegistry         | ✓      | Includes additional support for server rendering with `getApplication`.                                           |
-| AppState            | ✓      |                                                                                                                   |
-| AssetRegistry       | ✓      |                                                                                                                   |
-| BackHandler         | (✓)    | Mock. No equivalent web APIs.                                                                                     |
-| Clipboard           | (✓)    | `getString` always resolves to an empty string.                                                                   |
-| DeviceEventEmitter  | ✓      |                                                                                                                   |
-| Dimensions          | ✓      |                                                                                                                   |
-| Easing              | ✓      |                                                                                                                   |
-| I18nManager         | (✓)    | Mock. See [localization](../localization/) for preferred approach.                                                |
-| Keyboard            | (✓)    | Mock. Only `dismiss` works.                                                                                       |
-| LayoutAnimation     | (✓)    | Missing translation to web animations.                                                                            |
-| Linking             | ✓      |                                                                                                                   |
-| LogBox              | (✓)    | Mock.                                                                                                             |
-| NativeEventEmitter  | ✓      |                                                                                                                   |
-| NativeModules       | (✓)    | Mock. Only contains `UIManager`.                                                                                  |
-| PanResponder        | ✓      |                                                                                                                   |
-| PixelRatio          | ✓      |                                                                                                                   |
-| Platform            | ✓      |                                                                                                                   |
-| PlatformColor       | ✓      | Mapped to CSS system colors.                                                                                      |
-| Settings            | ✘      | No equivalent web APIs.                                                                                           |
-| Share               | ✓      | Only available over HTTPS. Read about the [Web Share API](https://w3c.github.io/web-share/).                      |
-| StyleSheet          | ✓      |                                                                                                                   |
-| UIManager           | ✓      |                                                                                                                   |
-| Vibration           | (✓)    | Uses `navigator.vibrate`, which Chromium-based browsers support.                                                  |
-| useAnimatedColor    | ✓      |                                                                                                                   |
-| useAnimatedValue    | ✓      |                                                                                                                   |
-| useAnimatedValueXY  | ✓      |                                                                                                                   |
-| useAppState         | ✓      |                                                                                                                   |
-| useColorScheme      | ✓      |                                                                                                                   |
-| useWindowDimensions | ✓      |                                                                                                                   |
+| Name                  | Status | Notes                                                                                                             |
+| :-------------------- | :----- | :---------------------------------------------------------------------------------------------------------------- |
+| AccessibilityInfo     | (✓)    | Uses media queries for contrast, motion, and transparency. Focus calls `focus()`. Other methods are mocks.        |
+| Alert                 | ✘      | Not implemented ([#1026](https://github.com/necolas/react-native-web/issues/1026)). `Alert.alert()` does nothing. |
+| Animated              | ✓      | Missing `useNativeDriver` support.                                                                                |
+| Appearance            | ✓      |                                                                                                                   |
+| AppRegistry           | ✓      | Includes additional support for server rendering with `getApplication`.                                           |
+| AppState              | ✓      |                                                                                                                   |
+| AssetRegistry         | ✓      |                                                                                                                   |
+| BackHandler           | (✓)    | Mock. No equivalent web APIs.                                                                                     |
+| Clipboard             | (✓)    | `getString` always resolves to an empty string.                                                                   |
+| DeviceEventEmitter    | ✓      |                                                                                                                   |
+| Dimensions            | ✓      |                                                                                                                   |
+| Easing                | ✓      |                                                                                                                   |
+| I18nManager           | (✓)    | Mock. See [localization](../localization/) for preferred approach.                                                |
+| Keyboard              | (✓)    | Mock. Only `dismiss` works.                                                                                       |
+| LayoutAnimation       | (✓)    | Missing translation to web animations.                                                                            |
+| Linking               | ✓      |                                                                                                                   |
+| LogBox                | (✓)    | Mock.                                                                                                             |
+| NativeEventEmitter    | ✓      |                                                                                                                   |
+| NativeModules         | (✓)    | Mock. Only contains `UIManager`.                                                                                  |
+| PanResponder          | ✓      |                                                                                                                   |
+| PixelRatio            | ✓      |                                                                                                                   |
+| Platform              | ✓      |                                                                                                                   |
+| PlatformColor         | ✓      | Mapped to CSS system colors.                                                                                      |
+| Settings              | ✘      | No equivalent web APIs.                                                                                           |
+| Share                 | ✓      | Only available over HTTPS. Read about the [Web Share API](https://w3c.github.io/web-share/).                      |
+| StyleSheet            | ✓      |                                                                                                                   |
+| UIManager             | ✓      |                                                                                                                   |
+| Vibration             | (✓)    | Uses `navigator.vibrate`, which Chromium-based browsers support.                                                  |
+| useAnimatedColor      | ✓      |                                                                                                                   |
+| useAnimatedValue      | ✓      |                                                                                                                   |
+| useAnimatedValueXY    | ✓      |                                                                                                                   |
+| useAppState           | ✓      |                                                                                                                   |
+| useColorScheme        | ✓      |                                                                                                                   |
+| useVerticalBarEdgeIOS | (✓)    | Mock. Always returns `null`.                                                                                      |
+| useWindowDimensions   | ✓      |                                                                                                                   |

@@ -11,6 +11,7 @@ function StatusBar(): null {
   return null;
 }
 
+StatusBar.getVerticalBarEdgeIOS = (): null => null;
 StatusBar.setBackgroundColor = emptyFunction;
 StatusBar.setBarStyle = emptyFunction;
 StatusBar.setHidden = emptyFunction;
