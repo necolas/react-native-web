@@ -1,6 +1,6 @@
 {
   "name": "babel-plugin-react-native-web",
-  "version": "0.22.0-rc.0",
+  "version": "0.22.0-rc.1",
   "description": "Babel plugin for React Native for Web",
   "license": "MIT",
   "author": "Nicolas Gallagher",
