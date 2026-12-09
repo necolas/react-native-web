@@ -12,13 +12,13 @@ eleventyNavigation:
 How to add TypeScript support to your project.
 :::
 
-`react-native-web` includes types that augment the `react-native` types (0.88 or later) with web-only props and styles.
+`react-native-web` includes types that augment the `react-native` types (0.89 or later) with web-only props and styles.
 
 ---
 
 ## Setup
 
-The types import from `react-native` (0.88 or later). In a web-only app, install it as a dev dependency.
+The types import from `react-native` (0.89 or later). In a web-only app, install it as a dev dependency.
 
 ```shell
 npm install --save-dev react-native
