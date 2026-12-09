@@ -116,6 +116,29 @@ function resolveAssetDimensions(
   }
 }
 
+// When an "aspectRatio" is set together with one explicit dimension, the other
+// dimension must be derived from the aspect ratio, as it is in React Native.
+// Applying the source's intrinsic size on both axes would make the browser
+// ignore the "aspect-ratio" declaration.
+function getImageSizeStyle(
+  dimensions: Nullable<{ height: Nullable<number>; width: Nullable<number> }>,
+  style: ImageProps['style']
+): Nullable<{ height: Nullable<number>; width: Nullable<number> }> {
+  if (dimensions == null) {
+    return dimensions;
+  }
+  const { aspectRatio, height, width } = StyleSheet.flatten(style) || {};
+  if (aspectRatio != null) {
+    if (width != null && height == null) {
+      return { height: undefined, width: dimensions.width };
+    }
+    if (height != null && width == null) {
+      return { height: dimensions.height, width: undefined };
+    }
+  }
+  return dimensions;
+}
+
 function resolvePackagerAsset(asset: PackagerAsset): {
   scale: number;
   uri: string;
@@ -235,7 +258,10 @@ const Image = (
   const tintColor = tintColorProp || _tintColor;
   const selectedSource = shouldDisplaySource ? source : defaultSource;
   const displayImageUri = resolveAssetUri(selectedSource);
-  const imageSizeStyle = resolveAssetDimensions(selectedSource);
+  const imageSizeStyle = getImageSizeStyle(
+    resolveAssetDimensions(selectedSource),
+    style
+  );
   const backgroundImage = displayImageUri
     ? `url("${displayImageUri}")`
     : undefined;

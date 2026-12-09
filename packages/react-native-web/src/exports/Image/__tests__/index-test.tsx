@@ -521,4 +521,26 @@ describe('components/Image', () => {
     expect(root.style.filter).toBe('blur(2px) brightness(0.5)');
     expect(image.style.filter).toBe('blur(5px)');
   });
+
+  describe('prop "style" with "aspectRatio"', () => {
+    const source = {
+      uri: 'https://google.com/favicon.ico',
+      height: 10,
+      width: 20
+    };
+
+    test('with "width" does not get a fixed height from the source', () => {
+      const { container } = render(
+        <Image source={source} style={{ aspectRatio: 2, width: 40 }} />
+      );
+      expect(container.firstChild).toMatchSnapshot();
+    });
+
+    test('with "height" does not get a fixed width from the source', () => {
+      const { container } = render(
+        <Image source={source} style={{ aspectRatio: 2, height: 40 }} />
+      );
+      expect(container.firstChild).toMatchSnapshot();
+    });
+  });
 });
