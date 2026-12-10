@@ -260,11 +260,9 @@ const responderListenersMap = new Map<ResponderId, ResponderConfig>();
 
 let isEmulatingMouseEvents = false;
 let trackedTouchCount = 0;
-// The responder paths of the element where the active mouse press started.
-// "touchmove" keeps targeting the element where the touch started, but
-// "mousemove" targets the element under the pointer. Mouse moves are
-// negotiated from the pressed element, so that a drag which leaves the element
-// on its first move still asks it, as it does for touch.
+// "touchmove" targets the element where the touch started, but "mousemove"
+// targets the element under the pointer. Mouse moves use the paths of the
+// pressed element.
 let mouseDownPaths: Nullable<EventPaths> = null;
 let currentResponder: ResponderInstance = {
   id: null,
@@ -361,14 +359,15 @@ function eventListener(domEvent: Event) {
    * Responder System logic
    */
 
-  if (isStartEvent && !isTouchEvent(domEvent)) {
+  const isTouch = isTouchEvent(domEvent);
+  if (isStartEvent && !isTouch) {
     mouseDownPaths = getResponderPaths(domEvent);
   }
   const responderPaths =
-    isMoveEvent && !isTouchEvent(domEvent) && mouseDownPaths != null
+    isMoveEvent && !isTouch && mouseDownPaths != null
       ? mouseDownPaths
       : getResponderPaths(domEvent);
-  if (isEndEvent && !isTouchEvent(domEvent)) {
+  if (isEndEvent && !isTouch) {
     mouseDownPaths = null;
   }
   let eventPaths: Nullable<EventPaths> = responderPaths;
