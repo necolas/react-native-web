@@ -893,6 +893,73 @@ describe('useResponderEvents', () => {
         expect(getResponderNode()).toBeNull();
       }
     );
+
+    // A mouse "mousemove" targets the element under the pointer, while a
+    // "touchmove" keeps targeting the element where the touch started. The
+    // first move of a fast mouse drag can already be outside the pressed
+    // element; it must still be asked, as it is for touch.
+    test('move outside the pressed element still asks it: mouse', () => {
+      const pointerType = 'mouse';
+      const outsideRef: DivRef = createRef<HTMLDivElement>();
+      const targetCallbacks = {
+        onMoveShouldSetResponder: vi.fn(() => true),
+        onResponderGrant: vi.fn(),
+        onResponderMove: vi.fn()
+      };
+      const outsideCallbacks = {
+        onMoveShouldSetResponder: vi.fn(() => false)
+      };
+
+      const Component = () => {
+        useResponderEvents(targetRef, targetCallbacks);
+        useResponderEvents(outsideRef, outsideCallbacks);
+        return (
+          <div>
+            <div ref={targetRef} />
+            <div ref={outsideRef} />
+          </div>
+        );
+      };
+
+      // render
+      render(<Component />);
+      // gesture start inside, first move already outside
+      domEvent.pointerdown(targetRef.current, { pointerType });
+      domEvent.pointermove(outsideRef.current, { pointerType });
+      // the pressed element is asked, the element under the pointer is not
+      expect(targetCallbacks.onMoveShouldSetResponder).toHaveBeenCalledOnce();
+      expect(outsideCallbacks.onMoveShouldSetResponder).not.toHaveBeenCalled();
+      // responder grant
+      expect(getResponderNode()).toBe(targetRef.current);
+      expect(targetCallbacks.onResponderGrant).toHaveBeenCalledOnce();
+      expect(targetCallbacks.onResponderMove).toHaveBeenCalledOnce();
+      // gesture end
+      domEvent.pointerup(outsideRef.current, { pointerType });
+      // no responder should be set
+      expect(getResponderNode()).toBeNull();
+    });
+
+    test('move without a pressed button does not ask: mouse', () => {
+      const pointerType = 'mouse';
+      const targetCallbacks = {
+        onMoveShouldSetResponder: vi.fn(() => true)
+      };
+
+      const Component = () => {
+        useResponderEvents(targetRef, targetCallbacks);
+        return <div ref={targetRef} />;
+      };
+
+      // render
+      render(<Component />);
+      // a full press, then a hover move
+      domEvent.pointerdown(targetRef.current, { pointerType });
+      domEvent.pointerup(targetRef.current, { pointerType });
+      domEvent.pointermove(targetRef.current, { pointerType });
+      // nothing is asked after the button is released
+      expect(targetCallbacks.onMoveShouldSetResponder).not.toHaveBeenCalled();
+      expect(getResponderNode()).toBeNull();
+    });
   });
 
   /**
