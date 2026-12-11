@@ -25,7 +25,7 @@ function createTouch(target: Node | Window, payload: PointerEventPayload) {
     height = defaultPointerSize,
     pageX,
     pageY,
-    pointerId,
+    pointerId = defaultPointerId,
     pressure = 1,
     twist = 0,
     width = defaultPointerSize,

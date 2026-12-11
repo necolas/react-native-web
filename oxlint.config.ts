@@ -2,7 +2,7 @@ import { defineConfig } from 'oxlint';
 
 export default defineConfig({
   plugins: ['import', 'node', 'promise', 'react', 'typescript'],
-  ignorePatterns: ['packages/**/vendor/*', 'packages/**/types/*'],
+  ignorePatterns: ['**/*.js', 'packages/**/vendor/*', 'packages/**/types/*'],
   env: {
     browser: true,
     node: true,

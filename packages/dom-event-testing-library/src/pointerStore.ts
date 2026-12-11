@@ -16,7 +16,7 @@ export type TouchData = {
   clientX: number;
   clientY: number;
   force: number;
-  identifier: number | undefined;
+  identifier: number;
   pageX: number;
   pageY: number;
   radiusX: number;
@@ -29,10 +29,7 @@ export type TouchData = {
 
 let isGesture = false;
 
-const activeTouches = new Map<
-  Node | Window,
-  Map<number | undefined, TouchData>
->();
+const activeTouches = new Map<Node | Window, Map<number, TouchData>>();
 
 export function addTouch(touch: TouchData) {
   const identifier = touch.identifier;

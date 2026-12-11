@@ -224,7 +224,7 @@ describe('components/Image', () => {
     (
       ['contain', 'cover', 'none', 'repeat', 'stretch', undefined] as const
     ).forEach((resizeMode) => {
-      test(`value "${resizeMode}"`, () => {
+      test(`value "${String(resizeMode)}"`, () => {
         const { container } = render(<Image resizeMode={resizeMode} />);
         expect(container.firstChild).toMatchSnapshot();
       });
