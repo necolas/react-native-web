@@ -88,6 +88,7 @@ export default defineConfig({
 
     // typescript
     'typescript/consistent-type-imports': 'error',
+    'typescript/no-dynamic-delete': 'error',
     'typescript/no-empty-object-type': 'error',
     'typescript/no-explicit-any': 'error',
     'typescript/no-import-type-side-effects': 'error',
@@ -105,7 +106,6 @@ export default defineConfig({
 
     // 'typescript/explicit-function-return-type': 'error',
     // 'typescript/explicit-module-boundary-types': 'error',
-    // 'typescript/no-dynamic-delete': 'error',
 
     'typescript/restrict-template-expressions': [
       'off',

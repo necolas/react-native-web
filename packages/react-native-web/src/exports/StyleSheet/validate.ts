@@ -89,6 +89,7 @@ export function validate(obj: Record<string, unknown>) {
   for (const key in obj) {
     const prop = key.trim();
     if (!isValid(prop, obj[prop])) {
+      // oxlint-disable-next-line typescript/no-dynamic-delete
       delete obj[key];
     }
   }

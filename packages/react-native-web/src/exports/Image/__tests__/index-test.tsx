@@ -57,7 +57,7 @@ function createLoadHandlers() {
 
 describe('components/Image', () => {
   beforeEach(() => {
-    ImageUriCache._entries = {};
+    ImageUriCache._entries.clear();
     vi.stubGlobal(
       'Image',
       vi.fn(function () {
@@ -450,9 +450,9 @@ describe('components/Image', () => {
       mockLoad();
       const { unmount } = render(<Image source={{ uri }} />);
       await flushLoad();
-      expect(ImageUriCache._entries[uri].refCount).toBe(1);
+      expect(ImageUriCache._entries.get(uri)?.refCount).toBe(1);
       unmount();
-      expect(ImageUriCache._entries[uri].refCount).toBe(0);
+      expect(ImageUriCache._entries.get(uri)?.refCount).toBe(0);
       expect(ImageUriCache.has(uri)).toBe(true);
     });
 
@@ -487,9 +487,9 @@ describe('components/Image', () => {
       ImageUriCache.remove(uri);
       mockPendingLoad();
       const { unmount } = render(<Image source={{ uri }} />);
-      expect(ImageUriCache._entries[uri].refCount).toBe(1);
+      expect(ImageUriCache._entries.get(uri)?.refCount).toBe(1);
       unmount();
-      expect(ImageUriCache._entries[uri].refCount).toBe(0);
+      expect(ImageUriCache._entries.get(uri)?.refCount).toBe(0);
     });
 
     test('does not evict another entry when a data URI unmounts', async () => {
@@ -504,7 +504,7 @@ describe('components/Image', () => {
       await flushLoad();
       unmount();
       ImageUriCache._maximumEntries = maximumEntries;
-      expect(ImageUriCache._entries[uri]).toBeDefined();
+      expect(ImageUriCache._entries.get(uri)).toBeDefined();
     });
   });
 

@@ -11,15 +11,15 @@ const dataUriPattern = /^data:/;
 
 export class ImageUriCache {
   static _maximumEntries: number = 256;
-  static _entries: Record<
+  static _entries: Map<
     string,
     { lastUsedTimestamp: number; refCount: number }
-  > = {};
+  > = new Map();
 
   static has(uri: string): boolean {
     const entries = ImageUriCache._entries;
     const isDataUri = dataUriPattern.test(uri);
-    return isDataUri || Boolean(entries[uri]);
+    return isDataUri || entries.has(uri);
   }
 
   static add(uri: string): boolean {
@@ -29,40 +29,39 @@ export class ImageUriCache {
     }
     const entries = ImageUriCache._entries;
     const lastUsedTimestamp = Date.now();
-    if (entries[uri]) {
-      entries[uri].lastUsedTimestamp = lastUsedTimestamp;
-      entries[uri].refCount += 1;
+    const entry = entries.get(uri);
+    if (entry) {
+      entry.lastUsedTimestamp = lastUsedTimestamp;
+      entry.refCount += 1;
     } else {
-      entries[uri] = {
+      entries.set(uri, {
         lastUsedTimestamp,
         refCount: 1
-      };
+      });
     }
     return true;
   }
 
   static remove(uri: string) {
-    const entries = ImageUriCache._entries;
-    if (!entries[uri]) {
+    const entry = ImageUriCache._entries.get(uri);
+    if (!entry) {
       return;
     }
-    entries[uri].refCount -= 1;
+    entry.refCount -= 1;
     // Free up entries when the cache is "full"
     ImageUriCache._cleanUpIfNeeded();
   }
 
   static _cleanUpIfNeeded() {
     const entries = ImageUriCache._entries;
-    const imageUris = Object.keys(entries);
 
-    if (imageUris.length + 1 > ImageUriCache._maximumEntries) {
+    if (entries.size + 1 > ImageUriCache._maximumEntries) {
       let leastRecentlyUsedKey;
       let leastRecentlyUsedEntry:
         | { lastUsedTimestamp: number; refCount: number }
         | undefined;
 
-      imageUris.forEach((uri) => {
-        const entry = entries[uri];
+      entries.forEach((entry, uri) => {
         if (
           (!leastRecentlyUsedEntry ||
             entry.lastUsedTimestamp <
@@ -75,7 +74,7 @@ export class ImageUriCache {
       });
 
       if (leastRecentlyUsedKey) {
-        delete entries[leastRecentlyUsedKey];
+        entries.delete(leastRecentlyUsedKey);
       }
     }
   }
