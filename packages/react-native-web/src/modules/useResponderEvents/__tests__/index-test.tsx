@@ -893,6 +893,81 @@ describe('useResponderEvents', () => {
         expect(getResponderNode()).toBeNull();
       }
     );
+
+    test('move outside the pressed element still asks it: mouse', () => {
+      const pointerType = 'mouse';
+      const outsideRef: DivRef = createRef<HTMLDivElement>();
+      const targetCallbacks = {
+        onMoveShouldSetResponder: vi.fn(() => true),
+        onResponderGrant: vi.fn()
+      };
+      const outsideCallbacks = {
+        onMoveShouldSetResponder: vi.fn(() => true)
+      };
+
+      const Component = () => {
+        useResponderEvents(targetRef, targetCallbacks);
+        useResponderEvents(outsideRef, outsideCallbacks);
+        return (
+          <div>
+            <div ref={targetRef} />
+            <div ref={outsideRef} />
+          </div>
+        );
+      };
+
+      // render
+      render(<Component />);
+      // gesture start inside, first move already outside
+      domEvent.pointerdown(targetRef.current, { pointerType });
+      domEvent.pointermove(outsideRef.current, { pointerType });
+      // the pressed element is asked, the element under the pointer is not
+      expect(targetCallbacks.onMoveShouldSetResponder).toHaveBeenCalledOnce();
+      expect(outsideCallbacks.onMoveShouldSetResponder).not.toHaveBeenCalled();
+      // responder grant
+      expect(getResponderNode()).toBe(targetRef.current);
+      expect(targetCallbacks.onResponderGrant).toHaveBeenCalledOnce();
+      // gesture end
+      domEvent.pointerup(outsideRef.current, { pointerType });
+      // no responder should be set
+      expect(getResponderNode()).toBeNull();
+    });
+
+    test('pressed element removed during the gesture: mouse', () => {
+      const pointerType = 'mouse';
+      const outsideRef: DivRef = createRef<HTMLDivElement>();
+      const parentCallbacks = {
+        onMoveShouldSetResponder: vi.fn(() => true)
+      };
+
+      const Component = ({ isReplaced = false }) => {
+        useResponderEvents(parentRef, parentCallbacks);
+        return (
+          <div>
+            <div ref={parentRef}>
+              {isReplaced ? <span /> : <div ref={targetRef} />}
+            </div>
+            <div ref={outsideRef} />
+          </div>
+        );
+      };
+
+      // render
+      const { rerender } = render(<Component />);
+      // gesture start
+      domEvent.pointerdown(targetRef.current, { pointerType });
+      // the pressed element leaves the DOM
+      rerender(<Component isReplaced />);
+      // gesture move outside the parent
+      domEvent.pointermove(outsideRef.current, { pointerType });
+      // the parent is asked and granted
+      expect(parentCallbacks.onMoveShouldSetResponder).toHaveBeenCalledOnce();
+      expect(getResponderNode()).toBe(parentRef.current);
+      // gesture end
+      domEvent.pointerup(outsideRef.current, { pointerType });
+      // no responder should be set
+      expect(getResponderNode()).toBeNull();
+    });
   });
 
   /**

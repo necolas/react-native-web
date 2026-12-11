@@ -260,6 +260,10 @@ const responderListenersMap = new Map<ResponderId, ResponderConfig>();
 
 let isEmulatingMouseEvents = false;
 let trackedTouchCount = 0;
+// "touchmove" targets the element where the touch started, but "mousemove"
+// targets the element under the pointer. Mouse moves use the paths of the
+// pressed element.
+let mouseDownPaths: Nullable<EventPaths> = null;
 let currentResponder: ResponderInstance = {
   id: null,
   node: null,
@@ -355,7 +359,17 @@ function eventListener(domEvent: Event) {
    * Responder System logic
    */
 
-  const responderPaths = getResponderPaths(domEvent);
+  const isTouch = isTouchEvent(domEvent);
+  if (isStartEvent && !isTouch) {
+    mouseDownPaths = getResponderPaths(domEvent);
+  }
+  const responderPaths =
+    isMoveEvent && !isTouch && mouseDownPaths != null
+      ? mouseDownPaths
+      : getResponderPaths(domEvent);
+  if (isEndEvent && !isTouch) {
+    mouseDownPaths = null;
+  }
   let eventPaths: Nullable<EventPaths> = responderPaths;
   let wasNegotiated = false;
   let wantsResponder;
@@ -502,6 +516,7 @@ function eventListener(domEvent: Event) {
           changeCurrentResponder(emptyResponder);
           isEmulatingMouseEvents = false;
           trackedTouchCount = 0;
+          mouseDownPaths = null;
         }
       }
     }
@@ -729,6 +744,7 @@ export function terminateResponder() {
   }
   isEmulatingMouseEvents = false;
   trackedTouchCount = 0;
+  mouseDownPaths = null;
 }
 
 /**
