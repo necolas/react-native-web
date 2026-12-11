@@ -29,9 +29,10 @@ function Option({ label, value, onValueChange }: OptionProps) {
 }
 
 export default function NestedListsPage() {
-  const [innerInverted, setInnerInverted] = useState(false);
-  const [outerInverted, setOuterInverted] = useState(true);
   const [outerScrollEnabled, setOuterScrollEnabled] = useState(true);
+  const [innerScrollEnabled, setInnerScrollEnabled] = useState(true);
+  const [outerInverted, setOuterInverted] = useState(false);
+  const [innerInverted, setInnerInverted] = useState(false);
 
   const renderRow: ListRenderItem<{ key: string }> = ({ item: row }) => {
     if (Number(row.key) % 3 !== 0) {
@@ -62,6 +63,16 @@ export default function NestedListsPage() {
     <Example title="Nested lists">
       <View style={styles.options}>
         <Option
+          label="Outer (vertical) scroll enabled"
+          onValueChange={setOuterScrollEnabled}
+          value={outerScrollEnabled}
+        />
+        <Option
+          label="Inner (horizontal) scroll enabled"
+          onValueChange={setInnerScrollEnabled}
+          value={innerScrollEnabled}
+        />
+        <Option
           label="Outer (vertical) inverted"
           onValueChange={setOuterInverted}
           value={outerInverted}
@@ -70,11 +81,6 @@ export default function NestedListsPage() {
           label="Inner (horizontal) inverted"
           onValueChange={setInnerInverted}
           value={innerInverted}
-        />
-        <Option
-          label="Outer scroll enabled"
-          onValueChange={setOuterScrollEnabled}
-          value={outerScrollEnabled}
         />
       </View>
       <FlatList
