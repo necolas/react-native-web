@@ -44,51 +44,52 @@ const invalidMultiValueShortforms = new Set([
   'paddingVertical'
 ]);
 
+function getSuggestion(prop: string, value: unknown): string | undefined {
+  if (prop === 'animation' || prop === 'animationName') {
+    return 'Did you mean "animationKeyframes"?';
+  }
+  if (prop === 'direction') {
+    return 'Did you mean "writingDirection"?';
+  }
+  if (invalidShortforms.has(prop)) {
+    return 'Please use long-form properties.';
+  }
+  if (
+    invalidMultiValueShortforms.has(prop) &&
+    typeof value === 'string' &&
+    valueParser(value).nodes.length > 1
+  ) {
+    return `Value is "${value}" but only single values are supported.`;
+  }
+  return undefined;
+}
+
+function isValid(prop: string, value: unknown): boolean {
+  if (value === null) {
+    return true;
+  }
+  if (isFallbackValue(value)) {
+    return value.$$fallbacks.every((item) => isValid(prop, item));
+  }
+  if (typeof value === 'string' && value.includes('!important')) {
+    console.error(
+      `Invalid style declaration "${prop}:${value}". Values cannot include "!important"`
+    );
+    return false;
+  }
+  const suggestion = getSuggestion(prop, value);
+  if (suggestion == null) {
+    return true;
+  }
+  console.error(`Invalid style property of "${prop}". ${suggestion}`);
+  return false;
+}
+
 export function validate(obj: Record<string, unknown>) {
-  for (const k in obj) {
-    const prop = k.trim();
-    const value = obj[prop];
-    let isInvalid = false;
-
-    if (value === null) {
-      continue;
-    }
-
-    if (isFallbackValue(value)) {
-      isInvalid = value.$$fallbacks.some((item) => {
-        const itemStyle = { [prop]: item };
-        validate(itemStyle);
-        return !(prop in itemStyle);
-      });
-    } else if (typeof value === 'string' && value.indexOf('!important') > -1) {
-      console.error(
-        `Invalid style declaration "${prop}:${value}". Values cannot include "!important"`
-      );
-      isInvalid = true;
-    } else {
-      let suggestion = '';
-      if (prop === 'animation' || prop === 'animationName') {
-        suggestion = 'Did you mean "animationKeyframes"?';
-        isInvalid = true;
-      } else if (prop === 'direction') {
-        suggestion = 'Did you mean "writingDirection"?';
-        isInvalid = true;
-      } else if (invalidShortforms.has(prop)) {
-        suggestion = 'Please use long-form properties.';
-        isInvalid = true;
-      } else if (invalidMultiValueShortforms.has(prop)) {
-        if (typeof value === 'string' && valueParser(value).nodes.length > 1) {
-          suggestion = `Value is "${value}" but only single values are supported.`;
-          isInvalid = true;
-        }
-      }
-      if (suggestion !== '') {
-        console.error(`Invalid style property of "${prop}". ${suggestion}`);
-      }
-    }
-
-    if (isInvalid) {
-      delete obj[k];
+  for (const key in obj) {
+    const prop = key.trim();
+    if (!isValid(prop, obj[prop])) {
+      delete obj[key];
     }
   }
 }
