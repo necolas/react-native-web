@@ -2,11 +2,11 @@
 
 ## Reporting Issues and Asking Questions
 
-Before opening an issue, please search the [issue tracker](https://github.com/necolas/react-native-web/issues) to make sure your issue hasn't already been reported. Please note that your issue may be closed if it doesn't include the information requested in the issue template.
+Before opening an issue, please search the [issue tracker](https://github.com/react/react-native-web/issues) to make sure your issue hasn't already been reported. Please note that your issue may be closed if it doesn't include the information requested in the issue template.
 
 ## Getting started
 
-Visit the [Issue tracker](https://github.com/necolas/react-native-web/issues) to find a list of open issues that need attention.
+Visit the [Issue tracker](https://github.com/react/react-native-web/issues) to find a list of open issues that need attention.
 
 Fork, then clone the repo:
 

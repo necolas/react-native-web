@@ -522,7 +522,7 @@ class VirtualizedList extends StateSafePureComponent<Props, State> {
     };
 
     // REACT-NATIVE-WEB patch to preserve during future RN merges: Support inverted wheel scroller.
-    // For issue https://github.com/necolas/react-native-web/issues/995
+    // For issue https://github.com/react/react-native-web/issues/995
     this.invertedWheelEventHandler = (ev: InvertedWheelEvent) => {
       if (this.props.scrollEnabled === false) {
         return;
@@ -1221,7 +1221,7 @@ class VirtualizedList extends StateSafePureComponent<Props, State> {
       </VirtualizedListContextProvider>
     );
     let ret: ReactNode = innerRet;
-    /* https://github.com/necolas/react-native-web/issues/2239: Re-enable when ScrollView.Context.Consumer is available.
+    /* https://github.com/react/react-native-web/issues/2239: Re-enable when ScrollView.Context.Consumer is available.
     if (__DEV__) {
       ret = (
         <ScrollView.Context.Consumer>

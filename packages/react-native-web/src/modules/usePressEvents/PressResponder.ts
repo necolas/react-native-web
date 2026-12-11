@@ -535,7 +535,7 @@ export default class PressResponder {
     if (isTerminalSignal(signal)) {
       // Pressable suppression of contextmenu on windows.
       // On Windows, the contextmenu is displayed after pointerup.
-      // https://github.com/necolas/react-native-web/issues/2296
+      // https://github.com/react/react-native-web/issues/2296
       setTimeout(() => {
         this._isPointerTouch = false;
       }, 0);

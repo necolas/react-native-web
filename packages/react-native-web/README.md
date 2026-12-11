@@ -6,11 +6,11 @@
 
 ## Documentation
 
-The [documentation site](https://necolas.github.io/react-native-web/) ([source](https://github.com/necolas/react-native-web/blob/master/packages/react-native-web-docs)) covers installation, guides, and APIs.
+The [documentation site](https://reactnativeweb.dev/) ([source](https://github.com/react/react-native-web/blob/master/packages/react-native-web-docs)) covers installation, guides, and APIs.
 
 ## Example
 
-The [examples app](https://necolas.github.io/react-native-web/examples/) ([source](https://github.com/necolas/react-native-web/blob/master/packages/react-native-web-examples)) demonstrates many available features.
+The [examples app](https://reactnativeweb.dev/examples/) ([source](https://github.com/react/react-native-web/blob/master/packages/react-native-web-examples)) demonstrates many available features.
 
 You'll notice that there is no reference to `react-dom` in components. The `App` component that is shown below is defined using the APIs and Components of React Native, but it can also be rendered on the web using React Native for Web.
 
@@ -62,9 +62,9 @@ React Native for Web is [MIT licensed](./LICENSE). By contributing to React Nati
 
 [package-badge]: https://img.shields.io/npm/v/react-native-web.svg?style=flat
 [package-url]: https://www.npmjs.com/package/react-native-web
-[ci-badge]: https://github.com/necolas/react-native-web/actions/workflows/test.yml/badge.svg
-[ci-url]: https://github.com/necolas/react-native-web/actions
+[ci-badge]: https://github.com/react/react-native-web/actions/workflows/test.yml/badge.svg
+[ci-url]: https://github.com/react/react-native-web/actions
 [react-native-url]: https://reactnative.dev/
-[contributing-url]: https://github.com/necolas/react-native-web/blob/master/.github/CONTRIBUTING.md
-[good-first-issue-url]: https://github.com/necolas/react-native-web/labels/good%20first%20issue
+[contributing-url]: https://github.com/react/react-native-web/blob/master/.github/CONTRIBUTING.md
+[good-first-issue-url]: https://github.com/react/react-native-web/labels/good%20first%20issue
 [code-of-conduct]: https://opensource.fb.com/code-of-conduct/

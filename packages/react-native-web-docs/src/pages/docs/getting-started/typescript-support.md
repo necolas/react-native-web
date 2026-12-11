@@ -55,7 +55,7 @@ const style: ViewStyle = {
 };
 
 <View
-  href="https://necolas.github.io/react-native-web/" // RNW prop
+  href="https://reactnativeweb.dev/" // RNW prop
   style={style}
 />;
 ```

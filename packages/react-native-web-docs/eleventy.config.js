@@ -85,6 +85,7 @@ export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy('src/static');
   eleventyConfig.addPassthroughCopy({
     'src/.nojekyll': '.nojekyll',
+    'src/CNAME': 'CNAME',
     [examplesDir]: 'examples'
   });
 
@@ -149,8 +150,6 @@ export default function (eleventyConfig) {
       includes: 'includes',
       data: 'data',
       output: 'dist'
-    },
-    // Matches the GitHub Pages subdirectory of the site (necolas.github.io/react-native-web)
-    pathPrefix: '/react-native-web/'
+    }
   };
 }

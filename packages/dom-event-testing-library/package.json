@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "description": "Browser event sequences for unit tests",
-  "homepage": "https://github.com/necolas/react-native-web/tree/master/packages/dom-event-testing-library",
+  "homepage": "https://github.com/react/react-native-web/tree/master/packages/dom-event-testing-library",
   "license": "MIT",
   "author": "Nicolas Gallagher",
   "type": "module",

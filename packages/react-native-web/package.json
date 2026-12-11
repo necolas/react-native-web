@@ -12,7 +12,7 @@
   "author": "Nicolas Gallagher",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/necolas/react-native-web.git"
+    "url": "git+https://github.com/react/react-native-web.git"
   },
   "files": [
     "dist",

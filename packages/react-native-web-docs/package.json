@@ -3,11 +3,11 @@
   "version": "0.22.0-rc.1",
   "private": true,
   "description": "Documentation website for React Native for Web",
-  "homepage": "https://github.com/necolas/react-native-web",
+  "homepage": "https://github.com/react/react-native-web",
   "type": "module",
   "scripts": {
-    "dev": "BASE_PATH=/react-native-web/examples pnpm --filter react-native-web-examples build && eleventy --serve",
-    "build": "BASE_PATH=/react-native-web/examples pnpm --filter react-native-web-examples build && ELEVENTY_PRODUCTION=true eleventy",
+    "dev": "BASE_PATH=/examples pnpm --filter react-native-web-examples build && eleventy --serve",
+    "build": "BASE_PATH=/examples pnpm --filter react-native-web-examples build && ELEVENTY_PRODUCTION=true eleventy",
     "debug": "DEBUG=* eleventy"
   },
   "devDependencies": {
