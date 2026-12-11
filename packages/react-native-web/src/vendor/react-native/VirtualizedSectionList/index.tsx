@@ -140,7 +140,7 @@ class VirtualizedSectionList<
   scrollToLocation(params: ScrollToLocationParamsType) {
     let index = params.itemIndex + 1;
     for (let i = 0; i < params.sectionIndex; i++) {
-      index += this.props.getItemCount(this.props.sections[i].data) + 2;
+      index += this.props.getItemCount(this.props.sections[i]!.data) + 2;
     }
     let viewOffset = params.viewOffset || 0;
     const listRef = this._listRef;
@@ -229,7 +229,7 @@ class VirtualizedSectionList<
     }
     let itemIdx = index - 1;
     for (let i = 0; i < sections.length; i++) {
-      const section = sections[i];
+      const section = sections[i]!;
       const sectionData = section.data;
       const itemCount = props.getItemCount(sectionData);
       if (itemIdx === -1 || itemIdx === itemCount) {
@@ -256,7 +256,7 @@ class VirtualizedSectionList<
     let itemIndex = index;
     const { getItem, getItemCount, keyExtractor, sections } = this.props;
     for (let i = 0; i < sections.length; i++) {
-      const section = sections[i];
+      const section = sections[i]!;
       const sectionData = section.data;
       const key = section.key || String(i);
       itemIndex -= 1; // The section adds an item for the header

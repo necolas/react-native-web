@@ -51,7 +51,7 @@ export default function createOrderedCSSStyleSheet(
         const selectorText = getSelectorText(cssText);
         if (selectorText != null) {
           selectors[selectorText] = true;
-          groups[group].rules.push(cssText);
+          groups[group]?.rules.push(cssText);
         }
       }
     });
@@ -64,21 +64,25 @@ export default function createOrderedCSSStyleSheet(
     const nextGroup = orderedGroups[nextGroupIndex];
     // Insert rule before the next group, or at the end of the stylesheet
     const position =
-      nextGroup != null && groups[nextGroup].start != null
-        ? groups[nextGroup].start
-        : sheet.cssRules.length;
+      (nextGroup != null ? groups[nextGroup]?.start : null) ??
+      sheet.cssRules.length;
     const isInserted = insertRuleAt(sheet, text, position);
 
     if (isInserted) {
       // Set the starting index of the new group
-      if (groups[group].start == null) {
-        groups[group].start = position;
+      const currentGroup = groups[group];
+      if (currentGroup != null && currentGroup.start == null) {
+        currentGroup.start = position;
       }
       // Increment the starting index of all subsequent groups
       for (let i = nextGroupIndex; i < orderedGroups.length; i += 1) {
         const groupNumber = orderedGroups[i];
-        const previousStart = groups[groupNumber].start || 0;
-        groups[groupNumber].start = previousStart + 1;
+        const subsequentGroup =
+          groupNumber != null ? groups[groupNumber] : null;
+        if (subsequentGroup != null) {
+          const previousStart = subsequentGroup.start || 0;
+          subsequentGroup.start = previousStart + 1;
+        }
       }
     }
 
@@ -92,7 +96,7 @@ export default function createOrderedCSSStyleSheet(
     getTextContent(): string {
       return getOrderedGroups(groups)
         .map((group) => {
-          const rules = groups[group].rules;
+          const rules = groups[group]?.rules ?? [];
           // Sorting provides deterministic order of styles in group for
           // build-time extraction of the style sheet.
           const marker = rules.shift();
@@ -166,7 +170,7 @@ function getOrderedGroups(obj: Groups): Array<number> {
 const selectorPattern = /\s*([,])\s*/g;
 const whitespacePattern = /\s+/g;
 function getSelectorText(cssText: string) {
-  const selector = cssText.split('{')[0].trim();
+  const selector = (cssText.split('{')[0] ?? '').trim();
   if (selector === '') {
     return null;
   }

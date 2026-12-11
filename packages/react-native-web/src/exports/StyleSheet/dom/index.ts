@@ -46,7 +46,8 @@ export function createSheet(root?: HTMLElement, id: string = defaultId): Sheet {
       sheets.push(sheet);
     } else {
       const index = roots.get(rootNode);
-      if (index == null) {
+      const existingSheet = index != null ? sheets[index] : null;
+      if (existingSheet == null) {
         const initialSheet = sheets[0];
         // If we're creating a new sheet, populate it with existing styles
         const textContent =
@@ -61,19 +62,20 @@ export function createSheet(root?: HTMLElement, id: string = defaultId): Sheet {
         roots.set(rootNode, sheets.length);
         sheets.push(sheet);
       } else {
-        sheet = sheets[index];
+        sheet = existingSheet;
       }
     }
   } else {
+    const initialSheet = sheets[0];
     // Create the initial style sheet
-    if (sheets.length === 0) {
+    if (initialSheet == null) {
       sheet = createOrderedCSSStyleSheet(createCSSStyleSheet(id));
       initialRules.forEach((rule) => {
         sheet.insert(rule, 0);
       });
       sheets.push(sheet);
     } else {
-      sheet = sheets[0];
+      sheet = initialSheet;
     }
   }
 

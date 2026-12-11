@@ -496,7 +496,7 @@ class FlatList<ItemT> extends PureComponent<Props<ItemT>, {}> {
       for (let kk = 0; kk < numColumns; kk++) {
         const itemIndex = index * numColumns + kk;
         if (itemIndex < data.length) {
-          const item = data[itemIndex];
+          const item = data[itemIndex]!;
           ret.push(item);
         }
       }

@@ -57,7 +57,7 @@ describe('apis/Dimensions', () => {
     window.dispatchEvent(new Event('resize'));
     window.dispatchEvent(new Event('resize'));
     expect(handler).toHaveBeenCalledTimes(2);
-    expect(handler.mock.calls[0][0]).not.toBe(handler.mock.calls[1][0]);
+    expect(handler.mock.calls[0]?.[0]).not.toBe(handler.mock.calls[1]?.[0]);
     subscription.remove();
   });
 

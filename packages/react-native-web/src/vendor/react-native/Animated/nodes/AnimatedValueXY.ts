@@ -160,8 +160,8 @@ class AnimatedValueXY extends AnimatedWithChildren {
    * See https://reactnative.dev/docs/animatedvaluexy.html#removelistener
    */
   removeListener(id: string): void {
-    this.x.removeListener(this._listeners[id].x);
-    this.y.removeListener(this._listeners[id].y);
+    this.x.removeListener(this._listeners[id]!.x);
+    this.y.removeListener(this._listeners[id]!.y);
     delete this._listeners[id];
   }
 

@@ -92,10 +92,11 @@ function create<
     // Only compile at runtime if the style is not already compiled
     if (styleObj != null && styleObj.$$css !== true) {
       let compiledStyles;
-      if (key.indexOf('$raw') > -1) {
+      const rawIndex = key.indexOf('$raw');
+      if (rawIndex > -1) {
         compiledStyles = compileAndInsertReset(
           styleObj as Style,
-          key.split('$raw')[0]
+          key.slice(0, rawIndex)
         );
       } else {
         if (process.env.NODE_ENV !== 'production') {

@@ -287,10 +287,14 @@ function SingleColumnExample() {
     listRef.current?.recordInteraction();
     const index = Number(key);
     setData((data) => {
-      const pressed = !data[index].pressed;
+      const item = data[index];
+      if (item == null) {
+        return data;
+      }
+      const pressed = !item.pressed;
       const newData = [...data];
       newData[index] = {
-        ...data[index],
+        ...item,
         pressed,
         title: 'Item ' + key + (pressed ? ' (pressed)' : '')
       };

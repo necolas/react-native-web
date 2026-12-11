@@ -29,7 +29,7 @@ export function elementsThatOverlapOffsets(
   const itemCount = props.getItemCount(props.data);
   const result = [];
   for (let offsetIndex = 0; offsetIndex < offsets.length; offsetIndex++) {
-    const currentOffset = offsets[offsetIndex];
+    const currentOffset = offsets[offsetIndex]!;
     let left = 0;
     let right = itemCount - 1;
 

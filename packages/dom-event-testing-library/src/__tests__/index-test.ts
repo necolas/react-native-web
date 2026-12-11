@@ -5,7 +5,15 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import {
+  afterEach,
+  assert,
+  beforeEach,
+  describe,
+  expect,
+  test,
+  vi
+} from 'vitest';
 
 import { defaultBrowserChromeSize } from '../constants';
 import { domEvent } from '../index';
@@ -36,7 +44,8 @@ describe('dom-event-testing-library', () => {
       const listener = listen('blur');
       domEvent.blur(node);
       expect(listener).toHaveBeenCalledOnce();
-      const [e] = listener.mock.calls[0];
+      const e = listener.mock.calls[0]?.[0];
+      assert(e != null);
       expect(e.relatedTarget).toBeNull();
     });
 
@@ -45,7 +54,8 @@ describe('dom-event-testing-library', () => {
       const listener = listen('blur');
       domEvent.blur(node, { relatedTarget });
       expect(listener).toHaveBeenCalledOnce();
-      const [e] = listener.mock.calls[0];
+      const e = listener.mock.calls[0]?.[0];
+      assert(e != null);
       expect(e.relatedTarget).toBe(relatedTarget);
     });
 
@@ -71,7 +81,8 @@ describe('dom-event-testing-library', () => {
       const listener = listen('click');
       domEvent.click(node);
       expect(listener).toHaveBeenCalledOnce();
-      const [e] = listener.mock.calls[0];
+      const e = listener.mock.calls[0]?.[0];
+      assert(e != null);
       expect(e.altKey).toEqual(false);
       expect(e.button).toEqual(0);
       expect(e.buttons).toEqual(0);
@@ -113,7 +124,8 @@ describe('dom-event-testing-library', () => {
         shiftKey: true
       });
       expect(listener).toHaveBeenCalledOnce();
-      const [e] = listener.mock.calls[0];
+      const e = listener.mock.calls[0]?.[0];
+      assert(e != null);
       expect(e.altKey).toEqual(true);
       expect(e.button).toEqual(1);
       expect(e.buttons).toEqual(4);
@@ -138,7 +150,8 @@ describe('dom-event-testing-library', () => {
       const listener = listen('focus');
       domEvent.focus(node);
       expect(listener).toHaveBeenCalledOnce();
-      const [e] = listener.mock.calls[0];
+      const e = listener.mock.calls[0]?.[0];
+      assert(e != null);
       expect(e.relatedTarget).toBeNull();
     });
 
@@ -147,7 +160,8 @@ describe('dom-event-testing-library', () => {
       const listener = listen('focus');
       domEvent.focus(node, { relatedTarget });
       expect(listener).toHaveBeenCalledOnce();
-      const [e] = listener.mock.calls[0];
+      const e = listener.mock.calls[0]?.[0];
+      assert(e != null);
       expect(e.relatedTarget).toBe(relatedTarget);
     });
 
@@ -177,7 +191,8 @@ describe('dom-event-testing-library', () => {
       const listener = listen('keydown');
       domEvent.keydown(node);
       expect(listener).toHaveBeenCalledOnce();
-      const [e] = listener.mock.calls[0];
+      const e = listener.mock.calls[0]?.[0];
+      assert(e != null);
       expect(e.altKey).toEqual(false);
       expect(e.ctrlKey).toEqual(false);
       expect(e.getModifierState).toBeTypeOf('function');
@@ -199,7 +214,8 @@ describe('dom-event-testing-library', () => {
         shiftKey: true
       });
       expect(listener).toHaveBeenCalledOnce();
-      const [e] = listener.mock.calls[0];
+      const e = listener.mock.calls[0]?.[0];
+      assert(e != null);
       expect(e.altKey).toEqual(true);
       expect(e.ctrlKey).toEqual(true);
       expect(e.isComposing).toEqual(true);
@@ -214,7 +230,8 @@ describe('dom-event-testing-library', () => {
       const listener = listen('keyup');
       domEvent.keyup(node);
       expect(listener).toHaveBeenCalledOnce();
-      const [e] = listener.mock.calls[0];
+      const e = listener.mock.calls[0]?.[0];
+      assert(e != null);
       expect(e.altKey).toEqual(false);
       expect(e.ctrlKey).toEqual(false);
       expect(e.getModifierState).toBeTypeOf('function');
@@ -236,7 +253,8 @@ describe('dom-event-testing-library', () => {
         shiftKey: true
       });
       expect(listener).toHaveBeenCalledOnce();
-      const [e] = listener.mock.calls[0];
+      const e = listener.mock.calls[0]?.[0];
+      assert(e != null);
       expect(e.altKey).toEqual(true);
       expect(e.ctrlKey).toEqual(true);
       expect(e.isComposing).toEqual(true);
@@ -251,7 +269,8 @@ describe('dom-event-testing-library', () => {
       const listener = listen('scroll');
       domEvent.scroll(node);
       expect(listener).toHaveBeenCalledOnce();
-      const [e] = listener.mock.calls[0];
+      const e = listener.mock.calls[0]?.[0];
+      assert(e != null);
       expect(e.type).toEqual('scroll');
     });
 
@@ -259,7 +278,8 @@ describe('dom-event-testing-library', () => {
       const listener = listen('scroll');
       domEvent.scroll(node, { bubbles: true });
       expect(listener).toHaveBeenCalledOnce();
-      const [e] = listener.mock.calls[0];
+      const e = listener.mock.calls[0]?.[0];
+      assert(e != null);
       expect(e.bubbles).toBe(true);
     });
   });
@@ -358,7 +378,8 @@ describe('dom-event-testing-library', () => {
       domEvent.pointercancel(node);
       domEvent.pointerup(node);
       expect(onPointerUp).toHaveBeenCalledOnce();
-      const [e] = onPointerUp.mock.calls[0];
+      const e = onPointerUp.mock.calls[0]?.[0];
+      assert(e != null);
       expect(e.button).toBe(0);
     });
 

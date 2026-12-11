@@ -8,7 +8,15 @@
 import { act, render } from '@testing-library/react';
 import { domEvent } from 'dom-event-testing-library';
 import { createRef } from 'react';
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import {
+  afterEach,
+  assert,
+  beforeEach,
+  describe,
+  expect,
+  test,
+  vi
+} from 'vitest';
 
 import Text from '../';
 import type { HostNode } from '../../../types';
@@ -313,7 +321,11 @@ describe('components/Text', () => {
       resize();
 
       expect(onTextLayout).toHaveBeenCalledOnce();
-      expect(onTextLayout.mock.calls[0][0].nativeEvent.lines).toEqual([
+
+      const event = onTextLayout.mock.calls[0]?.[0];
+      assert(event != null);
+
+      expect(event.nativeEvent.lines).toEqual([
         expect.objectContaining({
           text: 'Hello ',
           x: 0,
@@ -345,7 +357,10 @@ describe('components/Text', () => {
 
       resize();
 
-      expect(onTextLayout.mock.calls[0][0].nativeEvent.lines).toEqual([
+      const event = onTextLayout.mock.calls[0]?.[0];
+      assert(event != null);
+
+      expect(event.nativeEvent.lines).toEqual([
         expect.objectContaining({ text: 'Hello wo', x: 0, width: 75 })
       ]);
     });
@@ -368,9 +383,11 @@ describe('components/Text', () => {
       resize();
 
       expect(onTextLayout).toHaveBeenCalledTimes(2);
-      expect(onTextLayout.mock.calls[1][0].nativeEvent.target).toBe(
-        container.firstChild
-      );
+
+      const event = onTextLayout.mock.calls[1]?.[0];
+      assert(event != null);
+
+      expect(event.nativeEvent.target).toBe(container.firstChild);
     });
 
     test('is not called on nested text', () => {

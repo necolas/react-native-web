@@ -31,11 +31,11 @@
     // Type Checking
     "strict": true,
     "allowUnreachableCode": false,
-    "allowUnusedLabels": false
+    "allowUnusedLabels": false,
     // "exactOptionalPropertyTypes": true,
     // "noImplicitOverride": true,
     // "noImplicitReturns": true,
-    // "noUncheckedIndexedAccess": true,
+    "noUncheckedIndexedAccess": true
     // "noUnusedLocals": true
     // "noUnusedParameters": true,
   },

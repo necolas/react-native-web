@@ -6,7 +6,7 @@
  */
 
 import { act, render } from '@testing-library/react';
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { assert, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import Image from '../';
 import {
@@ -26,7 +26,7 @@ function mockLoad() {
 }
 
 function mockPendingLoad() {
-  const resolveLoad: Record<string, () => Promise<void>> = {};
+  const resolvers: Record<string, () => Promise<void>> = {};
   const abortedRequests = new Set();
   vi.spyOn(ImageLoader, 'abort').mockImplementation((requestId) => {
     abortedRequests.add(requestId);
@@ -34,7 +34,7 @@ function mockPendingLoad() {
   vi.spyOn(ImageLoader, 'load').mockImplementation(
     (uri: string, requestId: number) =>
       new Promise<ImageLoadEvent>((resolve) => {
-        resolveLoad[uri] = () => {
+        resolvers[uri] = () => {
           return act(async () => {
             // Same as ImageLoader: an aborted request never settles
             if (!abortedRequests.has(requestId)) {
@@ -44,7 +44,11 @@ function mockPendingLoad() {
         };
       })
   );
-  return resolveLoad;
+  return (uri: string) => {
+    const resolver = resolvers[uri];
+    assert(resolver != null);
+    return resolver();
+  };
 }
 
 function flushLoad() {
@@ -213,7 +217,7 @@ describe('components/Image', () => {
       const resolveLoad = mockPendingLoad();
       const { rerender } = render(<Image {...firstHandlers} source={uri} />);
       rerender(<Image {...secondHandlers} source={uri} />);
-      await resolveLoad[uri]();
+      await resolveLoad(uri);
       expect(firstHandlers.onLoad).not.toHaveBeenCalled();
       expect(secondHandlers.onLoad).toHaveBeenCalledOnce();
       expect(secondHandlers.onLoadEnd).toHaveBeenCalledOnce();
@@ -256,7 +260,7 @@ describe('components/Image', () => {
         <Image defaultSource={{ uri: defaultUri }} source={{ uri }} />
       );
       expect(container.querySelector('img')?.src).toBe(defaultUri);
-      await resolveLoad[uri]();
+      await resolveLoad(uri);
       expect(container.querySelector('img')?.src).toBe(uri);
     });
 
@@ -278,7 +282,7 @@ describe('components/Image', () => {
       const uri = 'https://testing.com/fullSize.jpg';
       const resolveLoad = mockPendingLoad();
       render(<Image source={{ uri }} />);
-      await resolveLoad[uri]();
+      await resolveLoad(uri);
       const { container } = render(
         <Image defaultSource={{ uri: defaultUri }} source={{ uri }} />
       );
@@ -461,7 +465,7 @@ describe('components/Image', () => {
       const resolveLoad = mockPendingLoad();
       const { unmount } = render(<Image source={{ uri }} />);
       unmount();
-      await resolveLoad[uri]();
+      await resolveLoad(uri);
       expect(ImageUriCache.has(uri)).toBe(false);
     });
 
@@ -476,7 +480,7 @@ describe('components/Image', () => {
       rerender(
         <Image defaultSource={{ uri: defaultUri }} source={{ uri: uriTwo }} />
       );
-      await resolveLoad[uriOne]();
+      await resolveLoad(uriOne);
       expect(ImageUriCache.has(uriOne)).toBe(false);
       expect(container.querySelector('img')?.src).toBe(defaultUri);
     });

@@ -30,7 +30,7 @@ type Rules = Array<Rule>;
 type RulesData = [Rules, number];
 type CompiledStyle = {
   $$css: true;
-  [key: string]: string | Array<string> | boolean;
+  [key: string]: string | [string, string] | boolean;
 };
 type CompilerOutput = [CompiledStyle, Array<RulesData>];
 
@@ -105,7 +105,7 @@ const paddingRight = 'paddingRight';
 const left = 'left';
 
 // Map of LTR property names to their BiDi equivalent.
-const PROPERTIES_FLIP: Record<string, string> = {
+const PROPERTIES_FLIP = {
   [borderTopLeftRadius]: borderTopRightRadius,
   [borderTopRightRadius]: borderTopLeftRadius,
   [borderBottomLeftRadius]: borderBottomRightRadius,
@@ -125,7 +125,7 @@ const PROPERTIES_FLIP: Record<string, string> = {
 };
 
 // Map of I18N property names to their LTR equivalent.
-const PROPERTIES_I18N: Record<string, string> = {
+const PROPERTIES_I18N: Record<string, keyof typeof PROPERTIES_FLIP> = {
   borderStartStartRadius: borderTopLeftRadius,
   borderStartEndRadius: borderTopRightRadius,
   borderEndStartRadius: borderBottomLeftRadius,
@@ -216,7 +216,7 @@ export function atomic(style: Style): CompilerOutput {
     .forEach((srcProp) => {
       const value = style[srcProp];
       if (value != null) {
-        let localizeableValue: string | Array<string> | undefined;
+        let localizeableValue: string | [string, string] | undefined;
         // BiDi flip values
         if (PROPERTIES_VALUE.has(srcProp)) {
           const left = atomicCompile(srcProp, srcProp, 'left');
@@ -497,12 +497,9 @@ function createKeyframes(keyframes: Keyframes): [string, Rules] {
 
   const steps =
     '{' +
-    Object.keys(keyframes)
-      .map((stepName) => {
-        const rule = preprocess(
-          keyframes[stepName],
-          keyframesPreprocessOptions
-        );
+    Object.entries(keyframes)
+      .map(([stepName, step]) => {
+        const rule = preprocess(step, keyframesPreprocessOptions);
 
         const block = createDeclarationBlock(rule);
         return `${stepName}${block}`;

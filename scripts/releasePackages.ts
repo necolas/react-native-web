@@ -141,7 +141,13 @@ const prompt = {
       }
     });
 
-    return choices[Number(answer) - 1].value;
+    const choice = choices[Number(answer) - 1];
+
+    if (choice == null) {
+      throw new Error('Invalid choice.');
+    }
+
+    return choice.value;
   },
 
   confirm: async (message: string): Promise<boolean> => {

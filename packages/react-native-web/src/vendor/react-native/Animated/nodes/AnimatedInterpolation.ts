@@ -92,10 +92,10 @@ function createInterpolation(
     const range = findRange(input, inputRange);
     return interpolate(
       input,
-      inputRange[range],
-      inputRange[range + 1],
-      outputRange[range],
-      outputRange[range + 1],
+      inputRange[range]!,
+      inputRange[range + 1]!,
+      outputRange[range]!,
+      outputRange[range + 1]!,
       easing,
       extrapolateLeft,
       extrapolateRight
@@ -213,35 +213,35 @@ function createInterpolationFromStringOutputRange(
   //   [200, 250],
   //   [0, 0.5],
   // ]
-  const firstOutputMatches = outputRange[0].match(stringShapeRegex);
+  const firstOutputMatches = outputRange[0]!.match(stringShapeRegex);
   invariant(firstOutputMatches != null, 'Bad output range ' + outputRange[0]);
   const outputRanges = firstOutputMatches.map((): Array<number> => []);
   outputRange.forEach((value) => {
     const valueMatches = value.match(stringShapeRegex);
     invariant(valueMatches != null, 'Bad output range ' + value);
     valueMatches.forEach((number, i) => {
-      outputRanges[i].push(+number);
+      outputRanges[i]!.push(+number);
     });
   });
 
   const interpolations = firstOutputMatches.map((value, i) => {
     return createInterpolation({
       ...config,
-      outputRange: outputRanges[i]
+      outputRange: outputRanges[i]!
     });
   });
 
   // rgba requires that the r,g,b are integers.... so we want to round them, but we *dont* want to
   // round the opacity (4th column).
-  const shouldRound = isRgbOrRgba(outputRange[0]);
+  const shouldRound = isRgbOrRgba(outputRange[0]!);
 
   return (input) => {
     let i = 0;
     // 'rgba(0, 100, 200, 0)'
     // ->
     // 'rgba(${interpolations[0](input)}, ${interpolations[1](input)}, ...'
-    return outputRange[0].replace(stringShapeRegex, () => {
-      let val = +interpolations[i++](input);
+    return outputRange[0]!.replace(stringShapeRegex, () => {
+      let val = +interpolations[i++]!(input);
       if (shouldRound) {
         val = i < 4 ? Math.round(val) : Math.round(val * 1000) / 1000;
       }
@@ -255,10 +255,10 @@ function isRgbOrRgba(range: string) {
 }
 
 function checkPattern(arr: ReadonlyArray<string>) {
-  const pattern = arr[0].replace(stringShapeRegex, '');
+  const pattern = arr[0]!.replace(stringShapeRegex, '');
   for (let i = 1; i < arr.length; ++i) {
     invariant(
-      pattern === arr[i].replace(stringShapeRegex, ''),
+      pattern === arr[i]!.replace(stringShapeRegex, ''),
       'invalid pattern ' + arr[0] + ' and ' + arr[i]
     );
   }
@@ -267,7 +267,7 @@ function checkPattern(arr: ReadonlyArray<string>) {
 function findRange(input: number, inputRange: ReadonlyArray<number>) {
   let i;
   for (i = 1; i < inputRange.length - 1; ++i) {
-    if (inputRange[i] >= input) {
+    if (inputRange[i]! >= input) {
       break;
     }
   }
@@ -279,7 +279,7 @@ function checkValidInputRange(arr: ReadonlyArray<number>) {
   const message =
     'inputRange must be monotonically non-decreasing ' + String(arr);
   for (let i = 1; i < arr.length; ++i) {
-    invariant(arr[i] >= arr[i - 1], message);
+    invariant(arr[i]! >= arr[i - 1]!, message);
   }
 }
 

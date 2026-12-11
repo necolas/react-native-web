@@ -64,7 +64,7 @@ export function isLocaleRTL(locale: string): boolean {
     // RangeError: Incorrect locale information provided
     // Fallback to inferring from language
     const lang = locale.split('-')[0];
-    isRTL = rtlLangs.has(lang);
+    isRTL = lang != null && rtlLangs.has(lang);
   }
 
   cache.set(locale, isRTL);

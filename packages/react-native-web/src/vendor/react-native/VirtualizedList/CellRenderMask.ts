@@ -125,9 +125,9 @@ export class CellRenderMask {
       this._regions.length === other._regions.length &&
       this._regions.every(
         (region, i) =>
-          region.first === other._regions[i].first &&
-          region.last === other._regions[i].last &&
-          region.isSpacer === other._regions[i].isSpacer
+          region.first === other._regions[i]!.first &&
+          region.last === other._regions[i]!.last &&
+          region.isSpacer === other._regions[i]!.isSpacer
       )
     );
   }
@@ -138,7 +138,7 @@ export class CellRenderMask {
 
     while (firstIdx <= lastIdx) {
       const middleIdx = Math.floor((firstIdx + lastIdx) / 2);
-      const middleRegion = this._regions[middleIdx];
+      const middleRegion = this._regions[middleIdx]!;
 
       if (cellIdx >= middleRegion.first && cellIdx <= middleRegion.last) {
         return [middleRegion, middleIdx];

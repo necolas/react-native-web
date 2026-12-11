@@ -22,7 +22,7 @@ const Platform = {
   },
 
   select<T>(spec: Readonly<Record<string, T>>): T {
-    return 'web' in spec ? spec.web : spec.default;
+    return ('web' in spec ? spec.web : spec.default) as T;
   },
 
   get isTesting(): boolean {

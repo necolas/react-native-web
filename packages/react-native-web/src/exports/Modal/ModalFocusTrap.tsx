@@ -58,8 +58,9 @@ function focusFirstDescendant(element: Node, preventScroll: boolean): boolean {
   for (let i = 0; i < element.childNodes.length; i++) {
     const child = element.childNodes[i];
     if (
-      attemptFocus(child as HTMLElement, preventScroll) ||
-      focusFirstDescendant(child, preventScroll)
+      child != null &&
+      (attemptFocus(child as HTMLElement, preventScroll) ||
+        focusFirstDescendant(child, preventScroll))
     ) {
       return true;
     }
@@ -71,8 +72,8 @@ function focusLastDescendant(element: Node): boolean {
   for (let i = element.childNodes.length - 1; i >= 0; i--) {
     const child = element.childNodes[i];
     if (
-      focusLastDescendant(child) ||
-      attemptFocus(child as HTMLElement, false)
+      child != null &&
+      (focusLastDescendant(child) || attemptFocus(child as HTMLElement, false))
     ) {
       return true;
     }

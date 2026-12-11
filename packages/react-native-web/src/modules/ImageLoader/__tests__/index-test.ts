@@ -7,7 +7,7 @@
 
 import { setImmediate } from 'node:timers';
 
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { assert, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import ImageLoader from '..';
 
@@ -28,6 +28,7 @@ describe('modules/ImageLoader', () => {
 
   function loadImage({ width = 0, height = 0 } = {}) {
     const image = images[0];
+    assert(image != null);
     image.naturalWidth = width;
     image.naturalHeight = height;
     image.onload?.({});
@@ -59,6 +60,7 @@ describe('modules/ImageLoader', () => {
   test('load rejects and releases the image on error', async () => {
     const promise = ImageLoader.load(uri, ImageLoader.generateRequestId());
     const image = images[0];
+    assert(image != null);
     image.onerror?.();
     await expect(promise).rejects.toThrow(`Failed to load image: ${uri}`);
     expect(image.onload).toBeNull();

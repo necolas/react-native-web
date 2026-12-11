@@ -367,6 +367,15 @@ describe('StyleSheet/preprocess', () => {
         });
       });
 
+      test('array with empty object', () => {
+        const style = {
+          transform: [{}, { scale: 2 }, {}]
+        };
+        expect(preprocess(style)).toEqual({
+          transform: 'scale(2)'
+        });
+      });
+
       test('firstThatWorks', () => {
         const style = {
           transform: firstThatWorks('translate3d(10px, 0, 0)', [
@@ -454,6 +463,15 @@ describe('StyleSheet/preprocess', () => {
             'blur(4px) brightness(0.5) contrast(120%) hue-rotate(90deg) hue-rotate(1rad) drop-shadow(1px 2px 3px rgba(255,0,0,1.00)) drop-shadow(1px 2px) drop-shadow(0px 0px var(--color)) drop-shadow(1px 2px blue)'
         });
       });
+
+      test('array with empty object', () => {
+        const style = {
+          filter: [{}, { blur: 4 }, {}]
+        };
+        expect(preprocess(style)).toEqual({
+          filter: 'blur(4px)'
+        });
+      });
     });
 
     describe('backgroundImage', () => {
@@ -512,7 +530,7 @@ describe('StyleSheet/preprocess', () => {
         };
         expect(preprocess(style)).toEqual({
           backgroundImage: [
-            'linear-gradient(to right, rgba(255,0,0,1.00),  20%, rgba(0,0,255,0.50) 50% 100%)',
+            'linear-gradient(to right, rgba(255,0,0,1.00), 20%, rgba(0,0,255,0.50) 50% 100%)',
             'linear-gradient(rgba(255,0,0,1.00), rgba(0,0,255,1.00))',
             'linear-gradient(oklch(0.7 0.1 200), var(--color))',
             'radial-gradient(circle 50px at top 10px left 20%, rgba(255,0,0,1.00), rgba(0,0,255,1.00))',

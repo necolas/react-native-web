@@ -123,7 +123,7 @@ const ImageLoader = {
     const image = requests[`${requestId}`];
 
     const promise = request.then(() => {
-      if (image.naturalHeight && image.naturalWidth) {
+      if (image != null && image.naturalHeight && image.naturalWidth) {
         return {
           width: image.naturalWidth,
           height: image.naturalHeight

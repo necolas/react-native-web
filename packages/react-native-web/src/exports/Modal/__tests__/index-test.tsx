@@ -62,7 +62,7 @@ describe('components/Modal', () => {
     const insideElement = getByTestId('inside-a');
     const dialogElements = document.body.querySelectorAll('[role=dialog]');
     expect(dialogElements).toHaveLength(1);
-    expect(dialogElements[0].contains(insideElement)).toBeTruthy();
+    expect(dialogElements[0]?.contains(insideElement)).toBeTruthy();
   });
 
   test('multiple modals will only mark one as active', () => {
@@ -83,7 +83,7 @@ describe('components/Modal', () => {
     const insideElement = getByTestId('inside-b');
     const dialogElements = document.body.querySelectorAll('[role=dialog]');
     expect(dialogElements).toHaveLength(1);
-    expect(dialogElements[0].contains(insideElement)).toBeTruthy();
+    expect(dialogElements[0]?.contains(insideElement)).toBeTruthy();
   });
 
   test('modal active state changes propogate', () => {
@@ -120,7 +120,7 @@ describe('components/Modal', () => {
     const insideElement = getByTestId('inside-b');
     const dialogElements = document.body.querySelectorAll('[role=dialog]');
     expect(dialogElements).toHaveLength(1);
-    expect(dialogElements[0].contains(insideElement)).toBeTruthy();
+    expect(dialogElements[0]?.contains(insideElement)).toBeTruthy();
   });
 
   test('removed modal sets others active state', () => {
@@ -150,7 +150,7 @@ describe('components/Modal', () => {
     const insideElement = getByTestId('inside-a');
     const dialogElements = document.body.querySelectorAll('[role=dialog]');
     expect(dialogElements).toHaveLength(1);
-    expect(dialogElements[0].contains(insideElement)).toBeTruthy();
+    expect(dialogElements[0]?.contains(insideElement)).toBeTruthy();
   });
 
   test('executes onShow callback when initially showing', () => {
@@ -495,7 +495,7 @@ describe('components/Modal', () => {
 
     const dialogElements = document.body.querySelectorAll('[role=dialog]');
     expect(dialogElements).toHaveLength(1);
-    expect(dialogElements[0].contains(getByTestId('inside'))).toBe(true);
+    expect(dialogElements[0]?.contains(getByTestId('inside'))).toBe(true);
     expect(document.activeElement).toBe(getByTestId('inside'));
   });
 

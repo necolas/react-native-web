@@ -266,10 +266,10 @@ export default class AnimatedColor extends AnimatedWithChildren {
    * previously returned by `addListener()`.
    */
   removeListener(id: string): void {
-    this.r.removeListener(this._listeners[id].r);
-    this.g.removeListener(this._listeners[id].g);
-    this.b.removeListener(this._listeners[id].b);
-    this.a.removeListener(this._listeners[id].a);
+    this.r.removeListener(this._listeners[id]!.r);
+    this.g.removeListener(this._listeners[id]!.g);
+    this.b.removeListener(this._listeners[id]!.b);
+    this.a.removeListener(this._listeners[id]!.a);
     delete this._listeners[id];
   }
 

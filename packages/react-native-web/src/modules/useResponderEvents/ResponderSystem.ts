@@ -528,10 +528,13 @@ function findWantsResponder(
     const { bubbles } = shouldSetCallbacks[2];
 
     const check = function (
-      id: ResponderId,
-      node: ResponderNode,
+      id: Nullable<ResponderId>,
+      node: Nullable<ResponderNode>,
       callbackName: ShouldSetCallbackName
     ) {
+      if (id == null || node == null) {
+        return;
+      }
       const config = getResponderConfig(id);
       const shouldSetCallback = config[callbackName];
       if (shouldSetCallback != null) {

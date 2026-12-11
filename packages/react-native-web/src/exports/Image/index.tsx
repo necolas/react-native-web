@@ -20,6 +20,7 @@ import {
 } from 'react';
 
 import { type PackagerAsset, getAssetByID } from '../../modules/AssetRegistry';
+import compactJoin from '../../modules/compactJoin';
 import ImageLoader, {
   type ImageSize,
   ImageUriCache
@@ -77,34 +78,31 @@ function extractNonStandardStyleProps(
 
   // Add CSS filters
   // React Native exposes these features as props and proprietary styles
-  const filters = [];
-  let _filter: string | undefined;
+  const shadowString = shadowOffset ? createBoxShadowValue(flatStyle) : null;
 
-  if (blurRadius) {
-    filters.push(`blur(${blurRadius}px)`);
-  }
-  if (shadowOffset) {
-    const shadowString = createBoxShadowValue(flatStyle);
-    if (shadowString) {
-      filters.push(`drop-shadow(${shadowString})`);
-    }
-  }
-  if ((tintColorProp || tintColor) && filterId != null) {
-    filters.push(`url(#tint-${filterId})`);
-  }
+  const filter = compactJoin(
+    [
+      blurRadius ? `blur(${blurRadius}px)` : null,
+      shadowString ? `drop-shadow(${shadowString})` : null,
+      (tintColorProp || tintColor) && filterId != null
+        ? `url(#tint-${filterId})`
+        : null
+    ],
+    ' '
+  );
 
-  if (filters.length > 0) {
-    _filter = filters.join(' ');
-  }
-
-  return [resizeMode, _filter, tintColor];
+  return [resizeMode, filter !== '' ? filter : undefined, tintColor];
 }
 
 function resolveAssetDimensions(
   source: Nullable<Source>
 ): Nullable<{ height: Nullable<number>; width: Nullable<number> }> {
   if (typeof source === 'number') {
-    const { height, width } = getAssetByID(source);
+    const asset = getAssetByID(source);
+    if (asset == null) {
+      return null;
+    }
+    const { height, width } = asset;
     return { height, width };
   } else if (
     source != null &&
@@ -120,7 +118,7 @@ function resolvePackagerAsset(asset: PackagerAsset): {
   scale: number;
   uri: string;
 } {
-  let scale = asset.scales[0];
+  let scale = asset.scales[0] ?? 1;
   if (asset.scales.length > 1) {
     const preferredScale = PixelRatio.get();
     // Get the scale which is closest to the preferred scale
@@ -160,7 +158,7 @@ function resolveAssetUri(source: Nullable<Source>): Nullable<string> {
     const match = uri.match(svgDataUriPattern);
     // inline SVG markup may contain characters (e.g., #, ") that need to be escaped
     if (match) {
-      const [, prefix, svg] = match;
+      const [, prefix, svg = ''] = match;
       const encodedSvg = encodeURIComponent(svg);
       return `${prefix}${encodedSvg}`;
     }

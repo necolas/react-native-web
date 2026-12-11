@@ -8,7 +8,7 @@
 import { act, fireEvent, render } from '@testing-library/react';
 import { domEvent } from 'dom-event-testing-library';
 import { type ComponentProps, createRef } from 'react';
-import { describe, expect, test, vi } from 'vitest';
+import { assert, describe, expect, test, vi } from 'vitest';
 
 import TextInput from '..';
 import type { PlatformMethods } from '../../../types';
@@ -599,7 +599,8 @@ describe('components/TextInput', () => {
       input.setSelectionRange(0, 3);
       domEvent.selectionchange();
       expect(onSelectionChange).toHaveBeenCalledOnce();
-      const [e] = onSelectionChange.mock.calls[0];
+      const e = onSelectionChange.mock.calls[0]?.[0];
+      assert(e != null);
       expect(e.nativeEvent.selection).toEqual({ start: 0, end: 3 });
     });
 
@@ -613,7 +614,8 @@ describe('components/TextInput', () => {
       fireEvent.change(input, { target: { value: 'a' } });
       domEvent.selectionchange();
       expect(onSelectionChange).toHaveBeenCalledOnce();
-      const [e] = onSelectionChange.mock.calls[0];
+      const e = onSelectionChange.mock.calls[0]?.[0];
+      assert(e != null);
       expect(e.nativeEvent.selection).toEqual({ start: 1, end: 1 });
     });
   });

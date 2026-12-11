@@ -11,6 +11,7 @@ import StyleSheet, { type StyleSheetOptions } from '../../exports/StyleSheet';
 import type { AccessibilityProps } from '../../exports/View/types';
 import type { Nullable, Styles } from '../../types';
 import AccessibilityUtil from '../AccessibilityUtil';
+import compactJoin from '../compactJoin';
 
 export type ElementProps = {
   accessibilityRole?: Nullable<string>;
@@ -127,7 +128,7 @@ const createDOMProps = (
   if (domProps['aria-labelledby'] == null && accessibilityLabelledBy != null) {
     // "accessibilityLabelledBy" accepts an array, same as React Native
     domProps['aria-labelledby'] = Array.isArray(accessibilityLabelledBy)
-      ? accessibilityLabelledBy.join(' ')
+      ? compactJoin(accessibilityLabelledBy, ' ')
       : accessibilityLabelledBy;
   }
   if (domProps['aria-live'] == null && accessibilityLiveRegion != null) {

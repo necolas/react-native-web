@@ -107,7 +107,7 @@ class AnimatedTransform extends AnimatedWithChildren {
           transConfigs.push({
             type: 'static',
             property: key,
-            value: NativeAnimatedHelper.transformDataType(value)
+            value: NativeAnimatedHelper.transformDataType(value!)
           });
         }
       }

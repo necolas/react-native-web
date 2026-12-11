@@ -63,8 +63,7 @@ export function getResponderPaths(domEvent: Event): {
   const idPath: Array<number> = [];
   const nodePath: Array<ResponderNode> = [];
   const eventPath = getEventPath(domEvent);
-  for (let i = 0; i < eventPath.length; i++) {
-    const node = eventPath[i];
+  for (const node of eventPath) {
     const id = getResponderId(node);
     if (id != null) {
       idPath.push(id);
@@ -137,7 +136,7 @@ export function hasTargetTouches(
     return false;
   }
   for (let i = 0; i < touches.length; i++) {
-    const node = touches[i].target;
+    const node = touches[i]?.target;
     if (node != null) {
       if (target.contains(node as Node)) {
         return true;

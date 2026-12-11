@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-type LocalizableValue<T> = T | Array<T>;
+type LocalizableValue<T> = T | [T, T];
 
 export type LocalizedStyle = Readonly<
   Record<string, LocalizableValue<string> | boolean>
@@ -28,9 +28,8 @@ const markerProp = '$$css$localize';
 function compileStyle(style: LocalizedStyle, isRTL: boolean): CompiledStyle {
   // Create a new compiled style for styleq
   const compiledStyle: CompiledStyle = {};
-  for (const prop in style) {
+  for (const [prop, value] of Object.entries(style)) {
     if (prop !== markerProp) {
-      const value = style[prop];
       if (Array.isArray(value)) {
         compiledStyle[prop] = isRTL ? value[1] : value[0];
       } else {

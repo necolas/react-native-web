@@ -40,7 +40,7 @@ const TouchHistoryMath = {
 
     const oneTouchData =
       touchHistory.numberActiveTouches === 1
-        ? touchHistory.touchBank[touchHistory.indexOfSingleActiveTouch]
+        ? touchHistory.touchBank[touchHistory.indexOfSingleActiveTouch]!
         : null;
 
     if (oneTouchData !== null) {

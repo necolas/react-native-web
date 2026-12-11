@@ -191,8 +191,10 @@ export class ResponderTouchHistoryStore {
       );
       touchHistory.numberActiveTouches = nativeEvent.touches.length;
       if (touchHistory.numberActiveTouches === 1) {
-        touchHistory.indexOfSingleActiveTouch =
-          nativeEvent.touches[0].identifier;
+        const activeTouch = nativeEvent.touches[0];
+        if (activeTouch != null) {
+          touchHistory.indexOfSingleActiveTouch = activeTouch.identifier;
+        }
       }
     } else if (isEndish(domEvent)) {
       nativeEvent.changedTouches.forEach((touch) =>

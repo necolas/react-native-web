@@ -28,5 +28,5 @@ export function registerAsset(asset: PackagerAsset): number {
 }
 
 export function getAssetByID(assetId: number): PackagerAsset {
-  return assets[assetId - 1];
+  return assets[assetId - 1] as PackagerAsset;
 }

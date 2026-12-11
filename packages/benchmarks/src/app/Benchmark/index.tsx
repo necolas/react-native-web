@@ -93,8 +93,9 @@ export default function Benchmark({
   }));
 
   useLayoutEffect(() => {
-    if (running && isRecordedCycle(cycle, type)) {
-      const sample = samplesRef.current[cycle];
+    const sample = samplesRef.current[cycle];
+
+    if (sample != null && running && isRecordedCycle(cycle, type)) {
       sample.scriptingEnd = performance.now();
 
       // force style recalc that would otherwise happen before the next frame

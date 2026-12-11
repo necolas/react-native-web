@@ -341,19 +341,19 @@ const sequence = function (
           return;
         }
 
-        animations[current].start(onComplete);
+        animations[current]!.start(onComplete);
       };
 
       if (animations.length === 0) {
         callback && callback({ finished: true });
       } else {
-        animations[current].start(onComplete);
+        animations[current]!.start(onComplete);
       }
     },
 
     stop: function () {
       if (current < animations.length) {
-        animations[current].stop();
+        animations[current]!.stop();
       }
     },
 

@@ -79,11 +79,6 @@ export default function App({ tests }: Props) {
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const shouldHideBenchmarkRef = useRef(false);
 
-  const currentBenchmark = tests[currentBenchmarkName] ?? {};
-  const currentImplementation = currentBenchmark[currentLibraryName];
-  const { benchmarkType, Component, Provider, getComponentProps, sampleCount } =
-    currentImplementation;
-
   // scroll the most recent result into view
   const scrollToEnd = () => {
     window.requestAnimationFrame(() => {
@@ -106,6 +101,16 @@ export default function App({ tests }: Props) {
       scrollToEnd();
     }
   }, [results]);
+
+  const currentBenchmark = tests[currentBenchmarkName] ?? {};
+  const currentImplementation = currentBenchmark[currentLibraryName];
+
+  if (currentImplementation == null) {
+    return null;
+  }
+
+  const { benchmarkType, Component, Provider, getComponentProps, sampleCount } =
+    currentImplementation;
 
   const handleStart = () => {
     setStatus('running');

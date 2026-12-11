@@ -7,7 +7,7 @@
 
 import { act, render } from '@testing-library/react';
 import { type ComponentRef, createRef } from 'react';
-import { describe, expect, test, vi } from 'vitest';
+import { assert, describe, expect, test, vi } from 'vitest';
 
 import Animated from '..';
 import AnimatedImplementation, {
@@ -358,7 +358,10 @@ describe('Animated', () => {
 
       seq.start(cb);
 
-      anim1.start.mock.calls[0][0]?.({ finished: true });
+      const callback1 = anim1.start.mock.calls[0]?.[0];
+      assert(callback1 != null);
+      callback1({ finished: true });
+
       seq.stop();
 
       // anim1 should be finished so anim2 should also start
@@ -380,8 +383,13 @@ describe('Animated', () => {
       const seq = AnimatedImplementation.sequence([anim1, anim2]);
 
       seq.start(cb);
-      anim1.start.mock.calls[0][0]?.({ finished: true });
-      anim2.start.mock.calls[0][0]?.({ finished: true });
+      const callback1 = anim1.start.mock.calls[0]?.[0];
+      assert(callback1 != null);
+      callback1({ finished: true });
+
+      const callback2 = anim2.start.mock.calls[0]?.[0];
+      assert(callback2 != null);
+      callback2({ finished: true });
 
       // sequence should be finished
       expect(cb).toHaveBeenCalledWith({ finished: true });
@@ -406,11 +414,15 @@ describe('Animated', () => {
 
       expect(anim1.start).toHaveBeenCalledOnce();
 
-      anim1.start.mock.calls[0][0]?.({ finished: true });
+      const callback1 = anim1.start.mock.calls[0]?.[0];
+      assert(callback1 != null);
+      callback1({ finished: true });
 
       expect(anim2.start).toHaveBeenCalledOnce();
 
-      anim2.start.mock.calls[0][0]?.({ finished: true });
+      const callback2 = anim2.start.mock.calls[0]?.[0];
+      assert(callback2 != null);
+      callback2({ finished: true });
 
       // after anim2 is finished, the sequence is finished,
       // hence the loop iteration is finished, so the next iteration starts

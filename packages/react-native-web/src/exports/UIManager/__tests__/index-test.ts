@@ -11,9 +11,8 @@ import UIManager from '..';
 
 const createStyledNode = (name = 'div', style: Record<string, string> = {}) => {
   const root = document.createElement(name);
-  Object.keys(style).forEach((prop) => {
-    (root.style as CSSStyleDeclaration & Record<string, string>)[prop] =
-      style[prop];
+  Object.entries(style).forEach(([prop, value]) => {
+    (root.style as CSSStyleDeclaration & Record<string, string>)[prop] = value;
   });
   return root;
 };

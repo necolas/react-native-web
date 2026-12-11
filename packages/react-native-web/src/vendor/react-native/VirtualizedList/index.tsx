@@ -199,8 +199,8 @@ function findLastWhere<T>(
   predicate: (element: T) => boolean
 ): T | null {
   for (let i = arr.length - 1; i >= 0; i--) {
-    if (predicate(arr[i])) {
-      return arr[i];
+    if (predicate(arr[i]!)) {
+      return arr[i]!;
     }
   }
 
@@ -1403,7 +1403,7 @@ class VirtualizedList extends StateSafePureComponent<Props, State> {
       );
       this._scheduleCellsToRenderUpdate();
     } else {
-      this._frames[cellKey].inLayout = true;
+      this._frames[cellKey]!.inLayout = true;
     }
 
     this._triggerRemeasureForChildListsInCell(cellKey);

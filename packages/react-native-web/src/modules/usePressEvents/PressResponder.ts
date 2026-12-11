@@ -660,11 +660,5 @@ function normalizeDelay(
 
 function getTouchFromResponderEvent(event: ResponderEvent) {
   const { changedTouches, touches } = event.nativeEvent;
-  if (touches?.length > 0) {
-    return touches[0];
-  }
-  if (changedTouches?.length > 0) {
-    return changedTouches[0];
-  }
-  return event.nativeEvent;
+  return touches?.[0] ?? changedTouches?.[0] ?? event.nativeEvent;
 }

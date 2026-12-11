@@ -383,7 +383,7 @@ describe('StyleSheet/compile', () => {
       const [, rules] = atomic({
         scrollbarWidth: firstThatWorks('none', 'thin')
       });
-      expect(rules[0][0][0]).toMatch(/::-webkit-scrollbar\{display:none\}$/);
+      expect(rules[0]?.[0][0]).toMatch(/::-webkit-scrollbar\{display:none\}$/);
     });
   });
 

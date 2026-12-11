@@ -6,18 +6,22 @@
  */
 
 const uppercasePattern = /[A-Z]/g;
-const cache: Record<string, string> = {};
+const cache = new Map<string, string>();
 
 function toHyphenLower(match: string) {
   return '-' + match.toLowerCase();
 }
 
 function hyphenateStyleName(name: string): string {
-  if (name in cache) {
-    return cache[name];
+  const cachedName = cache.get(name);
+
+  if (cachedName != null) {
+    return cachedName;
   }
 
-  return (cache[name] = name.replace(uppercasePattern, toHyphenLower));
+  const hyphenatedName = name.replace(uppercasePattern, toHyphenLower);
+  cache.set(name, hyphenatedName);
+  return hyphenatedName;
 }
 
 export default hyphenateStyleName;

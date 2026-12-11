@@ -196,6 +196,10 @@ describe('modules/createDOMProps', () => {
   test('prop "accessibilityLabelledBy" becomes "aria-labelledby"', () => {
     const props = createProps({ accessibilityLabelledBy: ['abc', 'def'] });
     expect(props['aria-labelledby']).toEqual('abc def');
+    const propsWithEmptyId = createProps({
+      accessibilityLabelledBy: ['abc', '', 'def']
+    });
+    expect(propsWithEmptyId['aria-labelledby']).toEqual('abc def');
   });
 
   test('prop "accessibilityLiveRegion" becomes "aria-live"', () => {

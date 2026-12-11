@@ -5,6 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import compactJoin from '../../modules/compactJoin';
 import type { Nullable } from '../../types';
 import type {
   BackgroundImageValue,
@@ -157,10 +158,13 @@ const mapCircleRadius = ({ x, y }: BackgroundSizeValue): string | undefined => {
 
 // { color: 'red', positions: ['10%', '20%'] } => 'rgba(255,0,0,1.00) 10% 20%'
 const mapColorStop = ({ color, positions }: GradientColorStop): string =>
-  [
-    color != null ? (normalizeColor(color) ?? color) : '',
-    ...(positions ?? [])
-  ].join(' ');
+  compactJoin(
+    [
+      color != null ? (normalizeColor(color) ?? color) : null,
+      ...(positions ?? [])
+    ],
+    ' '
+  );
 
 // { type: 'linear-gradient', direction: 'to right', colorStops: [{ color: 'red' }, { color: 'blue' }] }
 // => 'linear-gradient(to right, rgba(255,0,0,1.00), rgba(0,0,255,1.00))'
@@ -188,7 +192,7 @@ const mapBackgroundImage = (image: BackgroundImageValue): string => {
   }
 
   args.push(...image.colorStops.map(mapColorStop));
-  return `${image.type}(${args.join(', ')})`;
+  return `${image.type}(${compactJoin(args, ', ')})`;
 };
 
 // { blur: 4 } => 'blur(4px)'
@@ -226,7 +230,11 @@ const mapFilter = (filter: FilterFunction): string => {
   }
 
   // brightness, contrast, grayscale, invert, opacity, saturate, sepia
-  const [name, value] = Object.entries(filter)[0];
+  const entry = Object.entries(filter)[0];
+  if (entry == null) {
+    return '';
+  }
+  const [name, value] = entry;
   return `${name}(${value})`;
 };
 
@@ -235,6 +243,9 @@ const mapFilter = (filter: FilterFunction): string => {
 // { matrix: [1,2,3,4,5,6] } => 'matrix(1,2,3,4,5,6)'
 const mapTransform = (transform: TransformStyle): string => {
   const type = Object.keys(transform)[0];
+  if (type == null) {
+    return '';
+  }
   const value = transform[type];
   if ((type === 'matrix' || type === 'matrix3d') && typeof value === 'object') {
     return `${type}(${value.join(',')})`;
@@ -397,7 +408,7 @@ export const preprocess = <T extends Readonly<Record<string, unknown>>>(
       nextStyle.boxShadow = value;
     } else if (prop === 'filter') {
       if (Array.isArray(value)) {
-        value = value.map(mapFilter).join(' ');
+        value = compactJoin(value.map(mapFilter), ' ');
       }
       nextStyle.filter = value;
     } else if (prop === 'fontFeatureSettings') {
@@ -444,18 +455,18 @@ export const preprocess = <T extends Readonly<Record<string, unknown>>>(
       }
     } else if (prop === 'transform') {
       if (Array.isArray(value)) {
-        value = value.map(mapTransform).join(' ');
+        value = compactJoin(value.map(mapTransform), ' ');
       }
       nextStyle.transform = value;
     } else if (prop === 'transformOrigin') {
       if (Array.isArray(value)) {
         // [2, '30%', 10] => '2px 30% 10px'
-        value = value.map(normalizeValue).join(' ');
+        value = compactJoin(value.map(normalizeValue), ' ');
       }
       nextStyle.transformOrigin = value;
     } else if (prop === 'transitionProperty') {
       if (Array.isArray(value)) {
-        value = value.join(', ');
+        value = compactJoin(value, ', ');
       }
       nextStyle.transitionProperty = value;
     } else {
