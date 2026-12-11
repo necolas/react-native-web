@@ -11,6 +11,13 @@ import type { MouseEvent, KeyboardEvent as ReactKeyboardEvent } from 'react';
 
 import type { Nullable } from '../../types';
 import type { ResponderEvent } from '../useResponderEvents/createResponderEvent';
+import {
+  MOUSE_DOWN,
+  MOUSE_MOVE,
+  SELECTION_CHANGE,
+  TOUCH_MOVE,
+  TOUCH_START
+} from '../useResponderEvents/ResponderEventTypes';
 
 type ClickEvent = MouseEvent<HTMLElement>;
 type KeyDownEvent = ReactKeyboardEvent<HTMLElement>;
@@ -260,7 +267,7 @@ export default class PressResponder {
   _longPressDispatched: Nullable<boolean> = false;
   _pressDelayTimeout: Nullable<number> = null;
   _pressOutDelayTimeout: Nullable<number> = null;
-  _selectionTerminated: Nullable<boolean>;
+  _terminatedByGesture: Nullable<boolean>;
   _touchActivatePosition: Nullable<
     Readonly<{
       pageX: number;
@@ -304,7 +311,7 @@ export default class PressResponder {
       this._cancelPressOutDelayTimeout();
 
       this._longPressDispatched = false;
-      this._selectionTerminated = false;
+      this._terminatedByGesture = false;
       this._touchState = NOT_RESPONDER;
       this._isPointerTouch = event.nativeEvent.type === 'touchstart';
 
@@ -426,8 +433,18 @@ export default class PressResponder {
       onResponderRelease: (event) => end(event),
 
       onResponderTerminate: (event) => {
-        if (event.nativeEvent.type === 'selectionchange') {
-          this._selectionTerminated = true;
+        // If text was selected, or another responder took over (e.g., a parent
+        // PanResponder during a mouse drag), the "click" that the browser may
+        // still dispatch must not call "onPress".
+        const { type } = event.nativeEvent;
+        if (
+          type === SELECTION_CHANGE ||
+          type === MOUSE_DOWN ||
+          type === MOUSE_MOVE ||
+          type === TOUCH_START ||
+          type === TOUCH_MOVE
+        ) {
+          this._terminatedByGesture = true;
         }
         this._receiveSignal(RESPONDER_TERMINATED, event);
       },
@@ -462,10 +479,10 @@ export default class PressResponder {
         const { disabled, onPress } = this._config;
         if (!disabled) {
           // If long press dispatched, cancel default click behavior.
-          // If the responder terminated because text was selected during the gesture,
-          // cancel the default click behavior.
+          // If text was selected or another responder took over during the
+          // gesture, cancel the default click behavior.
           event.stopPropagation();
-          if (this._longPressDispatched || this._selectionTerminated) {
+          if (this._longPressDispatched || this._terminatedByGesture) {
             event.preventDefault();
           } else if (onPress != null && event.altKey === false) {
             onPress(event);
